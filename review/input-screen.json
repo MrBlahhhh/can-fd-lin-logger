@@ -1,4 +1,27 @@
 {
+  "controls": {
+    "R406_minus16V_LIN_W_by_supply_V": {
+      "16": 1.03434343,
+      "26.22": 1.80053374
+    },
+    "S_high_V_at_3V1": 2.99698,
+    "S_high_margin_V": 0.82698,
+    "U14_PIN_high_margin_V": 1.1,
+    "all_enable_pulls_A": 0.00522876,
+    "R406_grounded_LIN_W_by_supply_V": {
+      "12": 0.14545455,
+      "16": 0.25858586,
+      "19": 0.36464646,
+      "26.22": 0.69443273,
+      "36": 1.30909091
+    },
+    "R406_derated_W_at_85C": 1.64705882
+  },
+  "low_efficiency_rf_card": {
+    "peak_demand_A": 1.29635455,
+    "margin_to_limit_A": -0.16764168,
+    "ramp_rectangle_A2s": 0.03401692
+  },
   "thresholds_min_typ_max_V": {
     "uv_on": [
       7.96197307,
@@ -50,19 +73,24 @@
   "ramp_capacitor_peak_A": 0.06837187,
   "ramp_16V": {
     "logging": {
-      "peak_demand_A": 0.33430383,
-      "margin_to_limit_A": 0.79440904,
-      "ramp_rectangle_A2s": 0.00227224
+      "peak_demand_A": 0.34774491,
+      "margin_to_limit_A": 0.78096796,
+      "ramp_rectangle_A2s": 0.00245807
     },
     "stress": {
-      "peak_demand_A": 0.72668635,
-      "margin_to_limit_A": 0.40202652,
-      "ramp_rectangle_A2s": 0.01070203
+      "peak_demand_A": 0.73718176,
+      "margin_to_limit_A": 0.39153111,
+      "ramp_rectangle_A2s": 0.01101296
     },
     "card_burst": {
-      "peak_demand_A": 0.91408616,
-      "margin_to_limit_A": 0.21462671,
-      "ramp_rectangle_A2s": 0.01692394
+      "peak_demand_A": 0.92752724,
+      "margin_to_limit_A": 0.20118563,
+      "ramp_rectangle_A2s": 0.01742476
+    },
+    "rf_plus_card": {
+      "peak_demand_A": 1.09294077,
+      "margin_to_limit_A": 0.0357721,
+      "ramp_rectangle_A2s": 0.02418607
     }
   },
   "pulses": [

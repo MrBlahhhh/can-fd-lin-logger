@@ -1,61 +1,43 @@
-# Rev E verification · December 27, 2026
+# Rev F verification · 27 December 2026
 
-**Routed prototype for bench evaluation.** The tests below cover the design files and simplified calculations. Hardware, firmware, manufacturer review and vehicle testing remain open.
+**Quote prototype only.** These are design checks and numerical models. There is no physical board, firmware acceptance, operating temperature rating, immunity result or vehicle qualification. The main remaining risks are additional chassis connections, startup and recovery, hot operation, and actual RF performance.
 
-## What the review found in Rev D
+## Reproducibility
 
-Rev D's files were sound: ERC, DRC, the wiring checks and both models all passed. It couldn't be ordered, though. The MCP251863 and TSR 1-2450 had no stock, and the SN74LVC1G126 had 3 pieces. It also had one marginal circuit. Its 40 MHz crystals wanted 18 pF, but two 18 pF capacitors in series plus stray give about 12 to 13 pF, an estimated 30 to 40 ppm fast. Rev E fits 12 pF crystals.
+The checked PCB SHA-256 is `7ce2628124cd78943365e3cc49b6b8ad1bcf4f9c3416b2884a5a091a114ce726`. Use the [rebuild instructions](../README.md#reproduce-the-checks) with KiCad 10.0.8. Design changes belong in the generators as well as the editable files.
 
-## What changed in Rev E
+| Check | Result on the saved board |
+|---|---|
+| Electrical rules, layout and fresh zone refill | 0 ERC, 0 DRC, 0 unrouted connections and 0 schematic parity issues |
+| Independent part and pad checks | 118 references, 396 logical pins, including 4 bare test points and 31 unused pins |
+| Functional drawings | 79 named nets traced against KiCad and their drawn wires. Browser clipping, overlap, mobile navigation and linked 10-page A3 PDF checks passed |
+| Saved route replay | 1,014 segments and vias reproduced with the same nets, layers, widths, drills and endpoints |
+| USB separation | All seven zone boundaries, pad boxes, tracks and via disks checked against separate copper regions. 0.8 mm exclusion around the host region in this geometry. Functional isolation only |
+| Plane coverage | 5,578 centerline samples on the three active card paths and both USB pairs at intervals ≤25 µm all have the intended In1 ground below them |
+| Mechanical coding | CAD accepts 5 intended mates and blocks 20 wrong positions and 25 inversions. Seven closed STL meshes. Housing tolerances, adhesive and printed fit need samples |
+| [Wiring faults](FAULTS.md) | Static connector, bias and extra-return checks. Counts include 5,184 within-plug permutations. Passing the topology assertions does not mean every fault is safe |
+| [Input](INPUT.md) and [thermal](THERMAL.md) | 16 transient cases plus DC and thermal sweeps. Coincident RF and card startup, sealed enclosures and high ambient are unqualified |
+| [Sourcing](ALTERNATIVES.md) | 41 unique fitted codes, 114 placements. Catalog and arithmetic checks are separate from factory approval |
 
-| Circuit | Now | Why it's safe |
-|---|---|---|
-| CAN FD, U9 and U11 with U5 and U7 | MCP2518FD in SOIC-14 plus TJA1051T/3 | Same controller core and SPI interface as the MCP251863. Pinouts checked against both datasheets. No hidden center pad to insulate or X-ray. |
-| CAN silence, R103, R203, R303 | 10 kΩ pull-ups on the silent pins | High turns the transmitter off and leaves RXD running. The internal pull is toward transmit, so the resistor sets the reset state. |
-| LIN gate, Q1 | AO3400A in series with TXD | Off with GPIO2 low or floating. Its body diode blocks while LIN_TX is low, and R404 holds TXD recessive. |
-| 5 V, U1 | K7805-1000R3 | 8–36 V in, 1 A. Peak modeled load 0.21 A. |
-| 3.3 V, U2 | K7803-2000R3 | 6–36 V in, 2 A. Peak modeled load 1.02 A. **17.5 mm tall.** |
-| Output clamp, D10 | SMBJ18A, 600 W | Modeled peak on the protected rail 26.2 V, against 36 V for U1 and U2. |
-| USB clamp, U4 | SRV05-4 | Each data line uses two channels, tied together across the part. |
-| Headers, J1–J5 | KEFA KF2EDGR | Holes widened to 1.4 mm and pads to 2.1 mm so KEFA and Phoenix pins both fit. |
+## Routed signal paths
 
-The outline, mounting holes and plug wiring are the same as Rev C and D. All 108 fitted parts are on top. CAN pairs, USB data and crystal nets stay on the top copper. Every controller and transceiver ground pin and its bypass capacitor has its own via, and the checker enforces that. There are 143 vias, down from 175. The SD clock runs 34.1 mm including R24, SPI A clock 19.4 mm and SPI B clock 26.7 mm.
+The [USB check](../gen/usb_lengths.py) walks pad-center paths on the actual saved board. It takes the active Type-C branch for each orientation. Both legs of each independent pair use the same 0603 resistor package, so both component spans are excluded. The ADuM3160 regenerates USB between the two domains.
 
-## Changes carried forward from Rev B
+| Full-speed section | D+ mm | D− mm | Absolute skew mm |
+|---|---:|---:|---:|
+| J6 A contacts to U14 | 23.668286 | 23.668294 | 0.000008 |
+| J6 B contacts to U14 | 20.278601 | 20.278294 | 0.000307 |
+| U14 to U3 | 19.553968 | 19.554259 | 0.000291 |
 
-| Rev A concern | Change in Rev B | Next evidence |
-|---|---|---|
-| GPIO18 can drive against the push-pull CAN 3 interrupt at boot | Left GPIO18 open. IRQ3 moved to GPIO42, CS3 to GPIO48, SPI A MOSI to GPIO17. Added 220 Ω in series with SPI B MISO on GPIO7. | Scope GPIO7, selects, interrupts and every silent and enable line through reset, brownout, boot and controller-only power. Check MISO setup and hold at speed. |
-| Tracks under converters | Enforced keepouts on both outer layers with only short, locked top-side pad exits. | Check switcher noise, return paths and emissions with both converters loaded. |
-| 1 A 3.3 V regulator undersized in card burst scenario | U2 now supplies a nominal 2 A. The estimated 1.0165 A peak leaves 0.9835 A before derating. Added 33 Ω at the SD clock source. | Measure initial inrush, load steps, rail minima and SD edges using the intended card. |
-| Input fuse, reverse connection and surge risk | Slow 2 A backup fuse, 36 V bidirectional TVS, TPS26600 with ramp, current limit, reverse and out-of-range disconnect, protected-side clamps. Separate RTN via array. | Test fault coordination, effective capacitance, reverse slew and both polarities. Verify differential voltage and actual turn-off time. |
-| Temperature and load | Added outer ground pours and checked several cooling and copper assumptions, including perimeter-only module assembly. | Measure in the final case. Limit initial trials to a ventilated bench setup. |
+The [one-bit SDMMC check](../gen/sd_f.py) measures each pad-to-pad run. The clock has 2.7250 mm from the module to R24, 1.6500 mm of component pad span and 12.3198 mm onward to the socket. The resulting 16.6948 mm path compares with 16.6984 mm for CMD and 16.6977 mm for DAT0. The pull-up lands are inline. DAT1–3 and card detect have no synchronous payload timing role. All measured paths are locked on F.Cu without vias. The extra decimal places identify CAD differences only. Resistor delay, package routing and connector contacts are outside the length check.
 
-See [Espressif's boot behavior](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html#gpio) and [Microchip's controller datasheet](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/External-CAN-FD-Controller-with-SPI-Interface-DS20006027B.pdf). GPIO47/48 depend on the module variant. Keep the N16R8 specified in the BOM.
+Use [Espressif's S3 guidance](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html) as the layout target. The [SDMMC GPIO matrix](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/sdmmc_host.html) permits the GPIO10/11 exchange. Request [JLC04161H-2116](IMPEDANCE.md), confirm actual dielectric, copper, etch and mask with the fabricator and recheck before changing stack. An electrical-length match, eye opening and impedance tolerance have not been measured.
 
-Use a fused, transient-suppressed 9–16 V accessory feed. At 12 V the models give 1.45 W logging and 4.34 W under sustained synthetic stress. The calculated board hot spot near U3 rises 12.5–30.4 °C and 34.5–86.2 °C respectively across the selected conditions. These are illustrative board temperatures above local air. See [heat and load](THERMAL.md) and [startup and 16 pulse scenarios](INPUT.md) for assumptions and excluded cases. Deep crank can reset the board. The raw load dump example and a worst-case negative clamp with charge retained at OUT exceed the design envelope. No EMC, signal integrity, switching SPICE, component junction or automotive qualification result is claimed.
+## Physical acceptance still required
 
-## Reproduce the checks
-
-From the repository root, use the [build prerequisites](../README.md#reproduce-the-checks) and NumPy.
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-bash gen/check.sh
-bash gen/rebuild.sh
-python3 -B gen/input_screen.py
-OPENBLAS_NUM_THREADS=1 python3 -B gen/load_screen.py
-git diff -- review/bom.csv review/input-screen.json review/load-screen.json
-kicad-python gen/quote.py
-```
-
-- Project-configured ERC and saved and refilled DRC reported zero violations, opens or schematic parity issues. The independent [wiring and geometry checks](../gen/verify.py) cover 112 references, 367 pin assignments, the silent lines and LIN gate, bypass returns, outer-layer keepouts and CAN/USB routing. The replay reproduced all 885 segments and vias. ERC exclusions and details are recorded in the local .build reports.
-- R7/R8 now use 100 kΩ and 130 kΩ. With 1% corners, 4.75–5.5 V at VBUS gives 2.661–3.136 V at GPIO4 with no pin current or internal pulls. This meets the [powered 3.3 V input high threshold](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf#page=27) in this calculation. Test USB insertion with J1 off for backfeed, and check attach, disconnect and ramp behavior. No VBUS power path is intended.
-- The [input](input-screen.json) and [load](load-screen.json) results should reproduce without a diff. The [quote generator](../gen/quote.py) verifies 41 codes, 108 placements and 359 paste flashes fully populated. Without U3 expect 40 codes, 107 placements and 310 flashes. See [cost and assembly review](COST.md) for the remaining manufacturer checks.
-
-## Bench acceptance
-
-1. Check connector keying, removable plug clearances, polarity, isolation of the eFuse RTN island from GND and control of solder wicking under U13 and U3. Verify rail resistance and bring up with a current limit and no vehicle connected. Monitor J1 and TP1–TP4 during startup, shutdown and supply ramps.
-2. Leave JP1–JP4 open initially. Using an independent monitor, verify silence including no ACK before enabling each transmitter. Exercise Classical CAN in both directions on all three ports. Exercise FD on J2 and J4 only and both LIN roles on J5. With the other ports silent, confirm that taking GPIO13 low lets only J3 transmit. Measure both controller clocks and confirm the crystals are within tolerance. Return to passive capture and verify that RX remains live. Check faults, resets, recovery and cross-port silence.
-3. Compare against a reference logger under simultaneous traffic, radio, USB and sustained SD writes. Capture drops, latency, timestamp alignment, rail ripple, card stalls and restart data integrity. Measure case air, U3, U13, U1/U2, F1, controllers and card through thermal equilibrium. Record ambient, enclosure, duration, workload and card identity.
-4. Validate input faults and pulses on protected lab equipment, then evaluate emissions, vibration and vehicle harness compatibility. Keep initial vehicle work passive until startup behavior is measured.
+1. Verify loaded parts, via treatment, orientation and plating. Check U3 center-pad wetting, U13's isolated RTN, converter clearances, SD insertion, U.FL cable exit and the mechanical guide. Insulate the USB shell from the case.
+2. Check each [harness](../HARNESS.md) with power removed. Use appropriate fused, current-limited fixtures with no vehicle attached. Check for additional returns before energizing. Never deliberately apply a fault above component limits.
+3. Scope the three S pins, TXD, two LIN controls, EN and rails through cold startup, slow ramps, watchdog, warm reset, ROM boot and power loss. Verify no dominant pulses with independent instruments. Follow the [startup plan](STARTUP.md). Never use a Rev E firmware image.
+4. Check cold start, repeated inrush, rail overshoot, hot components, case temperatures, regulator derating and coincident radio and SD writes. Test with the intended enclosure and airflow. Treat the sustained stress model as a reason to stop short of production.
+5. Exercise USB-C in both orientations, independent host/board power order and download recovery. Check SD timing and long writes with several cards. Count losses and latency during simultaneous bus load, including FD on J2/J4, Classical on J3, and LIN echo and bias. Establish listen-only operation before enabling one isolated bench channel at a time.
+6. Measure conducted and radiated emissions, immunity, transients and ESD using the intended harness, case, antenna and loads. Test vibration, plug retention and strain relief. No road use follows from a simulated pass.

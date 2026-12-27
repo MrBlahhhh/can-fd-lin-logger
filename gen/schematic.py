@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = "bus-logger"
-REV = "E"
+REV = "F"
 GRID = 1.27  # pin and wire endpoints in 50 mil units
 
 
@@ -75,12 +75,12 @@ def role(part, num):
         return {"IN": "power_in", "OUT": "power_out"}.get(name, "passive")
     if part["ref"] == "J7" and name == "VDD":
         return "power_in"
-    if value.startswith("ESP32-S3"):
+    if part["ref"] == "U3":
         if name == "VDD3V3":
             return "power_in"
-        if re.fullmatch(r"(A_MISO|B_MISO_CPU|IRQ[123]_N|TWAI_RX|LIN_RX|SD_DETECT|VBUS_MON|EN)", net):
+        if re.fullmatch(r"(A_MISO|B_MISO_CPU|IRQ[123]_N|TWAI_RX|LIN_RX|SD_DETECT|EN)", net):
             return "input"
-        if re.fullmatch(r"([AB]_(SCK|MOSI)|CS[123]_N|SD_CLK_SRC|ACT_N|LIN_TX|TWAI_TX|SILENT[123]|TX_EN_LIN)", net):
+        if re.fullmatch(r"([AB]_(SCK|MOSI)|CS[123]_N|SD_CLK_SRC|ACT_N|LIN_TX|TWAI_TX|TX_EN[123]|LIN_EN|TX_EN_LIN)", net):
             return "output"
         if net in ("SD_D0", "SD_CMD", "USB_DM", "USB_DP", "BOOT_N"):
             return "bidirectional"
@@ -251,15 +251,15 @@ def columns_for(name):
     if name == "CAN 2":
         return (
             ("Classical CAN via ESP32-S3 TWAI", "U6 C201 C203 C204"),
-            ("Defaults", "R203 R204"),
-            ("Bus", "J3 D6 JP2 R206"),
+            ("Defaults", "R203 R204 Q3 R207"),
+            ("Bus", "J3 D6"),
         )
     if name.startswith("CAN "):
         n = int(name[4:])
         return (
             ("CAN FD controller", f"U{n+8} C{n}02 R{n}01 R{n}02 Y{n} C{n}05 C{n}06"),
             ("Transceiver", f"U{n+4} C{n}01 C{n}03 C{n}04 R{n}03 R{n}04"),
-            ("Bus", f"J{n+1} D{n+4} JP{n} R{n}06"),
+            ("Bus", f"J{n+1} D{n+4} Q{n+1} R{n}07"),
         )
     return {
         "Power": (
@@ -270,10 +270,10 @@ def columns_for(name):
             ("3.3 V", "U2 C3 C4 TP4 R1 D3"),
         ),
         "Core": (
-            ("Processor", "U3 C5 C6 R23 R24"),
+            ("Processor", "U3 C5 C6 R23 R24 R25"),
             ("Control", "SW1 R2 C7 SW2 R3 R4 D4"),
             ("USB-C", "J6 R5 R6 R7 R8"),
-            ("USB data", "U4 R9 R10"),
+            ("USB isolation", "U4 U14 R9 R10 C16 C17 C18 C19"),
         ),
         "Storage": (
             ("Socket", "J7 C8 C9"),
@@ -365,7 +365,7 @@ def render(parts):
     nets = set(n for p in parts for n in p["pins"].values() if n)
     yield text("summary", f"{len(parts)} components     /     {len(nets)} named nets", 16, height + 48, 1.8)
     yield text("source", "See HARNESS.md for plug orientation. Pin numbers match the footprint pads.", 16, height + 54, 1.4)
-    yield text("defaults", "JP1–JP3 select CAN termination. JP4 selects LIN commander bias. Leave all four open for passive capture.", 16, height + 60, 1.4)
+    yield text("defaults", "CAN termination is external. Leave JP4 open for passive LIN. J1.4 is the only vehicle return. USB_GND is isolated.", 16, height + 60, 1.4)
     yield '  (sheet_instances (path "/" (page "1")))'
     yield ')'
 

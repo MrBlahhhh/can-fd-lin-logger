@@ -1,4 +1,4 @@
-"""Rev E DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
+"""Rev F DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np
 
 from design import BOARD_H, BOARD_W, PARTS
-from input_screen import CASES, CONTROLLER_A, CONTROLLERS, ETA3, ETA5, TRANSCEIVERS, check_can_rails
+from input_screen import (CASES, CONTROLLER_A, CONTROLLERS, ETA3, ETA5, HOST_W, MODULE_BIAS,
+                          PULLS, PULL_A, TRANSCEIVERS, USB_A, check_can_rails)
 
 ROOT = Path(__file__).resolve().parents[1]
 parts = {p["ref"]: p for p in PARTS}
@@ -36,10 +37,12 @@ def loads(case, vin):
     for _ in range(20):
         fused = vin - fuse_ohm * current
         protected = fused - switch_ohm * (current - bias_a)
-        current = load_w / protected + load.lin + bias_a
-    assert 8.22 < fused < 18.09 and 8 <= protected <= 36  # U1 is rated from 8 V.
+        current = load_w / protected + load.lin + bias_a + MODULE_BIAS
+    assert 8.22 < fused < 18.09 and 6.8 <= protected <= 36
     assert current < input_limit and i3 <= 2 and i5 <= 1
-    heat = dict(U1=w5 * (1 / ETA5 - 1), U2=w3 * (1 / ETA3 - 1),
+    heat = dict(U1=w5 * (1 / ETA5 - 1) + .0015 * protected,
+                U2=w3 * (1 / ETA3 - 1) + .0010 * protected,
+                U14=3.3 * USB_A + HOST_W,
                 U3=3.3 * load.esp, J7=3.3 * load.sd, U8=protected * load.lin,
                 F1=current**2 * fuse_ohm,
                 U13=(current - bias_a)**2 * switch_ohm + fused * bias_a)
@@ -49,9 +52,12 @@ def loads(case, vin):
         heat[ref] = 3.3 * CONTROLLER_A
     for ref in ('R1', 'D3', 'R4', 'D4'):  # LEDs, pull-ups and other small loads.
         heat[ref] = 3.3 * load.aux / 4
-    assert abs(sum(heat.values()) - vin * current) < 1e-9
+    for ref in PULLS:
+        heat[ref] = 3.3 * PULL_A
+    assert abs(sum(heat.values()) - vin * current - HOST_W) < 1e-9
     result = dict(input_V=vin, protected_V=protected, input_A=current,
                   rail3_A=i3, rail5_A=i5, input_W=vin * current,
+                  usb_host_W=HOST_W, modeled_total_W=sum(heat.values()),
                   rail3_nominal_margin_A=2-i3, rail5_nominal_margin_A=1-i5,
                   nominal_input_margin_A=input_limit-current)
     return result, heat
@@ -69,8 +75,9 @@ def modes(n):
 def sources(heat, x, y, step, perimeter):
     # Heat enters the top sheet, over approximate package areas in mm.
     q = np.zeros((len(y), len(x)))
-    sizes = {'U3': (19, 18), 'J7': (14, 14), 'U13': (6, 6), 'F1': (4, 2),
-             'U1': (12, 8), 'U2': (12, 9), 'U8': (5, 5),
+    sizes = {'U3': (19.2, 18), 'J7': (14, 14), 'U13': (6, 6), 'F1': (4, 2),
+             'U1': (11.6, 7.55), 'U2': (11.5, 9), 'U8': (5, 5),
+             **dict.fromkeys(PULLS, (1.6, .8)),
              **dict.fromkeys(TRANSCEIVERS, (4.9, 3.9)), **dict.fromkeys(CONTROLLERS, (8.7, 3.9))}
 
     def overlap(v, center, size):
@@ -80,8 +87,17 @@ def sources(heat, x, y, step, perimeter):
     for ref, watts in heat.items():
         part = parts[ref]
         cx = part['x'] + (2.54 if ref in ('U1', 'U2') else 0)
-        cy = part['y']
+        cy = part['y'] + {'U1': -1.175, 'U2': 2.35}.get(ref, 0)
+        if ref == 'U14':
+            # Deposit heat at the two lead rows separately. Host power goes
+            # to the isolated copper, never through the logger regulators.
+            for offset, power in ((4.65, HOST_W), (-4.65, watts-HOST_W)):
+                region = np.outer(overlap(y, cy, 9.5), overlap(x, cx+offset, 2.05))
+                q += power * region / region.sum()
+            continue
         w, d = sizes.get(ref, (3, 3))
+        if part['rotation'] % 180 and ref != 'U3':
+            w, d = d, w
         mask = np.outer(overlap(y, cy, d), overlap(x, cx, w))
         if perimeter and ref == "U3":
             # Alternate boundary condition, identical PCB. Put all module heat
@@ -100,7 +116,7 @@ def sources(heat, x, y, step, perimeter):
 
 
 def via_cells(step):
-    # Pad 41 of KiCad ESP32-S3-WROOM-1U, 12 plated 0.2 mm drills.
+    # DOIT land pattern on the KiCad ESP32-S3-WROOM-1U footprint, 12 plated 0.2 mm drills.
     u = parts['U3']
     centers = [(u['x'] - (-2.09 + .70*j), u['y'] + (-2.90 + .70*i))
                for i in range(5) for j in range(5) if (i+j) % 2]
@@ -121,26 +137,57 @@ def sheet(heat, h, outer, step=1, perimeter=False):
     a, dy = modes(len(y))
     b, dx = modes(len(x))
     lam = g * (dy[:, None] + dx) + loss
-    rhs = a @ (q/2) @ b.T
-    avg = a.T @ (rhs / lam) @ b
-    diff_inv = 1 / (lam + 2 * vertical)
-    diff0 = a.T @ (rhs * diff_inv) @ b
-    # Rank-12 correction for local cross-plane conductance. Multiple barrels
-    # assigned to the same cell on the coarse grid act in parallel.
-    iy, ix = via_cells(step)
-    basis = np.einsum('ki,ji->ikj', a[:, iy], b[:, ix]).reshape(len(ix), -1)
-    matrix = (basis * diff_inv.ravel()) @ basis.T + np.eye(len(ix)) / (2 * barrel)
-    via_w = np.linalg.solve(matrix, diff0[iy, ix])
-    diff = a.T @ ((rhs - (via_w @ basis).reshape(q.shape)) * diff_inv) @ b
-    top, bottom = avg + diff, avg - diff
+    # Shut off all lateral copper through the 1 mm USB separation. The
+    # cable island has its own two inner planes and no outer fills. Solve
+    # the full variable-conductance grid with an insulated homogeneous
+    # sheet as a preconditioner, keeping the NumPy-only build.
+    xx, yy = np.meshgrid(x, y)
+    notch = (xx > 55) & (xx < 78) & (yy < 13)
+    host = (xx > 56) & (xx < 77) & (yy >= 1) & (yy < 12)
+    local = np.full_like(q, g)
+    local[notch] = .30 * .0008
+    local[host] += 385 * 17.5e-6
+    gh = 2 / (1/local[:, 1:] + 1/local[:, :-1])
+    gv = 2 / (1/local[1:] + 1/local[:-1])
 
-    # Independently check the two real-space node equations and energy balance.
-    cross = np.full(q.shape, vertical)
-    np.add.at(cross, (iy, ix), barrel)
+    def lateral(t):
+        flux = loss*t
+        hflow = np.diff(t, axis=1) * gh
+        vflow = np.diff(t, axis=0) * gv
+        flux[:, 1:] += hflow
+        flux[:, :-1] -= hflow
+        flux[1:] += vflow
+        flux[:-1] -= vflow
+        return flux
+
+    def solve(cross, uniform):
+        def precondition(r):
+            return a.T @ ((a @ r @ b.T) / (lam + 2*uniform)) @ b
+        t = np.zeros_like(q)
+        r = q/2
+        direction = precondition(r)
+        rz = np.sum(r*direction)
+        for _ in range(300):
+            ad = lateral(direction) + 2*cross*direction
+            scale = rz / np.sum(direction*ad)
+            t += scale * direction
+            r -= scale * ad
+            if np.max(np.abs(r)) < 1e-12:
+                return t
+            guess = precondition(r)
+            new = np.sum(r*guess)
+            direction = guess + (new/rz)*direction
+            rz = new
+        raise ArithmeticError("Thermal solve failed to converge")
+
+    avg = solve(0, 0)
+    diff0 = solve(vertical, vertical)
+    cross = np.full_like(q, vertical)
+    np.add.at(cross, via_cells(step), barrel)
+    diff = solve(cross, vertical)
+    top, bottom = avg + diff, avg - diff
     for field, net in [(top, q - cross*(top-bottom)), (bottom, cross*(top-bottom))]:
-        pad = np.pad(field, 1, mode='edge')
-        lap = 4*field - pad[2:, 1:-1] - pad[:-2, 1:-1] - pad[1:-1, 2:] - pad[1:-1, :-2]
-        assert np.max(np.abs(g * lap + loss * field - net)) < 1e-9
+        assert np.max(np.abs(lateral(field) - net)) < 1e-9
     assert abs((top.sum() + bottom.sum()) * loss - sum(heat.values())) < 1e-8
     assert top.min() >= 0 and bottom.min() >= 0
     row, col = np.unravel_index(top.argmax(), top.shape)
@@ -157,7 +204,7 @@ def run():
         sweep[case] = [loads(case, v)[0] for v in (7, 9, 12, 14.4, 16, 20)]
         assert all(sweep[case][j]['input_A'] > sweep[case][j+1]['input_A'] for j in (1, 2, 3))
         print(case, '12 V', sweep[case][2])
-        if case == 'large_card_burst':
+        if case in ('large_card_burst', 'rf_plus_card'):
             continue  # Demand sensitivity, no assumption about pulse duration.
         _, heat = loads(case, 12)
         thermal[case] = []

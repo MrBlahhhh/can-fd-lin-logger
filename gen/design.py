@@ -1,4 +1,4 @@
-"""Rev E design source. Coordinate origin is the upper left of the PCB, in mm."""
+"""Rev F design source. Coordinate origin is the upper left of the PCB, in mm."""
 import json
 from pathlib import Path
 
@@ -9,7 +9,7 @@ CAN_Y = 43.6
 PWR_X = 16.1
 LIN_X = 79.7
 PORT_Y = 56.5
-USB_X = 48.535
+USB_X = 71.5
 BOARD_W, BOARD_H = 92, 64
 PARTS = []
 R = "Resistor_SMD:R_0603_1608Metric"
@@ -29,7 +29,9 @@ def part(ref, value, footprint, pins, x, y, angle=0, names="", mpn="", dnp=False
     if isinstance(names, str):
         names = dict(enumerate(names.split(), 1))
     original = footprint
-    if ref in ("J1","J2","J3","J4","J5","J6"):
+    if ref in ("U1", "U2"):
+        footprint = "LoggerEdge:EVISUN_" + value
+    elif ref in ("J1","J2","J3","J4","J5","J6"):
         footprint = "LoggerEdge:" + footprint.split(":")[1] + "_Edge"
     PARTS.append(dict(source=original, ref=ref, value=value, footprint=footprint, x=x, y=y, rotation=angle,
                       pins={str(k): v for k, v in pins.items()},
@@ -57,7 +59,7 @@ def port(idx, title, center, nets):
 
 
 def shunt(i,first,second,x,y):
-    part(f"JP{i}", "120R EN" if i<4 else "LIN BIAS",
+    part(f"JP{i}", "LIN BIAS",
          "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
          [first,second], x,y,90,"A B","2.54mm 1x02 header (ship open)")
 
@@ -98,47 +100,27 @@ for i, name in enumerate((G,P,B,V)):
 
 group = "Core"
 gpio = "GND VDD3V3 EN IO4 IO5 IO6 IO7 IO15 IO16 IO17 IO18 IO8 IO19 IO20 IO3 IO46 IO9 IO10 IO11 IO12 IO13 IO14 IO21 IO47 IO48 IO45 IO0 IO35 IO36 IO37 IO38 IO39 IO40 IO41 IO42 RXD0 TXD0 IO2 IO1 GND EP_GND"
-core = {1:G,2:V,3:"EN",4:"VBUS_MON",5:"ACT_N",6:"LIN_RX",7:"B_MISO_CPU",8:"B_MOSI",
-        9:"B_SCK",10:"A_MOSI",12:"SD_DETECT",13:"USB_DM",14:"USB_DP",
-        17:"SD_D0",18:"SD_CMD",19:"SD_CLK_SRC",20:"SILENT1",21:"SILENT2",22:"SILENT3",23:"IRQ1_N",24:"CS1_N",25:"CS3_N",
+core = {1:G,2:V,3:"EN",4:"LIN_EN",5:"ACT_N",6:"LIN_RX",7:"B_MISO_CPU",8:"B_MOSI",
+        9:"B_SCK",10:"A_MOSI",12:"SD_DETECT",13:"USB_DM",14:"USB_DP",15:"JTAG_SEL",
+        17:"SD_D0",18:"SD_CLK_SRC",19:"SD_CMD",20:"TX_EN1",21:"TX_EN2",22:"TX_EN3",23:"IRQ1_N",24:"CS1_N",25:"CS3_N",
         27:"BOOT_N",31:"A_SCK",32:"A_MISO",33:"TWAI_TX",34:"TWAI_RX",35:"IRQ3_N",38:"TX_EN_LIN",39:"LIN_TX",40:G,41:G}
-part("U3","ESP32-S3-WROOM-1U-N16R8","RF_Module:ESP32-S3-WROOM-1U",
+part("U3","ESPS3-32E-N16R8","RF_Module:ESP32-S3-WROOM-1U",
      [core.get(i,"") for i in range(1,42)],56,26.1,-90,gpio)
-res(23,"220","B_MISO_CPU","B_MISO",56.79,14,90)
-res(24,"33","SD_CLK_SRC","SD_CLK",43.1,24.195,180)
-cap(5,V,G,63.14,10.5,90)
-cap(6,V,G,65.8,11.5,90,"22uF","Capacitor_SMD:C_1206_3216Metric")
-res(2,"10k","EN",V,69,13.5)
-cap(7,"EN",G,69,15.5,0,"1uF")
-res(3,"10k","BOOT_N",V,44.6,34.8,90)
-for i,(net,tag) in enumerate((("EN","RESET"),("BOOT_N","BOOT"))):
-    part(f"SW{i+1}",tag,"Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
-         [net,G],71+9*i,6,0,"A B","TS-1187A-B-A-B")
-res(4,"220",V,"LED_ACT",69,19)
-part("D4","LOG","LED_SMD:LED_0805_2012Metric",["ACT_N","LED_ACT"],73,19,180,"K A","KT-0805G")
-# Native USB, externally powered only. Sink CC resistors. No VBUS power path.
-usb = {a:"USB_VBUS" for a in ("A4","A9","B4","B9")}
-usb.update({a:G for a in ("A1","A12","B1","B12","SH")})
-usb.update(A5="CC1",B5="CC2",A6="DP_PORT",B6="DP_PORT",A7="DM_PORT",B7="DM_PORT",A8="",B8="")
-part("J6","USB-C DATA","Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
-     usb,USB_X,3.3,180,names={a:n or "SBU" for a,n in usb.items()},mpn="TYPE-C-31-M-12")
-res(5,"5.1k","CC1",G,54,10)
-res(6,"5.1k","CC2",G,44.4,10.25,90)
-res(7,"100k","USB_VBUS","VBUS_MON",57.5,5)
-res(8,"130k","VBUS_MON",G,61.5,5)
-# Four-channel array. Each data line uses two channels, tied together under the body.
-part("U4","SRV05-4","Package_TO_SOT_SMD:SOT-23-6",
-     ["DM_PORT",G,"DP_PORT","DP_PORT","USB_VBUS","DM_PORT"],USB_X,10.9,-90,
-     "IO1 GND IO2 IO3 VCC IO4")
-res(9,"33","DP_PORT","USB_DP",47.585,14.65,-90)
-res(10,"33","DM_PORT","USB_DM",49.485,14.65,-90)
+res(23,"220","B_MISO_CPU","B_MISO",56.79,14.55,90)
+res(24,"33","SD_CLK_SRC","SD_CLK",43.1,22.925,180)
+res(25,"10k","JTAG_SEL",V,42.69,26.05,180)
+import usb_f
+usb_f.add(part, cap, res)
 group = "Storage"
 sd = {"1":"SD_D2","2":"SD_D3","3":"SD_CMD","4":V,"5":"SD_CLK","6":G,
       "7":"SD_D0","8":"SD_D1","9":"SD_DETECT","10":G,"SH":G}
 part("J7","microSD","Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5",
      sd,35.22,9.7,180,"DAT2 DAT3 CMD VDD CLK GND DAT0 DAT1 CD COMMON","DM3AT-SF-PEJM5")
 for i,net in enumerate(("SD_D2","SD_D3","SD_CMD","SD_D0","SD_D1","SD_DETECT")):
-    res(11+i,"10k",net,V,28+2.25*i,20.9,-90)
+    # The two active pull-ups sit directly on the SDMMC signal paths.
+    pos = [(28,20.9,-90),(30,20.9,-90),(33.82,19.45,180),(43.9,20.15,0),
+           (31.92,21.9,-90),(33.55,21.9,-90)][i]
+    res(11+i,"10k",net,V,*pos)
 cap(8,V,G,44.4,17.5,90)
 cap(9,V,G,25.35,15.8,0,"10uF",C8)
 
@@ -147,21 +129,21 @@ for i, x in enumerate(CAN_X,1):
     a = 100*i
     y = CAN_Y
     lo,hi = f"CAN{i}_L",f"CAN{i}_H"
-    port(1+i, "CAN 2 CLASSIC" if i==2 else f"CAN {i} FD", x+1, [lo, hi, G])
+    port(1+i, "CAN 2 CLASSIC" if i==2 else f"CAN {i} FD", x+1, [lo, hi, ""])
     tx, rx = ("TWAI_TX", "TWAI_RX") if i == 2 else (f"TXCAN{i}", f"RXCAN{i}")
     part(f"D{i+4}","PESD2CANFD24V",SOT,[lo,hi,G],x-.75,y+8.0,90,"L H GND","PESD2CANFD24V-T")
-    shunt(i,lo,f"TERM{i}",x-7.4,y+8)
-    part(f"R{a+6}","120R","Resistor_SMD:R_1206_3216Metric",
-         [f"TERM{i}",hi],x-2.5,y+4.55,0,mpn="120R 1% 0.25W 1206")
     # The same /3 transceiver on every port. S has an internal pulldown that
-    # would enable the driver, so R103-R303 hold it high (silent) until firmware
-    # drives it low. RXD stays live in silent mode.
+    # would enable the driver. R103-R303 hold it high while Q2-Q4
+    # invert the enable, including the ESP32's documented LOW boot glitch.
     part(f"U{i+4}","TJA1051T/3",SO8,[tx,G,B,rx,V,lo,hi,f"SILENT{i}"],
          x-.75,y-1.5,-90,"TXD GND VCC RXD VIO CANL CANH S","TJA1051T/3/1J")
     cap(a+1,V,G,x-5.2,y+1.1,180)
     cap(a+3,B,G,x-(1.4 if i==1 else .75),y-6.65)
     cap(a+4,B,G,x-5.48,y-5.15,180,"10uF",C8)
-    res(a+3,"10k",f"SILENT{i}",V,x+4.4,y+2.3)
+    res(a+3,"5.1k",f"SILENT{i}",V,x+4.4,y+2.3)
+    part(f"Q{i+1}","AO3400A",SOT,[f"TX_EN{i}",G,f"SILENT{i}"],
+         x+4.45,y+5.05,180,"G S D","AO3400A")
+    res(a+7,"5.1k",f"TX_EN{i}",G,x+7.54,y+4.9,-90)
     res(a+4,"10k",tx,V,x+(7.4 if i==1 else 5),y-.4,90)
     if i==2:
         continue
@@ -182,11 +164,11 @@ for i, x in enumerate(CAN_X,1):
     cap(a+5,osc1,G,cx+5.6,cy+7.6,-90,"18pF")
     cap(a+6,osc2,G,cx-.95,cy+4.6,180,"18pF")
 group = "LIN"
-port(5,"LIN",LIN_X,["LIN",G])
+port(5,"LIN",LIN_X,["LIN",""])
 part("U8","TLIN1029A-Q1",SO8,["LIN_RX","LIN_EN","","LIN_TXD",G,"LIN",P,""],
      82,43,-90,"RXD EN NC TXD GND LIN VSUP NC","TLIN1029ADRQ1")
 res(17,"5.1k","LIN_RX",V,83.5,37.5)
-res(18,"5.1k","LIN_EN",V,83.6,35.9)
+res(18,"5.1k","LIN_EN",G,83.6,35.9)
 cap(10,P,G,78,45.5,90)
 cap(11,"LIN",G,81,49,180,"220pF")
 # One half of the CAN part. 24 V standoff also covers a jump start.
@@ -194,13 +176,13 @@ part("D8","PESD2CANFD24V",SOT,["LIN","",G],77.6,51.3,90,"L NC GND","PESD2CANFD24
 # U8 cannot listen with its driver off, so Q1 gates TXD. With the gate low it
 # blocks LIN_TX and R404 holds TXD recessive. AO3400A is G, S, D in SOT-23.
 part("Q1","AO3400A",SOT,["TX_EN_LIN","LIN_TX","LIN_TXD"],86,31,0,"G S D","AO3400A")
-res(403,"10k","TX_EN_LIN",G,86,28.2)
+res(403,"5.1k","TX_EN_LIN",G,86,28.2)
 res(404,"10k","LIN_TXD",V,86,33.8)
 shunt(4,"LIN_BIAS","LIN",84.5,51)
 part("D9","BAV70",SOT,[P,"","LIN_D"],87.5,38,
      0,"A NC K","BAV70")
-part("R406","1k","Resistor_SMD:R_1206_3216Metric",["LIN_D","LIN_BIAS"],
-     87.5,45,-90,mpn="1k 1% 0.25W 1206")
+part("R406","1k","Resistor_SMD:R_2512_6332Metric",["LIN_D","LIN_BIAS"],
+     88.1,45,-90,mpn="1k 1% 2W 2512")
 if __name__ == "__main__":
     assert len({p["ref"] for p in PARTS}) == len(PARTS)
     (ROOT/"design.json").write_text(json.dumps({"parts":PARTS}, indent=2)+"\n")

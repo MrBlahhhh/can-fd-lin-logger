@@ -1,0 +1,264 @@
+{
+  "geometry": {
+    "host": {
+      "width_mm": 0.2,
+      "reference": "USB_GND",
+      "samples": 2004,
+      "outside_reference": 0,
+      "parallel_gap_and_overlap_mm": [
+        [
+          0.25,
+          1.04
+        ],
+        [
+          0.25,
+          1.09
+        ],
+        [
+          0.3,
+          2.507
+        ]
+      ]
+    },
+    "device": {
+      "width_mm": 0.2,
+      "reference": "GND",
+      "samples": 1591,
+      "outside_reference": 0,
+      "parallel_gap_and_overlap_mm": [
+        [
+          0.45,
+          5.5
+        ],
+        [
+          0.471751,
+          4.772971
+        ]
+      ]
+    },
+    "sd": {
+      "width_mm": 0.22,
+      "reference": "GND",
+      "samples": 1983,
+      "outside_reference": 0
+    },
+    "sd_lengths_mm": {
+      "SD_CMD": 16.698387078612623,
+      "SD_D0": 16.69769119345812,
+      "SD_CLK_SRC": 2.725,
+      "SD_CLK": 12.319782463805517,
+      "R24 span": 1.65,
+      "CLK total": 16.694782463805517
+    },
+    "usb_lengths_mm": {
+      "J6 A": [
+        23.66828593143547,
+        23.66829392642822
+      ],
+      "J6 B": [
+        20.278600506486242,
+        20.278293926428223
+      ],
+      "U3": [
+        19.55396796259651,
+        19.554258996972656
+      ]
+    }
+  },
+  "stack_height_um_and_dk": {
+    "1080": [
+      76.4,
+      3.91
+    ],
+    "3313": [
+      99.4,
+      4.1
+    ],
+    "2116": [
+      116.4,
+      4.16
+    ],
+    "7628": [
+      210.4,
+      4.4
+    ]
+  },
+  "calculations": {
+    "1080": {
+      "usb_uncoupled_limit_ohm": 75.927,
+      "host": [
+        {
+          "gap_mm": 0.25,
+          "ohm": 71.997,
+          "bare_ohm": 76.518,
+          "domain_change_ohm": 0.001,
+          "mesh_change_ohm": 0.112
+        },
+        {
+          "gap_mm": 0.3,
+          "ohm": 72.911,
+          "bare_ohm": 77.349,
+          "domain_change_ohm": 0.001,
+          "mesh_change_ohm": 0.111
+        }
+      ],
+      "device": [
+        {
+          "gap_mm": 0.45,
+          "ohm": 74.289,
+          "bare_ohm": 78.659,
+          "domain_change_ohm": 0.001,
+          "mesh_change_ohm": 0.111
+        },
+        {
+          "gap_mm": 0.471751,
+          "ohm": 74.403,
+          "bare_ohm": 78.772,
+          "domain_change_ohm": 0.001,
+          "mesh_change_ohm": 0.111
+        }
+      ],
+      "sd": [
+        {
+          "gap_mm": null,
+          "ohm": 35.936,
+          "bare_ohm": 37.9,
+          "domain_change_ohm": 0.012,
+          "mesh_change_ohm": 0.05
+        }
+      ]
+    },
+    "3313": {
+      "usb_uncoupled_limit_ohm": 87.907,
+      "host": [
+        {
+          "gap_mm": 0.25,
+          "ohm": 81.698,
+          "bare_ohm": 86.911,
+          "domain_change_ohm": 0.001,
+          "mesh_change_ohm": 0.122
+        },
+        {
+          "gap_mm": 0.3,
+          "ohm": 83.111,
+          "bare_ohm": 88.196,
+          "domain_change_ohm": 0.001,
+          "mesh_change_ohm": 0.12
+        }
+      ],
+      "device": [
+        {
+          "gap_mm": 0.45,
+          "ohm": 85.296,
+          "bare_ohm": 90.246,
+          "domain_change_ohm": 0.001,
+          "mesh_change_ohm": 0.12
+        },
+        {
+          "gap_mm": 0.471751,
+          "ohm": 85.479,
+          "bare_ohm": 90.424,
+          "domain_change_ohm": 0.002,
+          "mesh_change_ohm": 0.12
+        }
+      ],
+      "sd": [
+        {
+          "gap_mm": null,
+          "ohm": 41.771,
+          "bare_ohm": 44.008,
+          "domain_change_ohm": 0.019,
+          "mesh_change_ohm": 0.054
+        }
+      ]
+    },
+    "2116": {
+      "usb_uncoupled_limit_ohm": 96.044,
+      "host": [
+        {
+          "gap_mm": 0.25,
+          "ohm": 87.848,
+          "bare_ohm": 93.543,
+          "domain_change_ohm": 0.001,
+          "mesh_change_ohm": 0.143
+        },
+        {
+          "gap_mm": 0.3,
+          "ohm": 89.669,
+          "bare_ohm": 95.208,
+          "domain_change_ohm": 0.001,
+          "mesh_change_ohm": 0.14
+        }
+      ],
+      "device": [
+        {
+          "gap_mm": 0.45,
+          "ohm": 92.554,
+          "bare_ohm": 97.903,
+          "domain_change_ohm": 0.002,
+          "mesh_change_ohm": 0.139
+        },
+        {
+          "gap_mm": 0.471751,
+          "ohm": 92.799,
+          "bare_ohm": 98.137,
+          "domain_change_ohm": 0.002,
+          "mesh_change_ohm": 0.14
+        }
+      ],
+      "sd": [
+        {
+          "gap_mm": null,
+          "ohm": 45.748,
+          "bare_ohm": 48.17,
+          "domain_change_ohm": 0.025,
+          "mesh_change_ohm": 0.063
+        }
+      ]
+    },
+    "7628": {
+      "usb_uncoupled_limit_ohm": 129.166,
+      "host": [
+        {
+          "gap_mm": 0.25,
+          "ohm": 107.886,
+          "bare_ohm": 115.103,
+          "domain_change_ohm": 0.002,
+          "mesh_change_ohm": 0.158
+        },
+        {
+          "gap_mm": 0.3,
+          "ohm": 111.842,
+          "bare_ohm": 118.858,
+          "domain_change_ohm": 0.003,
+          "mesh_change_ohm": 0.155
+        }
+      ],
+      "device": [
+        {
+          "gap_mm": 0.45,
+          "ohm": 118.982,
+          "bare_ohm": 125.646,
+          "domain_change_ohm": 0.005,
+          "mesh_change_ohm": 0.151
+        },
+        {
+          "gap_mm": 0.471751,
+          "ohm": 119.651,
+          "bare_ohm": 126.284,
+          "domain_change_ohm": 0.005,
+          "mesh_change_ohm": 0.151
+        }
+      ],
+      "sd": [
+        {
+          "gap_mm": null,
+          "ohm": 62.079,
+          "bare_ohm": 65.064,
+          "domain_change_ohm": 0.075,
+          "mesh_change_ohm": 0.069
+        }
+      ]
+    }
+  }
+}

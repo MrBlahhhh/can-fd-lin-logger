@@ -10,4 +10,6 @@ for arg in '' --refill-zones; do
         -o ".build/drc${arg}.txt" bus-logger.kicad_pcb
 done
 kicad-python gen/verify.py
+kicad-python gen/signals.py
+kicad-python gen/fault_screen.py
 python3 -B gen/check_sheets.py

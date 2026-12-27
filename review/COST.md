@@ -1,75 +1,67 @@
-# Rev E · pricing three assembled boards · 27 December 2026
+# Rev F assembly estimate · 27 December 2026
 
-**The cheapest way to get three is to let JLCPCB build everything except U3, on Economic assembly, and solder the three ESP32 modules yourself.** About $157 all in, against $205 with U3 fitted at the factory. Estimate only. No quote submitted, parts reserved or order placed.
+**Choose full Economic assembly, including U3 and all through-hole parts.** For three assembled boards, budget **$176.55 at JLCPCB** plus **$9.43 for the detachable spring plugs** at LCSC, or **$185.98 total, $61.99 each**. The screw plug option brings that to **$182.11**. These are estimates for untested assemblies. No files were uploaded and no inventory was reserved.
 
-| USD for three boards | U3 fitted by JLC, Standard | Fit U3 yourself, Economic |
+The [DOIT ESPS3-32E-N16R8](https://jlcpcb.com/partdetail/DOIT-ESPS3_32EN16R8/C49164661) retains 16 MB flash, 8 MB PSRAM and an external antenna socket. This exact module is listed for Economic assembly. The similarly sized [Espressif WROOM-1U](https://jlcpcb.com/partdetail/3522416-ESP32_S3_WROOM_1UN16R8/C3013946) forces Standard and carries an X-ray flag. On this same design the module change saves about **$39 on three factory builds**. [Selection and electrical checks](ALTERNATIVES.md) cover the differences and remaining test work.
+
+## Full factory assembly
+
+All amounts are USD before shipping, taxes, duties and discounts. Each board gets five loose plugs. Spring is the harness BOM choice. Add one plug column to the JLC subtotal, never both.
+
+| Boards assembled | Bare boards | Economic JLC | Standard JLC | Spring plugs | Screw plugs |
+|---:|---:|---:|---:|---:|---:|
+| 2 | 5 | 149.91 | 181.98 | 6.29 | 5.14 |
+| 3 | 5 | 176.55 | 208.62 | 9.43 | 5.56 |
+| 5 | 5 | 226.94 | 259.01 | 13.87 | 7.97 |
+| 10 | 10 | 338.10 | 370.18 | 23.23 | 15.11 |
+
+| Boards | Economic + spring, batch / each | Economic + screw, batch / each | Standard + spring, batch / each | Standard + screw, batch / each |
+|---:|---:|---:|---:|---:|
+| 2 | 156.20 / 78.10 | 155.06 / 77.53 | 188.26 / 94.13 | 187.12 / 93.56 |
+| 3 | 185.98 / 61.99 | 182.11 / 60.70 | 218.05 / 72.68 | 214.17 / 71.39 |
+| 5 | 240.81 / 48.16 | 234.91 / 46.98 | 272.88 / 54.58 | 266.98 / 53.40 |
+| 10 | 361.32 / 36.13 | 353.20 / 35.32 | 393.40 / 39.34 | 385.28 / 38.53 |
+
+**Supply risk at ten.** The four-way spring plug [C441073](https://www.lcsc.com/product-detail/C441073.html) has exactly ten available. There is no spare. Switch J1 to the [four-way screw plug C440849](https://www.lcsc.com/product-detail/C440849.html) if the count drops. A mixed set leaves the other four plugs unchanged. LCSC sells the two- and three-way screw plugs in fives. A three-board order buys 5, 10 and 3 of the two-, three- and four-way screw plugs respectively. Order increments are included. The fitted JLC list covers all four batches, including the listed placement loss and minima. No separate repair stock is assumed.
+
+## What the assembler charges
+
+The [JLC fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) and [Preferred exemption](https://jlcpcb.com/help/article/pcb-assembly-faqs) give the following breakdown. Fixed costs recur on each new order. Stencil storage and a reused stencil are excluded.
+
+| USD per order | Economic | Standard |
 |---|---:|---:|
-| Five bare PCBs, allowance | 31.50 | 31.50 |
-| Parts at JLC | 71.57 | 54.09 |
-| Assembly fees | 101.47 | 50.57 |
-| JLC total | **204.54** | **136.16** |
-| Three loose modules | in the parts line | 20.70 |
-| Total for three boards | **204.54** | **156.86** |
-| Each | 68.18 | 52.29 |
+| Single-side setup | 8.18 | 25.56 |
+| Stencil | 1.53 | 8.21 |
+| Load SMT feeders | 15 × 3.07 = 46.05 | 35 × 1.53 = 53.55 |
+| Hand-solder labor | 3.58 | 3.58 |
+| Confirm placements | 0.45 | 0.45 |
+| Fixed packing | 0.00 | 0.50 |
+| **Fixed total** | **59.79** | **91.85** |
 
-Rev D for the same three boards prices at $308.11 and $288.07, using placeholder prices for three parts that were out of stock. Shipping, tax, duty, coupons, plugs, wiring, antennas, cards and enclosures are extra in every column.
+- **Parts** vary with batch quantity. A three-board batch includes $82.13 in fitted parts. Take the greater of the catalog minimum and the fitted quantity plus loss for each code, then use that quantity's price break. Loose lines use LCSC minimums and purchase increments separately.
+- **Soldering** adds $1.0428 per full board. Count 375 SMT joints at $0.0016 and 27 manual joints at $0.0164. The latter cover 15 KEFA pins, six converter leads, two JP4 pins and four USB shell tabs. Thermal vias and the four copper test pads add no placements. The 41 codes on 114 placements include 15 Basic, five Preferred and 15 chargeable Extended SMT codes, plus six through-hole codes. JLC supports [mixed assembly on both tiers](https://jlcpcb.com/capabilities/pcb-assembly-capabilities). This estimate treats the six through-hole codes as hand-loaded. If JLC bills feeders on all six as well, add up to $18.42 Economic or $9.18 Standard per order.
+- **Inspection and packing.** No fitted catalog page flagged X-ray. JLC may require it for hidden joints such as U3 or U13. One flagged device per board would add $1.64 per board through ten. Standard adds $0.00003 per cm² of assembled board area. Its $0.48 bulk SMT minimum is already covered by $0.60 of SMT work per board. The $14.93 price difference rule adds nothing here.
+- **Bare boards** use budget allowances of $31.50 for five and $38.00 for ten. The former follows the earlier estimate based on [JLC's larger four-layer example](https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype). The latter is a planning assumption. Replace those figures with the actual fabrication lines. The [advertised four-layer starting price](https://jlcpcb.com/features/4-layer-pcb) uses a 50 × 50 mm board. This one measures 92 × 64 mm. JLC documents five bare boards and as few as two assembled. Confirm the three-of-five quantity in the quote form.
+- **Excluded** are any surcharge for rails, fixtures, via filling, special finishes or process changes, a second shipping charge for loose components, wiring, strain relief, antenna, card, external termination, JP4 shunt, enclosure, programming, functional tests and rework. Each total uses unrounded line amounts, so rounded columns can differ by a cent.
 
-Two figures need the live quote. The PCB allowance comes from [JLC's own example](https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype) of a larger 140 × 75 mm board. This board is under 100 × 100 mm, where JLC advertises much lower prototype pricing, so the real number is probably lower. JLC's pages also don't say whether three out of five boards can be assembled, so check the PCBA quantity box accepts 3.
+## Hand installation
 
-## What Rev E changed to get here
+Keep both ICs on the factory order. Buying U3 separately saves about $3 per **batch** after the loose module. Installing U14 too roughly doubles that saving. The extra assembly effort and inspection risk outweigh the small difference for a first build.
 
-| Change | Rev D | Rev E | Effect for three boards |
-|---|---|---|---|
-| 3.3 V 2 A module, U2 | TSR 2-2433, $17.80 | K7803-2000R3, $2.88 | about −$45 |
-| CAN FD, two channels | MCP251863, none in stock | MCP2518FD plus the TJA1051 already used on CAN 2 | about −$29 |
-| 5 V 1 A module, U1 | TSR 1-2450, none in stock | K7805-1000R3, $2.35 | about −$9 |
-| Transmit gates | Four SN74LVC1G126, 3 in stock | CAN uses the transceiver silent pin, LIN uses one Basic MOSFET | one fewer feeder, sourcing hold gone |
-| Board headers | Phoenix MC 1,5 | KEFA KF2EDGR on the same land pattern | about −$11 |
-| Chargeable Extended SMT types, without U3 | 21 | 11 | −$30.70 on Economic |
+| Boards | Economic with U3 fitted at home, spring plugs included, batch / each | Saving per batch / each | Fit U3 and U14 at home, batch / each | Saving per batch / each |
+|---:|---:|---:|---:|---:|
+| 2 | 153.10 / 76.55 | 3.10 / 1.55 | 150.11 / 75.05 | 6.09 / 3.04 |
+| 3 | 182.87 / 60.96 | 3.11 / 1.04 | 179.91 / 59.97 | 6.07 / 2.02 |
+| 5 | 237.67 / 47.53 | 3.14 / 0.63 | 234.79 / 46.96 | 6.02 / 1.20 |
+| 10 | 358.03 / 35.80 | 3.29 / 0.33 | 355.27 / 35.53 | 6.05 / 0.61 |
 
-No part on the list is short for three boards. [Every line](parts-estimate-rev-e-20261227.csv) was priced from the live catalog.
+The loose [U3](https://www.lcsc.com/product-detail/C49164661.html) and [U14](https://www.lcsc.com/product-detail/C284149.html) start at $5.1795 and $5.1966 each. Hand estimates assume no extra shipping, labor, spare ICs, tools or soldering supplies. Each omitted component must be absent from the BOM, placements and paste image. U3 has 40 edge pads and a center ground pad. Follow [DOIT sections 8–11](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661#page=13) for temperature, reflow count and moisture handling. Use a controlled paste process, preheat, low-flow air, thermocouple and magnification. U14 adds 16 pins across the USB isolation gap. Check joints and isolation before power. The two-IC omission is a pricing scenario only.
 
-**Thin stock.** U2 has 59 pieces under C5379717. YLPTEC C18212378 at about $3.17 is sold as the same module with 345 in stock, but its datasheet wasn't available, so check its pinout and height before using it. U8, the LIN transceiver, has 416.
+## Checks before requesting a quote
 
-## Fees used
+1. Run `python3 -B gen/cost.py` from the repository root to verify the price reports against the current design. `--write` regenerates the two derived reports after a catalog update. Prices and inventory are dated snapshots. The script makes no network requests.
+2. Run the project's board checks and quote exporter. Use the full-build set. Check all 41 exact codes and 114 placements against the factory preview, especially U3, U14, the two EVISUN cases, J1–J7, F1, U13, MOSFETs, diodes and polarized C15. Do not silently accept a cross-brand substitute with the same abbreviated model.
+3. Request green 1.6 mm JLC04161H-2116 four-layer single-sided assembly on a supported stack-up. Confirm Economic eligibility, tooling edges, header overhang, USB and card access, lead clearances and open thermal vias under U3 and U13. Standard lists a 70 × 70 mm minimum, so the 64 mm side requires additional [edge rails or panel processing](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service). Reprice if the assembler changes the process.
+4. Check the [harness instructions](../HARNESS.md) before wiring. JLC installs the headers. Buy the cable plugs separately. The [alternatives review](ALTERNATIVES.md) lists outstanding qualification work. A quote does not establish electrical or thermal safety.
 
-From [JLC's fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price). Economic setup is $8.18, stencil $1.53 and each Extended SMT type $3.07. Basic and [Preferred](https://jlcpcb.com/help/article/pcb-assembly-faqs) types load free. Standard setup is $25.56, stencil $8.21 and **every** SMT type costs $1.53, Basic included, plus $0.48 a board and about $0.50 packing. Both add $3.58 hand-solder labor and $0.45 placement confirmation.
-
-- The full build has 41 part codes on 108 placements. Six codes are through-hole and 35 are SMT: 18 Basic, five Preferred and 12 other Extended including U3.
-- Joints per board: 340 SMT at $0.0016 and 33 by hand at $0.0164, counting the four USB shell tabs. U3 is 41 of the SMT joints.
-- The [U3 listing](https://jlcpcb.com/partdetail/3522416-ESP32_S3_WROOM_1UN16R8/C3013946) is Standard only and flagged for X-ray, budgeted at $1.64 each. It's the only part here that forces Standard. Every other code is listed for both tiers.
-- Quantities are three boards plus the catalog's loss allowance, or its minimum if larger.
-
-An 8 MB flash module, ESP32-S3-WROOM-1U-N8R8 (C2980300, $5.08), drops into the same pads and wasn't flagged for X-ray. It saves roughly $2 to $7 on three factory-fitted boards. The logger records to microSD, so the flash only holds firmware.
-
-## Cable plugs
-
-The plugs aren't soldered, so they're bought loose and aren't in the totals. KEFA plugs made for the fitted headers:
-
-| Port | Push-in spring | Unit USD | Screw | Unit USD |
-|---|---|---:|---|---:|
-| J1 power | KF2EDGKD-3.5-4P · C441073 | 0.848 | C440849 | 0.409 |
-| J2–J4 CAN, three | KF2EDGKD-3.5-3P · C441072 | 0.608 | C440848 | 0.314 |
-| J5 LIN | KF2EDGKD-3.5-2P · C441071 | 0.446 | C440847 | 0.225 |
-| Set of five | | **3.12** | | **1.58** |
-
-The 4-way push-in plug had only 10 in stock. The Phoenix set for Rev D was $16.63. The enlarged holes also take the Phoenix headers if you'd rather fit those. Phoenix plugs in KEFA headers haven't been checked.
-
-## Fitting U3 at home
-
-Use the bare **ESP32-S3-WROOM-1U-N16R8**. [Mouser](https://www.mouser.com/en/ProductDetail/Espressif-Systems/ESP32-S3-WROOM-1U-N16R8?qs=Li%252BoUPsLEns6V0Pr5KRJtw%3D%3D) listed it at $6.90. A DevKit won't fit. Don't substitute N16R16VA, which runs GPIO47 and GPIO48 at 1.8 V. With the harness connectors at the bottom, pad 1 is at the upper right of U3 and its antenna socket is at the lower right. Check against the [module drawing](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf#page=41).
-
-1. Order with **no paste or solder on U3**, including ground pad 41. Dry-fit the module first with everything unplugged.
-2. Tack opposite corners, check alignment, then solder all 40 edge pads with flux and an iron. Espressif permits leaving pad 41 bare. Soldering it helps the heat out.
-3. To bond pad 41, put a controlled amount of paste down before placing the module. Too much floats it. Preheat the board from below, use low-flow hot air, and measure the joint area with a thermocouple. Follow the paste profile and [Espressif's reflow guidance, p. 47](https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf#page=47). Don't reflow the whole assembled board again.
-4. Inspect every edge pad under magnification and check the rails for shorts. Then power it from a current-limited supply with no vehicle connected and look for 3.3 V at TP4.
-
-## Before paying
-
-Run `bash gen/check.sh`, then `kicad-python gen/quote.py`. It writes `rev-e-full.zip` and `rev-e-fit-U3-yourself.zip` to `.build`. Unpack one and upload its inner Gerbers.zip, BOM.csv and CPL.csv. Expect 41 lines, 108 placements and 359 paste flashes, or 40, 107 and 310 for self-fit.
-
-- Choose Economic, five PCBs, assemble three, top side.
-- Go through the placement preview part by part. KiCad's rotations haven't been checked against JLC's library. Look hardest at U1, U2, U4–U9, U11, U13, Q1, D1–D10, C15 and J1–J7.
-- J1–J5 sit slightly past the lower board edge. Confirm that's acceptable.
-- U13 has 15 open vias in its thermal pad on the isolated RTN island. Ask about [via-in-pad treatment](https://jlcpcb.com/help/article/via-in-pad-pofv-guide) if they raise it, and keep RTN separate from ground.
-- Refuse substitutions without asking. The TJA1051T needs the /3 suffix.
+The input files record [JLC exact codes, tiers, prices, loss and links](parts-estimate-rev-f-20261227.csv) and [LCSC loose prices, minimums and links](parts-estimate-rev-f-loose.csv). Use the [purchased quantities per code](parts-estimate-rev-f-quantities.csv) and [batch breakdowns](parts-estimate-rev-f-batches.csv) to reconcile a quote.

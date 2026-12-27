@@ -1,5 +1,5 @@
 """Hand-positioned boot, USB and one-bit SDMMC circuits, with the corresponding U3 pins."""
-from schlib import Sheet
+from schlib import Sheet, path, text
 
 
 def startup():
@@ -14,7 +14,7 @@ def startup():
         ("r", 289, "36,37", "RXD0 / TXD0")], label=(610, 224))
     s.t("note", 481, 331, "16 MB flash")
     s.t("note", 481, 356, "8 MB PSRAM")
-    s.t("note", 481, 381, "External antenna")
+    s.t("note", 481, 381, "ESP32-S3")
     s.gnd(592, 532)
     s.rail("V3V3", 597, 51)
     s.w("V3V3", (597, 51), (597, 157))
@@ -47,62 +47,106 @@ def startup():
     s.w("LED_ACT", (971, 143), (971, 173))
     s.w("ACT_N", (971, 233), (971, 271), (794, 271))
     s.t("net", 862, 261, "ACT_N")
-    s.t("sub", 881, 356, "Pins left open")
-    s.t("note", 881, 388, "IO35–37 are reserved for PSRAM.")
-    s.t("note", 881, 411, "The UART0 pads are unused.")
-    s.t("note", 881, 434, "Other GPIOs appear with their")
-    s.t("note", 881, 457, "individual bus circuits.")
+    s.rail("V3V3", 1066, 298)
+    s.two("R25", 1066, 328, "u")
+    s.w("JTAG_SEL", (794, 358), (1066, 358))
+    s.t("net", 894, 348, "JTAG_SEL")
+    s.t("sub", 881, 413, "Pins left open")
+    s.t("note", 881, 442, "IO35–37 are reserved for PSRAM.")
+    s.t("note", 881, 465, "The UART0 pads are unused.")
+    s.t("note", 881, 488, "Other GPIOs appear with their")
+    s.t("note", 881, 511, "individual bus circuits.")
     return s
 
 
 def usb():
-    s = Sheet("usb", 4, "Connect USB data and sense VBUS", 592,
-              "Power the logger at J1. J6 supplies the VBUS sense divider and the reference for U4. "
-              "R5 and R6 identify a USB device in either plug orientation. GPIO19 carries D− and GPIO20 carries D+.")
-    s.ic("J6", 42, 49, 152, 465, [
-        ("r", 65, "A4,A9,B4,B9", "VBUS"),
-        ("r", 225, "A6,B6", "D+"), ("r", 305, "A7,B7", "D−"),
-        ("r", 367, "A5", "CC1"), ("r", 430, "B5", "CC2"),
-        ("r", 133, "A8,B8", "SBU"), ("b", 53, "A1,A12,B1,B12,SH", "GND")])
-    s.gnd(95, 534)
-    s.ic("U4", 490, 150, 176, 90, [
-        ("t", 88, 5, "VBUS"), ("r", 45, 2, "GND"),
-        ("b", 36, "3,4", "IO2, IO3"), ("b", 140, "1,6", "IO1, IO4")], label=(560, 190))
-    s.w("GND", (686, 195), (704, 195))
-    s.gnd(704, 195)
-    s.ic("U3", 1008, 49, 144, 355, [
-        ("l", 65, 4, "IO4"), ("l", 225, 14, "IO20"), ("l", 305, 13, "IO19")],
-        title="ESP32-S3")
-    s.w("USB_VBUS", (214, 114), (688, 114))
-    s.w("USB_VBUS", (578, 114), (578, 130))
-    s.dot("USB_VBUS", 578, 114)
-    s.t("rail", 373, 104, "USB_VBUS")
-    s.two("R7", 718, 114, "h")
-    s.two("R8", 850, 175)
-    s.w("VBUS_MON", (748, 114), (988, 114))
-    s.w("VBUS_MON", (850, 114), (850, 145))
-    s.dot("VBUS_MON", 850, 114)
-    s.gnd(850, 205)
-    s.t("net", 881, 104, "VBUS_MON")
-    for i, name in enumerate(["DP", "DM"]):
-        y = 274+i*80
-        s.w(name+"_PORT", (214, y), (780, y))
-        x = 526+i*104
-        s.w(name+"_PORT", (x, 260), (x, y))
-        s.dot(name+"_PORT", x, y)
-        s.t("net", 335, y-10, name+"_PORT")
-        s.two(f"R{9+i}", 810, y, "h")
-        s.w("USB_"+name, (840, y), (988, y))
-        s.t("net", 890, y-10, "USB_"+name)
-    s.crossover(630, 274)
-    for i, x in enumerate([407, 288]):
-        y = 416+i*63
-        s.w(f"CC{i+1}", (214, y), (x, y), (x, 491))
-        s.two(f"R{5+i}", x, 521)
-        s.gnd(x, 551)
-    s.t("sub", 690, 484, "Native USB 2.0")
-    s.t("note", 690, 512, "Each data line uses two channels of U4 and has 33 Ω in series.")
-    s.t("note", 690, 536, "USB_VBUS does not supply the 5 V or 3.3 V rail.")
+    s = Sheet("usb", 4, "Isolate the full-speed USB-C port", 655,
+              "The host powers the cable side of U14. J1 powers the ESP32-S3 side. "
+              "PIN stays high on reset. Replug J6 after reset or entering download mode if the host misses the device.")
+
+    def host_ground(x, y):
+        # Distinguish the host return from the vehicle-ground bar symbol.
+        s.port("USB_GND", x, y, path(f"M{x} {y}v7m-9 0h18l-9 11Z")
+               + text("net", x, y+33, "USB_GND", "middle"))
+
+    s.t("sub", 29, 32, "Host · USB cable power")
+    s.t("sub", 802, 32, "Logger · vehicle power")
+    s.ic("J6", 29, 57, 148, 530, [
+        ("r", 63, "A4,A9,B4,B9", "VBUS"), ("r", 149, "A8,B8", "SBU"),
+        ("r", 316, "A6,B6", "D+"), ("r", 392, "A7,B7", "D−"),
+        ("r", 440, "A5", "CC1"), ("r", 489, "B5", "CC2"),
+        ("b", 50, "A1,A12,B1,B12,SH", "GND + SH")])
+    host_ground(79, 607)
+    s.ic("U4", 251, 172, 165, 103, [
+        ("t", 79, 5, "VBUS"), ("r", 53, 2, "GND"),
+        ("b", 34, "1,6", "IO1, IO4"), ("b", 125, "3,4", "IO2, IO3")],
+        label=(303, 213))
+    s.w("USB_GND", (436, 225), (445, 225))
+    host_ground(445, 225)
+    s.ic("U14", 601, 150, 224, 356, [
+        ("t", 41, 1, "VBUS1"), ("l", 80, 3, "VDD1"),
+        ("l", 108, 4, "PDEN"), ("l", 136, 5, "SPU"),
+        ("l", 223, 7, "UD+"), ("l", 299, 6, "UD−"), ("b", 53, "2,8", "GND1"),
+        ("t", 163, "14,16", "VDD2 + VBUS2"), ("r", 80, 13, "SPD"),
+        ("r", 136, 12, "PIN"), ("r", 223, 10, "DD+"), ("r", 299, 11, "DD−"),
+        ("b", 171, "9,15", "GND2")], label=(713, 193))
+    s.items.append('<path class="s" stroke-dasharray="5 5" d="M713 231V490"/>')
+    host_ground(654, 526)
+    s.gnd(772, 526)
+    s.ic("U3", 1054, 260, 120, 222,
+         [("l", 113, 14, "IO20"), ("l", 189, 13, "IO19")], title="ESP32-S3")
+
+    # No power symbol or return crosses the isolation barrier.
+    s.w("USB_VBUS", (197, 120), (642, 120), (642, 130))
+    s.t("rail", 342, 110, "USB_VBUS")
+    s.w("USB_VBUS", (330, 120), (330, 152))
+    s.dot("USB_VBUS", 330, 120)
+    s.two("C16", 498, 150)
+    s.dot("USB_VBUS", 498, 120)
+    host_ground(498, 180)
+    s.two("C17", 498, 260)
+    s.w("USB_3V3", (498, 230), (581, 230))
+    s.w("USB_3V3", (570, 230), (570, 286), (581, 286))
+    s.w("USB_3V3", (570, 258), (581, 258))
+    for y in (230, 258):
+        s.dot("USB_3V3", 570, y)
+    host_ground(498, 290)
+
+    s.rail("V3V3", 1060, 87)
+    s.w("V3V3", (1060, 87), (1060, 120), (764, 120), (764, 130))
+    s.w("V3V3", (877, 120), (877, 230), (845, 230))
+    s.dot("V3V3", 877, 120)
+    for ref, x in (("C18", 953), ("C19", 1060)):
+        s.two(ref, x, 161)
+        s.w("V3V3", (x, 120), (x, 131))
+        s.dot("V3V3", x, 120)
+        s.gnd(x, 191)
+    s.w("V3V3", (845, 286), (877, 286), (877, 230))
+    s.dot("V3V3", 877, 230)
+
+    for i, suffix in enumerate(("P", "M")):
+        y = 373+76*i
+        port, bus = "D"+suffix+"_PORT", "USB_D"+suffix
+        s.w(port, (197, y), (468, y))
+        x = 285+91*i
+        s.w(port, (x, 295), (x, y))
+        s.dot(port, x, y)
+        s.t("net", 220, y-10, port)
+        s.two(f"R{7+i}", 498, y, "l")
+        s.w("UD_"+suffix, (528, y), (581, y))
+        s.w("DD_"+suffix, (845, y), (883, y))
+        s.two(f"R{9+i}", 913, y, "h")
+        s.w(bus, (943, y), (1034, y))
+        s.t("net", 956, y-10, bus)
+    s.crossover(376, 373)
+    for i, x in enumerate([399, 283]):
+        net, y = f"CC{i+1}", 497+49*i
+        s.w(net, (197, y), (x, y), (x, 551))
+        s.two(f"R{5+i}", x, 581)
+        host_ground(x, 611)
+    s.t("sub", 598, 593, "Two separate returns")
+    s.t("note", 598, 618, "The shield, CC resistors and U4 return to USB_GND.")
+    s.t("note", 598, 640, "SPU and SPD select 12 Mbit/s. PIN enables the host-side pull-up.")
     return s
 
 
@@ -111,7 +155,7 @@ def storage():
               "The card runs in one-bit SDMMC mode. Only DAT0 carries payload data. R11, R12 and R15 hold the unused "
               "data lines high. Closing the card switch connects CD to COMMON and pulls GPIO8 low.")
     s.ic("U3", 42, 138, 154, 240, [
-        ("r", 68, 19, "IO11"), ("r", 114, 18, "IO10"),
+        ("r", 68, 18, "IO10"), ("r", 114, 19, "IO11"),
         ("r", 160, 17, "IO9"), ("r", 206, 12, "IO8")], title="ESP32-S3")
     s.ic("J7", 1006, 138, 155, 397, [
         ("t", 79, 4, "VDD"), ("l", 68, 5, "CLK"), ("l", 114, 3, "CMD"),

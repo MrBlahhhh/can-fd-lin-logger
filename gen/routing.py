@@ -6,6 +6,7 @@ session's via drills explicitly (the KiCad 10 import regression).
 import os, random, re, sys
 import pcbnew as k
 from design import ROOT,NAME,BOARD_W,BOARD_H
+import usb_f
 import wx
 wx.DisableAsserts()
 
@@ -27,7 +28,7 @@ def outer_copper(board):
         x,y,r,b = bounds
         poly=z.Outline()
         poly.NewOutline()
-        for u,v in ((x,y),(r,y),(r,b),(x,b)):
+        for u,v in (usb_f.plane_outline(BOARD_W,BOARD_H,1) if net=="GND" else ((x,y),(r,y),(r,b),(x,b))):
             poly.Append(k.FromMM(u),k.FromMM(v))
         board.Add(z)
 
@@ -54,7 +55,7 @@ def shuffle_nets(dsn,seed):
     return head+''.join(t+g for t,g in zip(texts,gaps+['']))+tail
 
 path=ROOT/(NAME+'.kicad_pcb');B=k.LoadBoard(str(path));pro=ROOT/(NAME+'.kicad_pro');keep=pro.read_text()
-HAND_ROUTED={"USB_DP","USB_DM","DM_PORT","DP_PORT"}
+HAND_ROUTED={"USB_DP","USB_DM","DM_PORT","DP_PORT","UD_P","UD_M","DD_P","DD_M","SD_CLK_SRC","SD_CLK","SD_CMD","SD_D0"}
 def drop(uuids):
     """Delete the board file's segments, arcs and vias with these uuids, by text."""
     uuids=set(uuids)
@@ -86,7 +87,7 @@ if sys.argv[1]=='export':
     # pin escapes stay in the source PCB; no pass-throughs or vias.
     exclusions = ""
     for layer in ("F.Cu","B.Cu"):
-        for x,y,r,b in ((9.74,7.95,21.34,16.55),(9.74,17.38,21.34,25.0)):
+        for x,y,r,b in ((9.79,7.85,21.29,16.85),(9.74,18.05,21.34,25.6),(55,0,78,13)):
             exclusions+=f'    (keepout "" (rect {layer} {x*1000:.0f} {-b*1000:.0f} {r*1000:.0f} {-y*1000:.0f}))\n'
     s = s.replace("    (boundary",exclusions+"    (boundary",1)
     # Freerouting 1.9 is deterministic, and at this density the order it
@@ -152,12 +153,12 @@ elif sys.argv[1]=='tidy':
                 c.SetLayer(t.GetLayer());c.SetNet(t.GetNet());c.SetLocked(t.IsLocked());B.Add(c);keep_alive.append(c);split+=1
         B.BuildConnectivity();conn=B.GetConnectivity()
         gone=[t.m_Uuid.AsString() for t in B.GetTracks() if not isinstance(t,k.PCB_VIA) and t.IsLocked()
-              and t.GetNetname() not in ('GND','V3V3') and conn.TestTrackEndpointDangling(t,False)]
+              and t.GetNetname() not in ('GND','V3V3','USB_GND','USB_VBUS') and conn.TestTrackEndpointDangling(t,False)]
         alltracks=list(B.GetTracks())
         # On the locked USB connections anything the router
         # added there only duplicates the locked copper, which the audit forbids.
         gone+=[t.m_Uuid.AsString() for t in alltracks if not t.IsLocked() and t.GetNetname() in HAND_ROUTED]
-        for v in [t for t in alltracks if isinstance(t,k.PCB_VIA) and t.IsLocked() and t.GetNetname() not in ('GND','V3V3')]:
+        for v in [t for t in alltracks if isinstance(t,k.PCB_VIA) and t.IsLocked() and t.GetNetname() not in ('GND','V3V3','USB_GND','USB_VBUS')]:
             at=v.GetPosition()
             touching=[t for t in alltracks if not isinstance(t,k.PCB_VIA) and t.GetNetCode()==v.GetNetCode() and at in (t.GetStart(),t.GetEnd())]
             if len(touching)==1 and touching[0].IsLocked() and touching[0].GetLayer()==k.F_Cu:

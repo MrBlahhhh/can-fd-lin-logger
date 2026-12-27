@@ -10,7 +10,7 @@ from schlib import ROOT, Sheet, text, references
 
 
 def overview():
-    s = Sheet("overview", 0, "Rev E bus logger", 618,
+    s = Sheet("overview", 0, "Rev F bus logger", 618,
               "Select a block to open its circuit. Each drawing shows only the pins used for that function. "
               "A repeated designator refers to the same part. Dots join wires, bridges cross them, crosses mark unused pins "
               "and matching flags connect separated lines.")
@@ -38,15 +38,15 @@ def overview():
         if center:
             for dy, cls, message in [(132, "sub", "Start and reset"), (157, "note", "EN · BOOT · log LED"),
                                      (212, "sub", "Capture"), (237, "note", "16 MB flash · 8 MB PSRAM"),
-                                     (292, "sub", "Transmit control"), (317, "note", "Every driver off at reset"),
-                                     (340, "note", "Receivers stay connected")]:
+                                     (292, "sub", "Transmit control"), (317, "note", "TX enables default low"),
+                                     (340, "note", "GPIO4 enables LIN RX")]:
                 s.t(cls, x+18, y+dy, message)
         s.items.append("</a>")
 
     block("input", 1, 24, 40, "Protect the input", "J1 · fuse and disconnect")
     block("rails", 2, 24, 213, "Generate the rails", "TP1–TP4 · 5 V and 3.3 V")
-    block("startup", 3, 474, 40, "ESP32-S3", "U3 · WROOM-1U-N16R8", True)
-    block("usb", 4, 24, 365, "USB-C data", "J6 · VBUS sense and ESD")
+    block("startup", 3, 474, 40, "ESP32-S3", "U3 · ESPS3-32E-N16R8", True)
+    block("usb", 4, 24, 365, "USB-C data", "J6 · ESD and isolation")
     block("storage", 5, 463, 490, "Write to microSD", "J7 · clock, data and detect")
     arrow(161, 142, 161, 213, "VIN_PROTECTED", True)
     arrow(298, 264, 474, 264, "3.3 V", True)
@@ -67,7 +67,7 @@ def overview():
         s.t("net", 773, yy-10, signal, "middle")
     s.t("rail", 29, 526, "Power rails")
     s.t("net", 29, 555, "Signal paths")
-    s.t("note", 29, 584, "All ports share ground.")
+    s.t("note", 29, 584, "J1 is the sole return. USB floats.")
     s.t("note", 902, 552, "Use J2 or J4 for CAN FD.")
     s.t("note", 902, 576, "LIN uses the protected input.")
     return s
@@ -92,7 +92,7 @@ def section(sheets, i):
 <div class="tb"><span class="no">{s.no:02d}</span><h3>{escape(s.title)}</h3><span class="refs">{refs}</span></div>
 {shortcuts}<figure class="sch"><div class="scroll">{s.svg()}</div>
 <figcaption>{escape(s.caption)}</figcaption></figure>
-<footer><span>BUS LOGGER / REV E &nbsp; · &nbsp; SHEET {i:02d}</span><nav>{''.join(links)}</nav></footer>
+<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET {i:02d}</span><nav>{''.join(links)}</nav></footer>
 </section>"""
 
 
@@ -103,7 +103,7 @@ def main():
     body = "\n".join(section(sheets, i) for i in range(len(sheets)))
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rev E bus logger · Circuit schematics</title>
+<title>Rev F bus logger · Circuit schematics</title>
 <style>{css}</style></head><body><main>
 {body}
 </main></body></html>

@@ -294,7 +294,7 @@
       "source": "Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT",
       "ref": "U1",
       "value": "K7805-1000R3",
-      "footprint": "Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT",
+      "footprint": "LoggerEdge:EVISUN_K7805-1000R3",
       "x": 13,
       "y": 23,
       "rotation": 0,
@@ -316,7 +316,7 @@
       "source": "Converter_DCDC:Converter_DCDC_RECOM_R-78B-2.0_THT",
       "ref": "U2",
       "value": "K7803-2000R3",
-      "footprint": "Converter_DCDC:Converter_DCDC_RECOM_R-78B-2.0_THT",
+      "footprint": "LoggerEdge:EVISUN_K7803-2000R3",
       "x": 13,
       "y": 10,
       "rotation": 0,
@@ -506,7 +506,7 @@
     {
       "source": "RF_Module:ESP32-S3-WROOM-1U",
       "ref": "U3",
-      "value": "ESP32-S3-WROOM-1U-N16R8",
+      "value": "ESPS3-32E-N16R8",
       "footprint": "RF_Module:ESP32-S3-WROOM-1U",
       "x": 56,
       "y": 26.1,
@@ -515,7 +515,7 @@
         "1": "GND",
         "2": "V3V3",
         "3": "EN",
-        "4": "VBUS_MON",
+        "4": "LIN_EN",
         "5": "ACT_N",
         "6": "LIN_RX",
         "7": "B_MISO_CPU",
@@ -526,14 +526,14 @@
         "12": "SD_DETECT",
         "13": "USB_DM",
         "14": "USB_DP",
-        "15": "",
+        "15": "JTAG_SEL",
         "16": "",
         "17": "SD_D0",
-        "18": "SD_CMD",
-        "19": "SD_CLK_SRC",
-        "20": "SILENT1",
-        "21": "SILENT2",
-        "22": "SILENT3",
+        "18": "SD_CLK_SRC",
+        "19": "SD_CMD",
+        "20": "TX_EN1",
+        "21": "TX_EN2",
+        "22": "TX_EN3",
         "23": "IRQ1_N",
         "24": "CS1_N",
         "25": "CS3_N",
@@ -597,7 +597,7 @@
         "40": "GND",
         "41": "EP_GND"
       },
-      "mpn": "ESP32-S3-WROOM-1U-N16R8",
+      "mpn": "ESPS3-32E-N16R8",
       "group": "Core",
       "dnp": false
     },
@@ -607,7 +607,7 @@
       "value": "220",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "x": 56.79,
-      "y": 14,
+      "y": 14.55,
       "rotation": 90,
       "pins": {
         "1": "B_MISO_CPU",
@@ -624,7 +624,7 @@
       "value": "33",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "x": 43.1,
-      "y": 24.195,
+      "y": 22.925,
       "rotation": 180,
       "pins": {
         "1": "SD_CLK_SRC",
@@ -636,13 +636,30 @@
       "dnp": false
     },
     {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R25",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 42.69,
+      "y": 26.05,
+      "rotation": 180,
+      "pins": {
+        "1": "JTAG_SEL",
+        "2": "V3V3"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Core",
+      "dnp": false
+    },
+    {
       "source": "Capacitor_SMD:C_0603_1608Metric",
       "ref": "C5",
       "value": "100nF",
       "footprint": "Capacitor_SMD:C_0603_1608Metric",
-      "x": 63.14,
-      "y": 10.5,
-      "rotation": 90,
+      "x": 63.915,
+      "y": 14.2,
+      "rotation": 0,
       "pins": {
         "1": "V3V3",
         "2": "GND"
@@ -657,9 +674,9 @@
       "ref": "C6",
       "value": "22uF",
       "footprint": "Capacitor_SMD:C_1206_3216Metric",
-      "x": 65.8,
-      "y": 11.5,
-      "rotation": 90,
+      "x": 68,
+      "y": 14.55,
+      "rotation": 0,
       "pins": {
         "1": "V3V3",
         "2": "GND"
@@ -674,8 +691,8 @@
       "ref": "R2",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 69,
-      "y": 13.5,
+      "x": 72.25,
+      "y": 14,
       "rotation": 0,
       "pins": {
         "1": "EN",
@@ -691,8 +708,8 @@
       "ref": "C7",
       "value": "1uF",
       "footprint": "Capacitor_SMD:C_0603_1608Metric",
-      "x": 69,
-      "y": 15.5,
+      "x": 72.25,
+      "y": 15.85,
       "rotation": 0,
       "pins": {
         "1": "EN",
@@ -725,9 +742,9 @@
       "ref": "SW1",
       "value": "RESET",
       "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
-      "x": 71,
-      "y": 6,
-      "rotation": 0,
+      "x": 81.25,
+      "y": 5.0,
+      "rotation": 90,
       "pins": {
         "1": "EN",
         "2": "GND"
@@ -745,9 +762,9 @@
       "ref": "SW2",
       "value": "BOOT",
       "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
-      "x": 80,
-      "y": 6,
-      "rotation": 0,
+      "x": 81.25,
+      "y": 15.3,
+      "rotation": 90,
       "pins": {
         "1": "BOOT_N",
         "2": "GND"
@@ -802,7 +819,7 @@
       "ref": "J6",
       "value": "USB-C DATA",
       "footprint": "LoggerEdge:USB_C_Receptacle_HRO_TYPE-C-31-M-12_Edge",
-      "x": 48.535,
+      "x": 71.5,
       "y": 3.3,
       "rotation": 180,
       "pins": {
@@ -810,11 +827,11 @@
         "A9": "USB_VBUS",
         "B4": "USB_VBUS",
         "B9": "USB_VBUS",
-        "A1": "GND",
-        "A12": "GND",
-        "B1": "GND",
-        "B12": "GND",
-        "SH": "GND",
+        "A1": "USB_GND",
+        "A12": "USB_GND",
+        "B1": "USB_GND",
+        "B12": "USB_GND",
+        "SH": "USB_GND",
         "A5": "CC1",
         "B5": "CC2",
         "A6": "DP_PORT",
@@ -829,11 +846,11 @@
         "A9": "USB_VBUS",
         "B4": "USB_VBUS",
         "B9": "USB_VBUS",
-        "A1": "GND",
-        "A12": "GND",
-        "B1": "GND",
-        "B12": "GND",
-        "SH": "GND",
+        "A1": "USB_GND",
+        "A12": "USB_GND",
+        "B1": "USB_GND",
+        "B12": "USB_GND",
+        "SH": "USB_GND",
         "A5": "CC1",
         "B5": "CC2",
         "A6": "DP_PORT",
@@ -852,12 +869,12 @@
       "ref": "R5",
       "value": "5.1k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 54,
-      "y": 10,
+      "x": 74.75,
+      "y": 9.65,
       "rotation": 0,
       "pins": {
         "1": "CC1",
-        "2": "GND"
+        "2": "USB_GND"
       },
       "names": {},
       "mpn": "5.1k 1% 0603",
@@ -869,49 +886,15 @@
       "ref": "R6",
       "value": "5.1k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 44.4,
-      "y": 10.25,
-      "rotation": 90,
+      "x": 74.75,
+      "y": 11.35,
+      "rotation": 0,
       "pins": {
         "1": "CC2",
-        "2": "GND"
+        "2": "USB_GND"
       },
       "names": {},
       "mpn": "5.1k 1% 0603",
-      "group": "Core",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_0603_1608Metric",
-      "ref": "R7",
-      "value": "100k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 57.5,
-      "y": 5,
-      "rotation": 0,
-      "pins": {
-        "1": "USB_VBUS",
-        "2": "VBUS_MON"
-      },
-      "names": {},
-      "mpn": "100k 1% 0603",
-      "group": "Core",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_0603_1608Metric",
-      "ref": "R8",
-      "value": "130k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 61.5,
-      "y": 5,
-      "rotation": 0,
-      "pins": {
-        "1": "VBUS_MON",
-        "2": "GND"
-      },
-      "names": {},
-      "mpn": "130k 1% 0603",
       "group": "Core",
       "dnp": false
     },
@@ -920,16 +903,16 @@
       "ref": "U4",
       "value": "SRV05-4",
       "footprint": "Package_TO_SOT_SMD:SOT-23-6",
-      "x": 48.535,
-      "y": 10.9,
-      "rotation": -90,
+      "x": 68.15,
+      "y": 10.55,
+      "rotation": 0,
       "pins": {
-        "1": "DM_PORT",
-        "2": "GND",
-        "3": "DP_PORT",
-        "4": "DP_PORT",
+        "1": "DP_PORT",
+        "2": "USB_GND",
+        "3": "DM_PORT",
+        "4": "DM_PORT",
         "5": "USB_VBUS",
-        "6": "DM_PORT"
+        "6": "DP_PORT"
       },
       "names": {
         "1": "IO1",
@@ -944,36 +927,186 @@
       "dnp": false
     },
     {
+      "source": "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
+      "ref": "U14",
+      "value": "ADuM3160BRWZ-RL",
+      "footprint": "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
+      "x": 55,
+      "y": 6.3,
+      "rotation": 180,
+      "pins": {
+        "1": "USB_VBUS",
+        "2": "USB_GND",
+        "3": "USB_3V3",
+        "4": "USB_3V3",
+        "5": "USB_3V3",
+        "6": "UD_M",
+        "7": "UD_P",
+        "8": "USB_GND",
+        "9": "GND",
+        "10": "DD_P",
+        "11": "DD_M",
+        "12": "V3V3",
+        "13": "V3V3",
+        "14": "V3V3",
+        "15": "GND",
+        "16": "V3V3"
+      },
+      "names": {
+        "1": "VBUS1",
+        "2": "GND1",
+        "3": "VDD1",
+        "4": "PDEN",
+        "5": "SPU",
+        "6": "UD-",
+        "7": "UD+",
+        "8": "GND1",
+        "9": "GND2",
+        "10": "DD+",
+        "11": "DD-",
+        "12": "PIN",
+        "13": "SPD",
+        "14": "VDD2",
+        "15": "GND2",
+        "16": "VBUS2"
+      },
+      "mpn": "ADuM3160BRWZ-RL",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R7",
+      "value": "24",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 62.75,
+      "y": 2.9,
+      "rotation": 0,
+      "pins": {
+        "1": "UD_P",
+        "2": "DP_PORT"
+      },
+      "names": {},
+      "mpn": "24 1% 0603",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R8",
+      "value": "24",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 62.75,
+      "y": 4.6,
+      "rotation": 0,
+      "pins": {
+        "1": "UD_M",
+        "2": "DM_PORT"
+      },
+      "names": {},
+      "mpn": "24 1% 0603",
+      "group": "Core",
+      "dnp": false
+    },
+    {
       "source": "Resistor_SMD:R_0603_1608Metric",
       "ref": "R9",
-      "value": "33",
+      "value": "24",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 47.585,
-      "y": 14.65,
-      "rotation": -90,
+      "x": 47.25,
+      "y": 2.9,
+      "rotation": 180,
       "pins": {
-        "1": "DP_PORT",
+        "1": "DD_P",
         "2": "USB_DP"
       },
       "names": {},
-      "mpn": "33 1% 0603",
+      "mpn": "24 1% 0603",
       "group": "Core",
       "dnp": false
     },
     {
       "source": "Resistor_SMD:R_0603_1608Metric",
       "ref": "R10",
-      "value": "33",
+      "value": "24",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 49.485,
-      "y": 14.65,
-      "rotation": -90,
+      "x": 47.25,
+      "y": 4.6,
+      "rotation": 180,
       "pins": {
-        "1": "DM_PORT",
+        "1": "DD_M",
         "2": "USB_DM"
       },
       "names": {},
-      "mpn": "33 1% 0603",
+      "mpn": "24 1% 0603",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C16",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 62.75,
+      "y": 10.8,
+      "rotation": 0,
+      "pins": {
+        "1": "USB_VBUS",
+        "2": "USB_GND"
+      },
+      "names": {},
+      "mpn": "1uF X5R 50V",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C17",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 62.75,
+      "y": 8.15,
+      "rotation": 0,
+      "pins": {
+        "1": "USB_3V3",
+        "2": "USB_GND"
+      },
+      "names": {},
+      "mpn": "1uF X5R 50V",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C18",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 47.25,
+      "y": 8.15,
+      "rotation": 180,
+      "pins": {
+        "1": "V3V3",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "1uF X5R 50V",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C19",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 47.25,
+      "y": 10.8,
+      "rotation": 180,
+      "pins": {
+        "1": "V3V3",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "1uF X5R 50V",
       "group": "Core",
       "dnp": false
     },
@@ -1019,7 +1152,7 @@
       "ref": "R11",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 28.0,
+      "x": 28,
       "y": 20.9,
       "rotation": -90,
       "pins": {
@@ -1036,7 +1169,7 @@
       "ref": "R12",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 30.25,
+      "x": 30,
       "y": 20.9,
       "rotation": -90,
       "pins": {
@@ -1053,9 +1186,9 @@
       "ref": "R13",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 32.5,
-      "y": 20.9,
-      "rotation": -90,
+      "x": 33.82,
+      "y": 19.45,
+      "rotation": 180,
       "pins": {
         "1": "SD_CMD",
         "2": "V3V3"
@@ -1070,9 +1203,9 @@
       "ref": "R14",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 34.75,
-      "y": 20.9,
-      "rotation": -90,
+      "x": 43.9,
+      "y": 20.15,
+      "rotation": 0,
       "pins": {
         "1": "SD_D0",
         "2": "V3V3"
@@ -1087,8 +1220,8 @@
       "ref": "R15",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 37.0,
-      "y": 20.9,
+      "x": 31.92,
+      "y": 21.9,
       "rotation": -90,
       "pins": {
         "1": "SD_D1",
@@ -1104,8 +1237,8 @@
       "ref": "R16",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 39.25,
-      "y": 20.9,
+      "x": 33.55,
+      "y": 21.9,
       "rotation": -90,
       "pins": {
         "1": "SD_DETECT",
@@ -1161,12 +1294,12 @@
       "pins": {
         "1": "CAN1_L",
         "2": "CAN1_H",
-        "3": "GND"
+        "3": ""
       },
       "names": {
         "1": "CAN1_L",
         "2": "CAN1_H",
-        "3": "GND"
+        "3": "NC"
       },
       "mpn": "KF2EDGR-3.5-3P",
       "group": "CAN 1",
@@ -1191,43 +1324,6 @@
         "3": "GND"
       },
       "mpn": "PESD2CANFD24V-T",
-      "group": "CAN 1",
-      "dnp": false
-    },
-    {
-      "source": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
-      "ref": "JP1",
-      "value": "120R EN",
-      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
-      "x": 26.6,
-      "y": 51.6,
-      "rotation": 90,
-      "pins": {
-        "1": "CAN1_L",
-        "2": "TERM1"
-      },
-      "names": {
-        "1": "A",
-        "2": "B"
-      },
-      "mpn": "2.54mm 1x02 header (ship open)",
-      "group": "CAN 1",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_1206_3216Metric",
-      "ref": "R106",
-      "value": "120R",
-      "footprint": "Resistor_SMD:R_1206_3216Metric",
-      "x": 31.5,
-      "y": 48.15,
-      "rotation": 0,
-      "pins": {
-        "1": "TERM1",
-        "2": "CAN1_H"
-      },
-      "names": {},
-      "mpn": "120R 1% 0.25W 1206",
       "group": "CAN 1",
       "dnp": false
     },
@@ -1317,7 +1413,7 @@
     {
       "source": "Resistor_SMD:R_0603_1608Metric",
       "ref": "R103",
-      "value": "10k",
+      "value": "5.1k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "x": 38.4,
       "y": 45.9,
@@ -1327,7 +1423,46 @@
         "2": "V3V3"
       },
       "names": {},
-      "mpn": "10k 1% 0603",
+      "mpn": "5.1k 1% 0603",
+      "group": "CAN 1",
+      "dnp": false
+    },
+    {
+      "source": "Package_TO_SOT_SMD:SOT-23",
+      "ref": "Q2",
+      "value": "AO3400A",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "x": 38.45,
+      "y": 48.65,
+      "rotation": 180,
+      "pins": {
+        "1": "TX_EN1",
+        "2": "GND",
+        "3": "SILENT1"
+      },
+      "names": {
+        "1": "G",
+        "2": "S",
+        "3": "D"
+      },
+      "mpn": "AO3400A",
+      "group": "CAN 1",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R107",
+      "value": "5.1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 41.54,
+      "y": 48.5,
+      "rotation": -90,
+      "pins": {
+        "1": "TX_EN1",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "5.1k 1% 0603",
       "group": "CAN 1",
       "dnp": false
     },
@@ -1512,12 +1647,12 @@
       "pins": {
         "1": "CAN2_L",
         "2": "CAN2_H",
-        "3": "GND"
+        "3": ""
       },
       "names": {
         "1": "CAN2_L",
         "2": "CAN2_H",
-        "3": "GND"
+        "3": "NC"
       },
       "mpn": "KF2EDGR-3.5-3P",
       "group": "CAN 2",
@@ -1542,43 +1677,6 @@
         "3": "GND"
       },
       "mpn": "PESD2CANFD24V-T",
-      "group": "CAN 2",
-      "dnp": false
-    },
-    {
-      "source": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
-      "ref": "JP2",
-      "value": "120R EN",
-      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
-      "x": 43.1,
-      "y": 51.6,
-      "rotation": 90,
-      "pins": {
-        "1": "CAN2_L",
-        "2": "TERM2"
-      },
-      "names": {
-        "1": "A",
-        "2": "B"
-      },
-      "mpn": "2.54mm 1x02 header (ship open)",
-      "group": "CAN 2",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_1206_3216Metric",
-      "ref": "R206",
-      "value": "120R",
-      "footprint": "Resistor_SMD:R_1206_3216Metric",
-      "x": 48.0,
-      "y": 48.15,
-      "rotation": 0,
-      "pins": {
-        "1": "TERM2",
-        "2": "CAN2_H"
-      },
-      "names": {},
-      "mpn": "120R 1% 0.25W 1206",
       "group": "CAN 2",
       "dnp": false
     },
@@ -1668,7 +1766,7 @@
     {
       "source": "Resistor_SMD:R_0603_1608Metric",
       "ref": "R203",
-      "value": "10k",
+      "value": "5.1k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "x": 54.9,
       "y": 45.9,
@@ -1678,7 +1776,46 @@
         "2": "V3V3"
       },
       "names": {},
-      "mpn": "10k 1% 0603",
+      "mpn": "5.1k 1% 0603",
+      "group": "CAN 2",
+      "dnp": false
+    },
+    {
+      "source": "Package_TO_SOT_SMD:SOT-23",
+      "ref": "Q3",
+      "value": "AO3400A",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "x": 54.95,
+      "y": 48.65,
+      "rotation": 180,
+      "pins": {
+        "1": "TX_EN2",
+        "2": "GND",
+        "3": "SILENT2"
+      },
+      "names": {
+        "1": "G",
+        "2": "S",
+        "3": "D"
+      },
+      "mpn": "AO3400A",
+      "group": "CAN 2",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R207",
+      "value": "5.1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 58.04,
+      "y": 48.5,
+      "rotation": -90,
+      "pins": {
+        "1": "TX_EN2",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "5.1k 1% 0603",
       "group": "CAN 2",
       "dnp": false
     },
@@ -1710,12 +1847,12 @@
       "pins": {
         "1": "CAN3_L",
         "2": "CAN3_H",
-        "3": "GND"
+        "3": ""
       },
       "names": {
         "1": "CAN3_L",
         "2": "CAN3_H",
-        "3": "GND"
+        "3": "NC"
       },
       "mpn": "KF2EDGR-3.5-3P",
       "group": "CAN 3",
@@ -1740,43 +1877,6 @@
         "3": "GND"
       },
       "mpn": "PESD2CANFD24V-T",
-      "group": "CAN 3",
-      "dnp": false
-    },
-    {
-      "source": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
-      "ref": "JP3",
-      "value": "120R EN",
-      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
-      "x": 59.6,
-      "y": 51.6,
-      "rotation": 90,
-      "pins": {
-        "1": "CAN3_L",
-        "2": "TERM3"
-      },
-      "names": {
-        "1": "A",
-        "2": "B"
-      },
-      "mpn": "2.54mm 1x02 header (ship open)",
-      "group": "CAN 3",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_1206_3216Metric",
-      "ref": "R306",
-      "value": "120R",
-      "footprint": "Resistor_SMD:R_1206_3216Metric",
-      "x": 64.5,
-      "y": 48.15,
-      "rotation": 0,
-      "pins": {
-        "1": "TERM3",
-        "2": "CAN3_H"
-      },
-      "names": {},
-      "mpn": "120R 1% 0.25W 1206",
       "group": "CAN 3",
       "dnp": false
     },
@@ -1866,7 +1966,7 @@
     {
       "source": "Resistor_SMD:R_0603_1608Metric",
       "ref": "R303",
-      "value": "10k",
+      "value": "5.1k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "x": 71.4,
       "y": 45.9,
@@ -1876,7 +1976,46 @@
         "2": "V3V3"
       },
       "names": {},
-      "mpn": "10k 1% 0603",
+      "mpn": "5.1k 1% 0603",
+      "group": "CAN 3",
+      "dnp": false
+    },
+    {
+      "source": "Package_TO_SOT_SMD:SOT-23",
+      "ref": "Q4",
+      "value": "AO3400A",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "x": 71.45,
+      "y": 48.65,
+      "rotation": 180,
+      "pins": {
+        "1": "TX_EN3",
+        "2": "GND",
+        "3": "SILENT3"
+      },
+      "names": {
+        "1": "G",
+        "2": "S",
+        "3": "D"
+      },
+      "mpn": "AO3400A",
+      "group": "CAN 3",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R307",
+      "value": "5.1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 74.54,
+      "y": 48.5,
+      "rotation": -90,
+      "pins": {
+        "1": "TX_EN3",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "5.1k 1% 0603",
       "group": "CAN 3",
       "dnp": false
     },
@@ -2060,11 +2199,11 @@
       "rotation": 0,
       "pins": {
         "1": "LIN",
-        "2": "GND"
+        "2": ""
       },
       "names": {
         "1": "LIN",
-        "2": "GND"
+        "2": "NC"
       },
       "mpn": "KF2EDGR-3.5-2P",
       "group": "LIN",
@@ -2129,7 +2268,7 @@
       "rotation": 0,
       "pins": {
         "1": "LIN_EN",
-        "2": "V3V3"
+        "2": "GND"
       },
       "names": {},
       "mpn": "5.1k 1% 0603",
@@ -2217,7 +2356,7 @@
     {
       "source": "Resistor_SMD:R_0603_1608Metric",
       "ref": "R403",
-      "value": "10k",
+      "value": "5.1k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "x": 86,
       "y": 28.2,
@@ -2227,7 +2366,7 @@
         "2": "GND"
       },
       "names": {},
-      "mpn": "10k 1% 0603",
+      "mpn": "5.1k 1% 0603",
       "group": "LIN",
       "dnp": false
     },
@@ -2291,11 +2430,11 @@
       "dnp": false
     },
     {
-      "source": "Resistor_SMD:R_1206_3216Metric",
+      "source": "Resistor_SMD:R_2512_6332Metric",
       "ref": "R406",
       "value": "1k",
-      "footprint": "Resistor_SMD:R_1206_3216Metric",
-      "x": 87.5,
+      "footprint": "Resistor_SMD:R_2512_6332Metric",
+      "x": 88.1,
       "y": 45,
       "rotation": -90,
       "pins": {
@@ -2303,7 +2442,7 @@
         "2": "LIN_BIAS"
       },
       "names": {},
-      "mpn": "1k 1% 0.25W 1206",
+      "mpn": "1k 1% 2W 2512",
       "group": "LIN",
       "dnp": false
     }

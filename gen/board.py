@@ -1,11 +1,11 @@
-"""Place Rev E and lock the CAN and USB traces before routing remaining signals."""
+"""Place Rev F and lock the CAN and USB traces before routing remaining signals."""
 import os
 import uuid
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import pcbnew as k
 from design import ROOT, PARTS, NAME, BOARD_W as W, BOARD_H as H
-import planes, logo
+import planes, logo, usb_f
 from design import CAN_X, CAN_Y, FD_XY, PWR_X, LIN_X, USB_X
 
 MM=k.FromMM
@@ -16,7 +16,7 @@ def uid(key):
 B=k.BOARD()
 B.SetCopperLayerCount(4)
 B.GetTitleBlock().SetTitle("Two CAN FD + Classical CAN + LIN  /  bidirectional logger")
-B.GetTitleBlock().SetRevision("E")
+B.GetTitleBlock().SetRevision("F")
 FPDIR=Path(os.environ['KICAD10_FOOTPRINT_DIR'])
 project=ROOT/(NAME+".kicad_pro")
 keep=project.read_text()
@@ -100,21 +100,18 @@ def text(label,x,y,size=1,back=False):
     B.Add(t)
 
 logo.place(B,72,23)
-for label,x,y in [('BOOT',80,10.9),('RESET',71,10.9),('PWR',17,5.1),('LOG',73,16.5),
-                   ('SD',33.6,23.3),('USB',57,2.2)]:
-    text(label,x,y,.85)
+text('PWR',17,5.1,.85)
+text('SD',28.55,23.4,.85)
 for i,s in enumerate(("G","IN","5V","3V3")): text(s,28+3.7*i,24.75,.8)
-text("2x FD   +   CAN",80,13.4,1.05)
-text("LIN   /   REV E",84,17,1)
-text("2x FD   CAN   LIN     E",23,3,1.25,True)
-text("OPEN JP1-4 FOR MONITORING",32,12,1,True)
-text("JP1-3   120R      JP4   BIAS",32,15,1,True)
-for cx in CAN_X:
-    text("120R",cx-5.95,54.1,.8)
+text("2x FD   CAN   LIN     F",23,3,1.25,True)
+text("ONLY J1 RETURNS POWER",32,12,1,True)
+text("NC = LEAVE EMPTY",32,15,1,True)
+text("REV F",21.5,50,.95)
+text("EXTERNAL TERMINATION ONLY",48.5,19.0,.9,True)
 text("BIAS",85.75,54,.8)
 for x,label,pins in [(PWR_X,"12V",["+", "NC", "NC", "-"]),
-                     *((cx+1,("CAN 2" if i==2 else f"FD {i}"),"LHG") for i,cx in enumerate(CAN_X,1)),
-                     (LIN_X,"LIN",["LIN","G"])]:
+                     *((cx+1,("CAN 2" if i==2 else f"FD {i}"),["L","H","NC"]) for i,cx in enumerate(CAN_X,1)),
+                     (LIN_X,"LIN",["LIN","NC"])]:
     text(label,x+2.1 if len(pins)==3 else x+1.9 if len(pins)==2 else x,51.4 if len(pins)!=2 else 50.9,.86)
     text("2 CLASSIC" if label=="CAN 2" else label,x,61,1.15,True)
     for idx,name in enumerate(pins):
@@ -132,7 +129,7 @@ for layer,net in [(k.In1_Cu,'GND'),(k.In2_Cu,'V3V3')]:
     z.SetPadConnection(k.ZONE_CONNECTION_FULL)
     poly=z.Outline()
     poly.NewOutline()
-    for x,y in [(1,1),(W-1,1),(W-1,H-1),(1,H-1)]:poly.Append(MM(x),MM(y))
+    for x,y in usb_f.plane_outline(W,H,1):poly.Append(MM(x),MM(y))
     B.Add(z)
 
 def track(net,a,b,width=.25,layer=k.F_Cu,locked=False):
@@ -170,24 +167,18 @@ def escape(ref,number,x,y):
     track(net,src.GetPosition(),via.GetPosition(),.20,locked=True)
 
 
-escape("U4",2,USB_X,10.9)
+
 escape("U3",35,58.06,36.65)
 for i,x in enumerate(CAN_X,1):
     y=CAN_Y
     u,d,j=f"U{i+4}",f"D{i+4}",f"J{i+1}"
     def path(*ps):
         return [(x+dx,y+dy) for dx,dy in ps]
-    # Common termination and transient protection at the three connectors.
-    join(f"JP{i}",2,f"R{i}06",1,path((-4.86,5.4475)),.3)
     for n,sig in ((1,-1),(2,1)):
         join(d,n,j,n,path((-.75+sig*.95,10.8),(-.75+sig*1.75,11.6)),.30)
-    # SOIC pin 6 is CANL, 7 is CANH. Branch toward the jumper before the pair
-    # enters the TVS. All three ports share this copper.
+    # Unbranched CANL and CANH via the protection array.
     join(u,6,d,1,path((-1.385,2.185),(-2.4,3.2),(-2.4,6.4),(-1.7,7.1)),.30)
     join(u,7,d,2,path((-.115,3.1),(.2,3.415)),.30)
-    track(f"CAN{i}_L",P(x-2.4,y+3.2),P(x-5.5,y+3.2),.30,locked=True)
-    track(f"CAN{i}_L",P(x-5.5,y+3.2),pad(f"JP{i}",1).GetPosition(),.30,locked=True)
-    track(f"CAN{i}_H",P(x+.2,y+3.415),pad(f"R{i}06",2).GetPosition(),.30,locked=True)
     join(u,3,f"C{i}03",1,width=.4)
     join(u,2,f"C{i}03",2,width=.4)
     join(u,5,f"C{i}01",1,width=.35)
@@ -210,18 +201,6 @@ escape("U9",2,34.06,36.0)
 escape("U5",4,31.345,41.4)
 for a,b in [((34.06,36.0),(34.13,36.6)),((34.13,36.6),(34.13,38.615)),((34.13,38.615),(31.345,41.4))]:
     track("RXCAN1",P(*a),P(*b),.20,k.B_Cu,locked=True)
-x=USB_X
-join("J6","A7","J6","B7",[(x-.25,6.15),(x+.75,6.15)])
-join("J6","A6","J6","B6",[(x+.25,8.54),(x-.75,8.54)])
-join("J6","B7","U4",1,[(x+.75,8.54),(x+.95,8.74)])
-join("J6","B6","U4",3,[(x-.75,8.54),(x-.95,8.74)])
-# Join the paired channels of the array straight across its body.
-join("U4",1,"U4",6,width=.25)
-join("U4",3,"U4",4,width=.25)
-for n,rr,side,mp in [(4,"R9",-1,14),(6,"R10",1,13)]:
-    join("U4",n,rr,1)
-    join(rr,2,"U3",mp,[(x+side*.95,15.32),(x+side*.635,15.635)])
-
 # Keep only radial pad exits under the two switchers. The raw, protected
 # and logic supply runs each leave the modules outboard of the pin row.
 def locked(net, points, w):
@@ -249,17 +228,11 @@ join('U1',3,'C2',1,[(21,23.0),(22.075,21.925)],.55)
 for pin in (6,8):
     pt=pad("U13",pin).GetPosition()
     track("EF_RTN",pt,k.VECTOR2I(pt.x,MM(38.15)),.30,locked=True)
-join("R24",1,"U3",19,width=.22)
-join("R23",1,"U3",7,width=.22)
-join("U3",2,"C5",1,[(63.14,14.5)],.60)
-for x in (62.6,63.68):
-    escape("U3",2,x,14.5)
-    # These vias are tapped from the central feed, not thin diagonal stubs.
-    obj=next(t for t in B.GetTracks() if not isinstance(t,k.PCB_VIA) and t.GetEnd()==P(x,14.5))
-    obj.SetStart(P(63.14,14.5))
-    obj.SetWidth(MM(.50))
+import sd_f
+sd_f.lock(globals())
+usb_f.lock(globals())
 
-planes.connect(B,FPS,NETS,track,skip={("U3","41"),("U3","2"),("Y1","2"),("Y3","2")})
+planes.connect(B,FPS,NETS,track,skip={("C5","1"),("U3","41"),("U3","2"),("Y1","2"),("Y3","2")})
 B.BuildConnectivity()
 k.ZONE_FILLER(B).Fill(B.Zones())
 k.SaveBoard(str(ROOT/(NAME+".kicad_pcb")),B)

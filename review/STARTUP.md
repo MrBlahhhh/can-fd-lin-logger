@@ -1,0 +1,56 @@
+# Rev F reset and startup review
+
+**Do not run Rev E firmware on Rev F.** Driving GPIO12–14 high used to request silence and now enables all three CAN transmitters. The revised gates make a low output, the documented low power-up glitches and a released pin select the passive state. A processor holding an enable high can still transmit. There is no independent watchdog that physically overrides a stuck GPIO.
+
+This review covers the DOIT ESPS3-32E-N16R8 build. Run `kicad-python gen/fault_screen.py` from the repository root to verify actual saved pad nets against the manifest and the independently listed assignments, resistor values and gate polarities. See also the [wiring fault review](FAULTS.md). All timing estimates below are analytical. Waveforms, firmware behavior, power sequencing and USB operation still need bench validation.
+
+## Required I/O states
+
+| Function | U3 GPIO | When reset or listening | When transmitting |
+| --- | --- | --- | --- |
+| CAN 1 / 2 / 3 transmit enables | 12 / 13 / 14 | Low, Q2 / Q3 / Q4 off, S high | Raise only the selected gate |
+| CAN 1 / 3 chip selects | 47 / 48 | High until an SPI transaction | Controller-specific SPI only |
+| Classical CAN TX / RX | 40 / 41 | TX recessive high before enabling TWAI | TWAI, pad JTAG disabled |
+| LIN normal mode | 4 | Low on reset, high for receive | High |
+| LIN transmit gate | 2 | Low | High only after TX is idle high |
+| LIN TX / RX | 1 / 6 | TX high before entering normal mode | UART, respecting LIN timing |
+| SD D0 / clock / command / detect | 9 / 10 / 11 / 8 | Defer SD initialization until stable | One-bit SDMMC independent of buses |
+
+1. Preload output latches **before** enabling outputs or switching peripheral routing. Hold GPIO2, 4 and 12–14 low. Deassert both SPI selects. Leave pad JTAG disabled. Bring up the UART and TWAI TX pins recessive with their gates still off.
+2. Initialize both external controllers in listen-only mode, abort queued requests left over from a previous run, verify the resulting state and clear pending flags. A CPU reset need not reset either external controller. Silent CAN transceivers do not ACK. Start all channels passive and require an explicit request before enabling any driver.
+3. For LIN receive, ensure TXD is high and GPIO2 remains low before raising GPIO4. Allow up to 1.5 ms for U8 power-up and 15 + 35 µs for mode transition and valid RXD after wake. Standby RXD low can indicate wake, not a data bit. Keep JP4 open on an existing network.
+4. For transmit, verify the selected controller, bit rate and recessive output before raising its gate. On stop, reconfiguration or fault, disable the gate first. Quiesce the peripheral and cancel pending work. Disable GPIO hold on the enable pins. Do not carry transmit permission through sleep, reset, firmware update or watchdog recovery.
+
+## Why the pins matter
+
+The [DOIT specification, pp. 1, 6–11](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661) identifies the U.FL variant with 128 Mbit flash, 64 Mbit PSRAM, 3.0–3.6 V operation and a −40 to +85 °C module working range. Its pin table lists multiplexed functions without specifying the memory die, internal pull-up value on EN, eFuse configuration or individual memory-domain voltages. Do not infer those details from the footprint library name.
+
+- **Memory and debug.** Leave GPIO35–37 unused for possible octal memory. GPIO26–34 are not brought out for this application. Verify the actual die, flash and PSRAM sizes, bus mode and voltage selection on receipt. The [ESP32-S3 data sheet, Tables 2-1 and 2-2](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) warns that GPIO47/48 are 1.8 V on R8V and R16V variants. This board requires 3.3 V tolerant chip-select pins because R101/R301 pull to 3.3 V. Reject a 1.8 V population before fitting it. Verify the manufacturer's build or characterize a sample in a separate compatible fixture. GPIO39–42 share pad JTAG with A_MISO, TWAI_TX, TWAI_RX and IRQ3_N. Use the USB debug interface only.
+- **Boot straps.** R3 holds GPIO0 high for flash boot. For ROM download hold BOOT low while cycling RESET and for at least 3 ms after EN rises. GPIO46 must be low for download. GPIO45 and GPIO46 have internal weak pulldowns and no board load. Check the factory memory voltage configuration. R25 pulls GPIO3 high to select USB JTAG if strap-based selection is enabled. This cannot override a factory configuration forcing pad JTAG. Check the actual settings read-only against the chip's Tables 3-1 to 3-5.
+- **Reset.** R2 and C7 give 10 ms nominal RC. An ideal 3.3 V step reaches the guaranteed EN high region at 75% after 13.86 ms. EN's internal pull-up, capacitor bias, ramp shape and residual charge change that delay. Verify at least 50 µs of supply stability before enable and 50 µs below 0.25 × VDD for a reset, per Tables 2-13 and 5-4. A short brownout can leave C7 charged and GPIO states retained. This RC is no substitute for a reset supervisor during a slow or interrupted ramp.
+- **Power-up glitches.** The chip's Table 2-2 reports typical 60 µs active-low pulses on GPIO1 through GPIO17. The low pulse on GPIO5 can flash the activity LED. GPIO7 and SPI clock/data can pulse with both selects held high. R23 limits B_MISO contention. GPIO9–11 can momentarily drive SD low. A 10 kΩ pull cannot defeat an actively driven low. The [SD pull-up guidance](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/sd_pullup_requirements.html) calls for external pulls on CMD and all four data lines even in one-bit mode. R11–R15 provide them. Check card behavior across resets, particularly when the card retains power.
+
+## Driver margins and failure modes
+
+**CAN.** The [TJA1051T/3, §§7.2–7.3 and Table 7](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf) has an internal S pulldown and TXD pull-up. S high disables transmission while preserving reception. R103/203/303 are 5.1 kΩ to VIO. At the specified 10 µA S high-input test current, a +1% resistor drops 52 mV. At 3.0 V this leaves about 2.95 V against 2.10 V minimum high. The calculation excludes drain and board leakage. Each TXD also has a 10 kΩ pull-up. Verify behavior during VIO/VCC ramps separately from the valid-supply logic thresholds.
+
+Q2–Q4 have sources at ground, drains on S and 5.1 kΩ gate pulldowns R107/207/307. The body diodes face from ground to S. A low boot pulse reinforces the off state. When deliberately enabled each switch sinks about 0.65 mA from its pull-up at 3.3 V. If any S pull-up is open, the transceiver's internal pulldown can enable its driver. Test each channel separately. The [AO3400A](https://www.aosmd.com/sites/default/files/res/datasheets/AO3400A.pdf) specifies on-resistance down to 2.5 V gate drive. The DOIT minimum high of 0.8 × VDD is 2.4 V at 3.0 V, so do not claim that resistance over every corner. Test actual S low against 0.3 × VIO with hot and cold samples.
+
+**LIN.** The [TLIN1029A-Q1, §§7.6–7.8 and 9.4](https://www.ti.com/lit/ds/symlink/tlin1029a-q1.pdf) has EN and TXD pulldowns. R18 holds EN low at reset so the transmitter stays off even if VSUP precedes 3.3 V. A floating input or GPIO4's low glitch does not request normal mode. R403 holds Q1's gate low. Q1 source is GPIO1 and drain is U8 TXD. Its body diode points from GPIO1 **toward** TXD. With Q1 off a low pulse on GPIO1 cannot sink TXD through that diode. A high GPIO1 can still source current into a lower TXD node. Check that path during asymmetric supply loss.
+
+R404 pulls TXD high through 10 kΩ. With +1% resistance and U8's 125 kΩ minimum pulldown the ideal value at a 3.0 V rail is 2.78 V, above its 2.0 V high threshold. With Q1 enabled and TX low the sink current from R404 is about 0.33 mA at 3.3 V. Measure the low level against 0.8 V maximum and the TXD release time at the target bit rate. The device's 20–80 ms dominant timeout cannot prevent a short pulse. Releasing a previously high MOSFET gate also takes finite time. The 5.1 kΩ and typical 630 pF input capacitance give about 3.2 µs as a first-order time constant under the data sheet's capacitance test conditions. This is not a guaranteed turn-off delay.
+
+## USB and recovery
+
+The [ADuM3160, Tables 6–9](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf) uses host VBUS on side 1 and a separately powered 3.3 V side 2. SPU and SPD are high for full speed. VPIN is tied to VDD2 as the manufacturer allows. Direct connection to the ESP EN RC would give an estimated 22 ms 10–90% edge, exceeding the 1 ms recommended input rise/fall time, and could leave VPIN high as VDD2 falls. Check the 3.3 V rail against the 3.1–3.6 V range used for USB electrical specifications.
+
+USB alone should leave the downstream side unpowered and the upstream pull-up disconnected. With logger power present, **RESET does not disconnect the isolator's upstream pull-up**. Attachment can precede ROM or application readiness. GPIO19/20 also have documented high pulses over approximately 3.2/2 ms at power-up. If a host misses enumeration, unplug and reconnect USB after the logger has booted. For ROM recovery power from J1, enter download mode with BOOT and RESET as above, then attach USB. Confirm enumeration after returning to flash boot. The adapter has no separate UART reset bridge.
+
+## Bench acceptance before using a vehicle
+
+Use an isolated, current-limited bench setup, correctly terminated CAN fixtures and a LIN fixture with one bias source. Keep grounds on the two USB sides separate. Never clip an earth-referenced instrument across the isolation gap. Save scope captures and bus traces with rail order, sample identity, firmware revision and reset reason.
+
+1. Check unpowered continuity and orientation, including all four MOSFET source/drain assignments, S pull-ups, gate pulldowns, U8 EN, USB ground isolation and the antenna shell. Verify the 3.3 V chip-select domain and memory configuration independently.
+2. Trigger on supply rise, EN and falling S edges. Exercise slow ramps, fast cycles, partial dropouts, 5 V before/after 3.3 V, reset held, absent firmware, ROM download, watchdog reset and sleep exit. Repeat with USB before and after logger power, and with SD absent, inserted and busy. Measure the rail and reset timings above. Confirm repeatable normal boot, flash and PSRAM self-tests, USB recovery, SD initialization and file integrity after controlled resets.
+3. On each CAN port record gate, S, TXD and differential bus voltage. Use a known external sender with no other ACK source to verify no logger ACK, error flag or frame until commanded. Confirm S stays high whenever its rails are valid and the gate is released. Check that one enabled port leaves both others passive. Repeat while resetting during an active transfer with pending external-controller traffic.
+4. On LIN capture GPIO4, GPIO2, GPIO1, U8 TXD, RXD and the bus. Require no unintended new dominant pulse at boot or while listening. Verify RXD after wake, then commanded break, data, idle recovery and reset during transmission. Characterize any interrupted frame and tail after reset. Check repeatedly at supply and temperature corners. A retained-high gate, unintended ACK, extra pulse or failed recovery needs investigation before deployment.

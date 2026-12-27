@@ -1,6 +1,6 @@
-# Rev E input protection screen · 2026-12-27
+# Rev F input protection screen · 2026-12-27
 
-Use a fused, transient-suppressed 12 V accessory feed. Target 9–16 V at J1. The [TPS26600](https://www.ti.com/lit/ds/symlink/tps2660.pdf) disconnects on abnormal input and limits startup current. Expect a restart during deep cranking. U13 can hold on down to 7.6 V typical, slightly below the 8 V where U1 is specified, so the 5 V rail may sag just before it disconnects. No ride-through, unsuppressed load dump or ISO pulse qualification is claimed.
+Use a fused, transient-suppressed 12 V accessory feed. Target 9–16 V at J1. The [TPS26600](https://www.ti.com/lit/ds/symlink/tps2660.pdf) disconnects on abnormal input and limits startup current. Expect a restart during deep cranking. U13 can hold on down to 7.6 V typical at its input. The EVISUN converters specify minimum inputs of 6.8 V for U1 and 6 V for U2. Check actual voltage after the fuse, switch and harness during cranking. No ride-through, unsuppressed load dump or ISO pulse qualification is claimed.
 
 ## Thresholds and startup
 
@@ -15,7 +15,28 @@ The [model](../gen/input_screen.py) checks the saved design manifest. Each thres
 
 At 12 V, C13 gives an estimated 6.84–15.16 ms ramp excluding enable delay. The nominal ramp takes 10.38 ms using TI Eq. 1. Allowing ±20% capacitance and the data-sheet current and gain ranges gives 68.4 mA worst modeled charge current into 32.5 µF nominal. The 10 kΩ current limit estimate of 1.13–1.27 A interpolates TI's 8 kΩ and 12 kΩ rows with resistor tolerance. Confirm the actual current limit and auto-retry on a current-limited bench supply.
 
-The model applies full rail loads instantly at 4.75 V for the 3.3 V converter and 6.5 V for the 5 V one, at 84% and 85% efficiency. Both voltages are below the modules' rated minimum inputs of 6 V and 8 V, which makes the current estimate pessimistic if they start early. The [rail loads](THERMAL.md) include two external CAN FD controllers and three TJA1051T/3 transceivers in normal mode. With JP4 open, peak estimated startup currents are 0.334 A logging, 0.727 A under stress and 0.914 A with the hypothetical 450 mA card burst. This leaves 0.215 A to the low current-limit estimate. The largest 16 V ramp rectangle is 0.0169 A²s. This excludes converter internal capacitance, output charging, switching dynamics and repeated starts. The [2 A slow F1](https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_468_datasheet.pdf.pdf) backs up an electronically limited logger load. F1 has a 50 A DC interrupt rating at 63 V. Verify upstream fault-current limitation and coordination before use.
+The [rail demand model](THERMAL.md) includes the USB isolator, three CAN controllers including the ESP peripheral, three transceivers, active-high transmit enables and LIN with JP4 open. The input simulation applies the full loads at 4.75 V and 6.5 V during the ramp, below the 6 V and 6.8 V converter minima. This probes an early start. The efficiency assumptions of 84% and 85% plus 2.5 mA no-load allowance are unverified at these voltages.
+
+| 16 V startup sensitivity | Requested peak | Margin to low trip | Rectangular fuse integral |
+|---|---:|---:|---:|
+| Logging | 0.348 A | 0.781 A | 0.00246 A²s |
+| Stress | 0.737 A | 0.392 A | 0.01101 A²s |
+| Stress with 450 mA card | 0.928 A | 0.201 A | 0.01742 A²s |
+| 700 mA RF calibration with 450 mA card | 1.093 A | 0.036 A | 0.02419 A²s |
+| Same RF and card with both converters at 70% | 1.296 A | −0.168 A | 0.03402 A²s |
+
+**The last case can enter current limiting.** These are demand estimates before limiting. The model excludes module internal capacitance, output charging, switching dynamics and repeated starts. Real RF calibration may start later in the ramp. Neither the overlap nor 700 mA peak is guaranteed. Scope initial charging, radio initialization and card writes separately and together. Check retry behavior at the lowest intended supply and highest intended temperature.
+
+The [2 A slow F1](https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_468_datasheet.pdf.pdf) backs up the electronically limited logger. F1 has a 50 A DC interrupt rating at 63 V. Verify upstream fault-current limitation and coordination before use.
+
+U14 has four nominal 1 µF, 50 V bypass capacitors to keep margin over the manufacturer’s 0.1 µF minimum. C16 and C17 charge from the host. C18 and C19 charge from 3.3 V. Together the two logger capacitors store 10.89 µJ at 3.3 V, an extra 9.80 µJ compared with two 100 nF capacitors. Those secondary-side capacitors are excluded from the 32.5 µF on VIN_PROTECTED and from the ramp current estimate. Verify both ramp waveforms and actual effective capacitance under bias.
+
+## Control states and wire faults
+
+- [NXP TJA1051, Table 7](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf#page=8) lists a high threshold of 0.7 VIO and up to 10 µA high input current on S. A 5.1 kΩ pull-up at +1% feeding that current and an assumed extra 10 µA of off-state leakage gives 2.997 V at 3.1 V VIO, 0.827 V above threshold. R107, R207 and R307 hold the AO3400A gates low until firmware requests transmit. Measure hot leakage, GPIO startup and slow rail ramps. This static estimate cannot exclude a transient enable.
+- GPIO4 drives LIN_EN with R18 pulling down. R403 pulls Q1’s gate low and R404 holds TXD high until transmit is enabled. Verify both startup sequences and the transition from listen to transmit on a bench bus. The [TLIN1029A-Q1](https://www.ti.com/lit/ds/symlink/tlin1029a-q1.pdf#page=25) needs EN high for normal reception.
+- JP4 ships open. With it closed, grounding LIN at 16 V causes up to 0.259 W in R406, using 990 Ω and ignoring the diode drop. For LIN forced to −16 V with a +16 V protected rail the same calculation gives 1.034 W. The [FOJAN FRP2512F1001TS](https://www.lcsc.com/datasheet/C52175204.pdf) is rated 2 W at 70 °C and derates to about 1.65 W at 85 °C. A hypothetical +26.22 V rail with LIN at −16 V would demand 1.80 W. A brief event needs pulse data and bench verification. This resistor check does not establish survival of U8, D9, the TVS, remote wiring or a sustained fault.
+- U14 isolates USB data and host return. PIN follows the logger 3.3 V rail, giving 1.1 V static margin to the [ADuM3160 2 V high threshold](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf#page=3) at 3.1 V. R2 and C7 control the MCU reset only. The host can remain attached across reset. Check USB-first and vehicle-first power-up, warm reset, ROM download and cable reconnection. This is functional isolation, without a safety voltage rating for the board.
 
 ## Short pulse sensitivity
 

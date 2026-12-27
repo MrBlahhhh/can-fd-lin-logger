@@ -11,12 +11,12 @@ import pcbnew as k
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / ".build"
-PASTE = 359  # Flashes on the full build.
+PASTE = 394  # Flashes on the full build.
 BOARD = ROOT / "bus-logger.kicad_pcb"
 REVIEW = ROOT / "review"
 # Offset from footprint origin to the F.Fab body center in KiCad board mm.
 # J1-J5 use the fitted KEFA body, 9.2 mm deep with its pins 1.3 mm from the back.
-CENTERS = {"U1": (2.55, -1.8), "U2": (2.54, 2.25),
+CENTERS = {"U1": (2.54, -1.175), "U2": (2.54, 2.35),
            **{f"J{i}": (1.75*(n-1), 3.3) for i,n in enumerate([4,3,3,3,2], 1)},
            **{f"JP{i}": (1.27, 0) for i in range(1,5)}}
 
@@ -58,16 +58,18 @@ def position(r):
 
 
 def build(tmp):
-    rows = read(REVIEW/"parts-estimate-rev-e-20261227.csv")
+    rows = read(REVIEW/"parts-estimate-rev-f-20261227.csv")
     fit = {ref:r for r in read(REVIEW/"bom.csv") if r["Fit"]=="fit"
            for ref in r["References"].split()}
     refs = [ref for r in rows for ref in r["References"].split()]
     assert len(set(r["JLC code"] for r in rows)) == len(rows) == 41
-    assert len(refs) == len(fit) == 108 and set(refs) == set(fit)
+    assert len(refs) == len(fit) == 114 and set(refs) == set(fit)
     module, = (r for r in rows if r["References"] == "U3")
-    assert module["Catalog model"] == fit["U3"]["Manufacturer part or specification"] == "ESP32-S3-WROOM-1U-N16R8"
-    assert module["JLC code"] == "C3013946"
+    assert module["Catalog model"] == fit["U3"]["Manufacturer part or specification"] == "ESPS3-32E-N16R8"
+    assert module["JLC code"] == "C49164661"
     for r in rows:
+        if "U14" in r["References"].split():
+            assert r["JLC code"]=="C284149" and r["Catalog model"].upper()=="ADUM3160BRWZ-RL"
         if "U6" in r["References"].split():
             assert r["References"] == "U5 U6 U7" and r["JLC code"] == "C38695"
             assert r["Catalog model"] == "TJA1051T/3/1J"
@@ -100,10 +102,10 @@ def build(tmp):
     back, = common.glob("*.gbo")
     assert back.read_text().count("G36*") >= 58
     module = pcb.FindFootprintByReference("U3")
-    assert module.GetValue() == "ESP32-S3-WROOM-1U-N16R8"
+    assert module.GetValue() == "ESPS3-32E-N16R8"
     u3 = Counter((p.GetPosition().x, -p.GetPosition().y)
                  for p in module.Pads() if p.GetLayerSet().Contains(k.F_Paste))
-    assert u3.total()==49 and hits.total()==PASTE and u3 <= hits
+    assert u3.total()==49 and hits.total()==PASTE and u3 <= hits, (u3.total(),hits.total(),u3-hits)
     pcb.Remove(module)
     copy = tmp/BOARD.name
     assert k.SaveBoard(str(copy), pcb)
@@ -111,7 +113,7 @@ def build(tmp):
     assert remaining == hits - u3 and remaining.total()==PASTE-49 and not (u3 & remaining)
 
     for manual, layer in [(False, full), (True, omit)]:
-        name = "rev-e-fit-U3-yourself" if manual else "rev-e-full"
+        name = "rev-f-fit-U3-yourself" if manual else "rev-f-full"
         out = tmp/name
         out.mkdir()
         selected = [r for r in rows if not manual or r["References"]!="U3"]
@@ -120,19 +122,22 @@ def build(tmp):
                for r in selected]
         cpl = [position(p) for p in placements if not manual or p["Ref"]!="U3"]
         assert {ref for b in bom for ref in b[1].split(",")} == {p[0] for p in cpl}
-        assert len(cpl)==108-manual and len(bom)==41-manual
+        assert len(cpl)==114-manual and len(bom)==41-manual
         write(out/"BOM.csv", ["Comment","Designator","Footprint","LCSC Part #"], bom)
         write(out/"CPL.csv", ["Designator","Mid X","Mid Y","Layer","Rotation"], cpl)
         with ZipFile(out/"Gerbers.zip","w",ZIP_DEFLATED) as z:
             for p in files+[layer]:
                 z.write(p,p.name)
         note = ("Leave U3 COMPLETELY BARE. No U3 paste, placement or solder. Owner fits U3."
-                if manual else "Populate U3, Espressif ESP32-S3-WROOM-1U-N16R8, C3013946.")
-        (out/"README.txt").write_text(f"""Rev E logger • quote only • 5 bare, assemble 3 • 4 layers • top assembly
+                if manual else "Populate U3, DOIT ESPS3-32E-N16R8, C49164661.")
+        (out/"README.txt").write_text(f"""Rev F logger • quote only • Economic, confirm eligibility • 4 layers • top assembly
 {note}
+Request JLC04161H-2116, 1.6 mm, confirm actual stack and via treatment.
+Prototype for review only. Unverified reset behavior, thermal margins and EMC.
+J1.4 is the only return. J2-J4.3 and J5.2 NC. Never use Rev E firmware.
 Use the inner Gerbers.zip for PCB geometry and the matching BOM.csv and CPL.csv.
 Check stencil treatment, via-in-pad processing, rotations, polarity, THT placement,
-stock and all matched models before approving production. Leave JP1-JP4 open.
+stock and all matched models before approving production. Leave JP4 open.
 U5, U6 and U7 must be NXP TJA1051T/3/1J with a VIO pin, SO8. J3 is Classical CAN only.
 U2 stands 17.5 mm tall. J1-J5 overhang the lower board edge.
 Keep 3.3 V GPIO47/48. No N16R16VA module substitution.

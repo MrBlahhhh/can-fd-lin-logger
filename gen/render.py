@@ -5,8 +5,7 @@ Only published model names from render-models.sha256 are fetched. The KiCad
 packages3D collection credits its individual contributors in the STEP headers
 (CC BY-SA 4.0 with KiCad library exception). USB-C is from KiCad's RoyalBlue54L
 Feather demo. Espressif supplies the ESP32-S3-WROOM-1U. The mask colour is
-illustrative. The tactile switches use an approximate mesh. U2 is drawn as the
-RECOM part that shares its footprint and height, J1-J5 as the Phoenix headers.
+illustrative. The tactile switches use an approximate mesh. U1/U2 use local EVISUN case envelopes. U3 is shown as its WROOM equivalent, J1-J5 as the Phoenix headers.
 """
 import hashlib
 import math
@@ -102,8 +101,11 @@ def render(folder, out):
     for row in (HERE / "render-models.sha256").read_text().splitlines():
         sha, name = row.split()
         manifest[name] = sha
+    for model_name in ("EVISUN_K7803-2000R3", "EVISUN_K7805-1000R3"):
+        file = f"LoggerEdge.pretty/{model_name}.wrl"
+        src = src.replace("${KIPRJMOD}/" + file, str(PCB.parent / file))
     refs = re.findall(r'\(model "([^"]+)"', src)
-    unknown = set(refs) - {PREFIX + name for name in (*manifest, BUTTON)}
+    unknown = {x for x in refs if not x.startswith(str(PCB.parent / "LoggerEdge.pretty"))} - {PREFIX + name for name in (*manifest, BUTTON)}
     if unknown:
         raise ValueError(f"Unverified model names {unknown}")
     with ThreadPoolExecutor(max_workers=5) as pool:

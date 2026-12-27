@@ -1,4 +1,4 @@
-"""Rev E input sensitivity analysis. Run python3 gen/input_screen.py. See review/INPUT.md."""
+"""Rev F input sensitivity analysis. Run python3 gen/input_screen.py. See review/INPUT.md."""
 import json
 import math
 from itertools import product
@@ -18,7 +18,12 @@ SLEW = 4.7e-6 * 24.6 / 100e-9
 CONTROLLERS = ('U9', 'U11')            # MCP2518FD, 3.3 V
 TRANSCEIVERS = ('U5', 'U6', 'U7')     # TJA1051T/3, 5 V with 3.3 V VIO
 CONTROLLER_A = .020
-# Module datasheet efficiency floors over the full input range are 85% and 85%.
+# EVISUN lists typical full-load values only. These are modeling assumptions.
+USB_A = .008  # ADuM3160 Table 1 maximum per side at 12 Mb/s
+HOST_W = 5 * USB_A + 5**2 / (.99 * 5100)  # bound one energized Type-C CC pin at 5 V
+PULLS = ('R103', 'R203', 'R303', 'R107', 'R207', 'R307', 'R403', 'R18')
+PULL_A = 3.3/(.99*5100)  # CAN normal, LIN enabled, gate inputs all high
+MODULE_BIAS = .0025  # sum of maximum no-load currents, extra allowance
 ETA3, ETA5 = .84, .85
 
 
@@ -32,7 +37,7 @@ class Demand(NamedTuple):
 
     def rails(self):
         i3 = (self.esp + self.sd + self.aux + len(CONTROLLERS)*CONTROLLER_A
-              + len(TRANSCEIVERS)*self.can_vio)
+              + len(TRANSCEIVERS)*self.can_vio + USB_A + len(PULLS)*PULL_A)
         return i3, len(TRANSCEIVERS)*self.can_vcc
 
 
@@ -41,6 +46,8 @@ CASES = {
     'logging': Demand(.200, .060, .020, .00025, .010, .00065),
     'stress': Demand(.500, .200, .025, .00050, .070, .005),
     'large_card_burst': Demand(.500, .450, .025, .00050, .070, .005),
+    # DOIT warns of >500 mA RF calibration peaks. No maximum or duration is given.
+    'rf_plus_card': Demand(.700, .450, .025, .00050, .070, .005),
 }
 
 
@@ -49,9 +56,29 @@ def check_can_rails(parts):
         assert parts[ref]['mpn'] == 'MCP2518FDT-E/SL'
         assert [parts[ref]['pins'][n] for n in ('14', '7')] == ['V3V3', 'GND']
     assert 'Y2' not in parts
+    assert not {'JP1','JP2','JP3'}.intersection(parts)
+    assert all(parts[r]['value'] == '5.1k' for r in PULLS)
+    assert parts['U3']['mpn'] == 'ESPS3-32E-N16R8'
+    assert parts['U3']['pins']['4'] == 'LIN_EN'
+    assert parts['U14']['mpn'] == 'ADuM3160BRWZ-RL'
+    assert list(parts['U14']['pins'].values()) == [
+        'USB_VBUS','USB_GND','USB_3V3','USB_3V3','USB_3V3','UD_M','UD_P','USB_GND',
+        'GND','DD_P','DD_M','V3V3','V3V3','V3V3','GND','V3V3']
+    for r, nets in [('R18', ['LIN_EN','GND']), ('R403', ['TX_EN_LIN','GND']),
+                    ('R25', ['JTAG_SEL','V3V3']), ('R2', ['EN','V3V3']),
+                    ('C7', ['EN','GND']), ('D9', ['VIN_PROTECTED','','LIN_D']),
+                    ('R406', ['LIN_D','LIN_BIAS']), ('JP4', ['LIN_BIAS','LIN'])]:
+        assert list(parts[r]['pins'].values()) == nets, r
+    assert '2W' in parts['R406']['mpn'] and parts['R406']['value'] == '1k'
+    assert parts['R2']['value'] == '10k' and parts['C7']['value'] == '1uF'
     for n, ref in enumerate(TRANSCEIVERS, 1):
         assert parts[ref]['mpn'] == 'TJA1051T/3/1J'
         assert [parts[ref]['pins'][i] for i in '2358'] == ['GND', 'V5', 'V3V3', f'SILENT{n}']
+        assert parts['U3']['pins'][str(n+19)] == f'TX_EN{n}'
+        assert parts[f'Q{n+1}']['mpn'] == 'AO3400A'
+        assert list(parts[f'Q{n+1}']['pins'].values()) == [f'TX_EN{n}', 'GND', f'SILENT{n}']
+        assert list(parts[f'R{n}03']['pins'].values()) == [f'SILENT{n}', 'V3V3']
+        assert list(parts[f'R{n}07']['pins'].values()) == [f'TX_EN{n}', 'GND']
         for cap, rail, value in [(1, 'V3V3', '100nF'), (3, 'V5', '100nF'), (4, 'V5', '10uF')]:
             part = parts[f'C{n}0{cap}']
             assert part['value'] == value and list(part['pins'].values()) == [rail, 'GND']
@@ -99,13 +126,13 @@ def thresholds():
     return result
 
 
-def ramp(i3, i5, lin, rail):
-    # Instant full loads at 4.75 V and 6.5 V, below the modules' rated 6 V and 8 V
+def ramp(i3, i5, lin, rail, eta3=ETA3, eta5=ETA5):
+    # Instant full loads at 4.75 V and 6.5 V, below the modules' rated 6 V and 6.8 V
     # minimum inputs, in case they start early. Demand before limiting.
     # Use the high-capacitance scenario to test current headroom through ramp.
     def demand(v):
-        return (COUT * 1.2 * FAST + lin + (3.3*i3/ETA3/v if v >= 4.75 else 0)
-                + (5*i5/ETA5/v if v >= 6.5 else 0))
+        return (COUT * 1.2 * FAST + lin + MODULE_BIAS + (3.3*i3/eta3/v if v >= 4.75 else 0)
+                + (5*i5/eta5/v if v >= 6.5 else 0))
     peak = max(demand(4.75), demand(6.5))
     # Conservative rectangular I²t screen through slow ramp. No credit for
     # turn-on blanking or lower capacitor current at the slow slew corner.
@@ -158,6 +185,28 @@ def pulse(source, rwire, dt, isolation_us, high_knee, cin_scale, cout_scale):
                 D2_mJ=e2*1e3, D10_mJ=e10*1e3, max_fall_V_per_us=peak_fall/1e6)
 
 
+def controls():
+    # Static checks at valid rails. Neither transistor turn-on nor MCU boot
+    # behavior is represented by this arithmetic.
+    rail = 3.1
+    # 10 µA NXP S input at VIO plus 10 µA assumed gate-off drain leakage.
+    silent = rail - 20e-6 * (5100*1.01)
+    assert silent > .7*rail
+    # U14 PIN follows the device rail. R2/C7 enable only the ESP.
+    assert rail > 2.0
+    # LIN held at 0 V with optional JP4 fitted. Neglect diode drop.
+    bias = {str(v): v**2/990 for v in (12,16,19,26.22,36)}
+    # With LIN miswired to -16 V and protected supply positive, JP4
+    # sees the difference. Compare a 16 V supply and a pulse sensitivity.
+    reverse = {str(v): (v+16)**2/990 for v in (16,26.22)}
+    hot = 2*(155-85)/(155-70)
+    assert bias['16'] < hot and bias['36'] < hot
+    assert reverse['16'] < hot < reverse['26.22']
+    return dict(R406_minus16V_LIN_W_by_supply_V=reverse, S_high_V_at_3V1=silent, S_high_margin_V=silent-.7*rail,
+                U14_PIN_high_margin_V=rail-2.0, all_enable_pulls_A=len(PULLS)*PULL_A,
+                R406_grounded_LIN_W_by_supply_V=bias, R406_derated_W_at_85C=hot)
+
+
 def run():
     check_design()
     trips = thresholds()
@@ -165,6 +214,8 @@ def run():
     assert trips['ov_off'][0] > 16 and trips['ov_off'][2] < 20
     start = {name.removeprefix('large_'): ramp(*load.rails(), load.lin, 16)
              for name, load in CASES.items()}
+    adverse = ramp(*CASES['rf_plus_card'].rails(), CASES['rf_plus_card'].lin, 16, .70, .70)
+    assert adverse['margin_to_limit_A'] < 0  # retain the sensitivity failure
     tests = []
     for voltage, resistance, delay in [(12,.25,None), (16,.25,None), (24,.5,6),
             (35,2,12), (40,2,6), (60,2,6), (60,2,12), (-40,2,1.5)]:
@@ -197,7 +248,8 @@ def run():
     assert max(p['fuse_A2s'] for p in tests) < MELT
     assert all(item['margin_to_limit_A'] > 0 for item in start.values())
     assert long_pulse['demand_if_intact_A2s'] > MELT
-    results = dict(thresholds_min_typ_max_V=trips, current_limit_A=[ILOW,1.2,IHIGH],
+    results = dict(controls=controls(), low_efficiency_rf_card=adverse,
+                   thresholds_min_typ_max_V=trips, current_limit_A=[ILOW,1.2,IHIGH],
                    long_pulse_out_of_scope=long_pulse, suppressed_plateau=suppressed,
                    rejected_C12_235nF_reverse_V_per_us=old_c['max_fall_V_per_us'],
                    ramp_ms_at_12V=[12e3/rate for rate in (FAST,SLEW,SLOW)],

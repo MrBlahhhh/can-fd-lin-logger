@@ -8,35 +8,40 @@ def bypass(s, ref, x, y, net):
     s.gnd(x, y+30)
 
 
-def tx_gate(s, n, tx, y):
-    """In-line gate. y is the data line, y+60 is its active-high enable."""
-    oe = f"TX_EN{n}" if n < 4 else "TX_EN_LIN"
-    out = f"TXD{n}" if n < 4 else "LIN_TXD"
-    s.ic(f"U{n+8}", 334, y-66, 142, 160, [
-        ("l", 66, 2, "A"), ("l", 126, 1, "OE"), ("r", 66, 4, "Y"),
-        ("t", 71, 5, "VCC"), ("b", 71, 3, "GND")],
-        label=(405, y+2))
-    s.rail("V3V3", 405, y-86)
-    s.gnd(405, y+114)
-    s.w(tx, (165, y), (314, y))
-    s.w(out, (496, y), (584, y))
-    s.t("net", 550, y-9, out, "end")
-    # Pull-ups on both sides hold a recessive data level when the gate is off.
-    for i, net, x in [(5, tx, 205), (4, out, 557)]:
-        s.two(f"R{n}0{i}", x, y-45, "u", label=(x-15, y-48, "end") if i == 4 else None)
-        s.rail("V3V3", x, y-75)
-        s.w(net, (x, y-15), (x, y))
-        s.dot(net, x, y)
-    s.two(f"R{n}03", 252, y+99)
-    s.w(oe, (252, y+60), (252, y+69))
-    s.dot(oe, 252, y+60)
+def silent(s, n, y):
+    """Pin 8 of the transceiver. y is the pin height."""
+    net = f"SILENT{n}"
+    s.two(f"R{n}03", 420, y, "l")
+    s.w("V3V3", (370, y), (390, y))
+    s.rail("V3V3", 370, y)
+    s.w(net, (450, y), (584, y))
+    s.w(net, (490, y), (490, y+36))
+    s.dot(net, 490, y)
+    s.tag(net, 490, y+36, "l")
+
+
+def tx_pullup(s, ref, net, x, y, label=None):
+    """Hold the data line recessive with nothing driving it."""
+    s.two(ref, x, y-45, "u", label=label)
+    s.rail("V3V3", x, y-75)
+    s.w(net, (x, y-15), (x, y))
+    s.dot(net, x, y)
+
+
+def lin_gate(s, y):
+    """Q1 in line. y is the data line, y+60 is its active-high enable."""
+    s.ic("Q1", 334, y-66, 142, 160, [
+        ("l", 66, 2, "S"), ("l", 126, 1, "G"), ("r", 66, 3, "D")], label=(405, y-2))
+    s.w("LIN_TX", (165, y), (314, y))
+    s.w("LIN_TXD", (496, y), (584, y))
+    s.t("net", 550, y-9, "LIN_TXD", "end")
+    tx_pullup(s, "R404", "LIN_TXD", 557, y, (542, y-48, "end"))
+    s.two("R403", 252, y+99)
+    s.w("TX_EN_LIN", (252, y+60), (252, y+69))
+    s.dot("TX_EN_LIN", 252, y+60)
     s.gnd(252, y+129)
-    if n in (1, 3):
-        s.tag(oe, 235, y+60, "l")
-        s.w(oe, (235, y+60), (314, y+60))
-    else:
-        s.w(oe, (165, y+60), (314, y+60))
-        s.t("net", 181, y+51, oe)
+    s.w("TX_EN_LIN", (165, y+60), (314, y+60))
+    s.t("net", 181, y+51, "TX_EN_LIN")
 
 
 def can_plug(s, n, y):
@@ -82,11 +87,11 @@ def spi(s, n):
         ("r", 169, 10 if a else 8, "IO17" if a else "IO15"),
         ("r", 203, 32 if a else 7, "IO39" if a else "IO7"),
         ("r", 232, 20 if a else 22, "IO12" if a else "IO14")], title="ESP32-S3")
-    s.ic(f"U{n+4}", 426, 54, 150, 234, [
-        ("l", 67, 25, "CS_N"), ("l", 101, 3, "INT_N"),
-        ("l", 135, 22, "SCK"), ("l", 169, 23, "SDI"), ("l", 203, 24, "SDO"),
-        ("r", 94, 5, "OSC1"), ("r", 184, 4, "OSC2"),
-        ("t", 39, 26, "VDD"), ("b", 84, 7, "VSS")],
+    s.ic(f"U{n+8}", 426, 54, 150, 234, [
+        ("l", 67, 13, "CS_N"), ("l", 101, 4, "INT_N"),
+        ("l", 135, 10, "SCK"), ("l", 169, 11, "SDI"), ("l", 203, 12, "SDO"),
+        ("r", 94, 6, "OSC1"), ("r", 184, 5, "OSC2"),
+        ("t", 39, 14, "VDD"), ("b", 84, 7, "VSS")],
         label=(523, 80))
     s.rail("V3V3", 465, 34)
     s.gnd(510, 308)
@@ -107,8 +112,8 @@ def spi(s, n):
             s.w(net, (x, 98), (x, y))
             s.dot(net, x, y)
     s.crossover(275, 121)
-    s.w(f"TX_EN{n}", (168, 286), (186, 286))
-    s.tag(f"TX_EN{n}", 186, 286)
+    s.w(f"SILENT{n}", (168, 286), (186, 286))
+    s.tag(f"SILENT{n}", 186, 286)
     s.t("sub", 634, 54, "40 MHz clock")
     # Case pads 2 and 4 share the ground lead. The load caps go to GND.
     s.part(f"Y{n}", [(1, 676, 163), (3, 676, 223), (2, 640, 193), (4, 640, 193)], [
@@ -129,50 +134,52 @@ def spi(s, n):
 def can(n):
     classic = n == 2
     title = f"CAN {n}  ·  " + ("Classical CAN via TWAI" if classic else f"CAN FD via SPI {'A' if n == 1 else 'B'}")
-    note = {1: "GPIO12 enables U9. The MCP251863 sends TXCAN through the gate and reads RXD directly.",
-            2: "GPIO13 enables U10. GPIO41 receives directly from U6. Use J3 only on a Classical CAN network.",
-            3: "GPIO14 enables U11. R23 separates the SPI B return from GPIO7 during startup."}[n]
+    note = {1: "U5 only listens until GPIO12 drives SILENT1 low. U9 keeps receiving either way.",
+            2: "U6 only listens until GPIO13 drives SILENT2 low. Use J3 only on a Classical CAN network.",
+            3: "U7 only listens until GPIO14 drives SILENT3 low. R23 separates the SPI B return from GPIO7 during startup."}[n]
     s = Sheet(f"can{n}", 5+n, title, 650,
               f"{note} Leave JP{n} open unless J{n+1} is a bus endpoint that needs 120 Ω termination.")
     y = 289 if classic else 414
     tx = "TWAI_TX" if classic else f"TXCAN{n}"
-    rx = "TWAI_RX" if classic else f"RX{n}"
+    rx = "TWAI_RX" if classic else f"RXCAN{n}"
     if classic:
         s.ic("U3", 19, y-72, 126, 266, [
-            ("r", 72, 33, "IO40"), ("r", 132, 21, "IO13"), ("r", 230, 34, "IO41")], title="ESP32-S3")
-        s.t("sub", 40, 71, "Transmit enable")
-        s.t("note", 40, 99, "R203 holds OE low while GPIO13 floats.")
-        s.t("note", 40, 121, "R204 holds TXD high when U10 is off.")
+            ("r", 72, 33, "IO40"), ("r", 151, 21, "IO13"), ("r", 230, 34, "IO41")], title="ESP32-S3")
+        s.w("SILENT2", (165, y+79), (183, y+79))
+        s.tag("SILENT2", 183, y+79)
+        s.t("sub", 40, 71, "Silent until told otherwise")
+        s.t("note", 40, 99, "R203 holds S high while GPIO13 floats.")
+        s.t("note", 40, 121, "R204 holds TXD high while GPIO40 floats.")
         s.t("sub", 604, 71, "Logic and bus supplies")
         s.t("note", 604, 99, "U6 uses 3.3 V on VIO and 5 V on VCC.")
-        s.t("note", 604, 121, "Pin 8 selects normal mode.")
-        s.t("sub", 62, 559, "U10 and U6 bypass")
-        for i, cap in enumerate([207, 201, 203, 204]):
-            bypass(s, f"C{cap}", 410+176*i, 588, "V3V3" if i < 2 else "V5")
+        s.t("note", 604, 121, "RXD stays live in silent mode.")
+        s.t("sub", 62, 559, "U6 bypass")
+        for i, cap in enumerate([201, 203, 204]):
+            bypass(s, f"C{cap}", 410+176*i, 588, "V3V3" if i < 1 else "V5")
     else:
         spi(s, n)
         s.t("sub", 823, 36, "Logic and bus supplies")
-        for i, cap in enumerate([1, 2, 7, 3, 4]):
-            x = 823+77*i
-            bypass(s, f"C{100*n+cap}", x, 120, "V3V3" if i < 3 else "V5")
-        s.ic(f"U{4+n}", 866, 214, 223, 89, [
-            ("l", 24, 2, "CLKO"), ("l", 49, 8, "INT1"), ("l", 74, 9, "INT0"),
-            ("r", 49, "6,12,15,19,21,27", "NC")], title="unused", label=(998, 248))
-        s.ic(f"U{4+n}", 19, y-65, 126, 264, [
-            ("r", 65, 28, "TXCAN"), ("r", 223, 1, "RXCAN")], title="MCP251863")
+        for i, cap in enumerate([1, 2, 3, 4]):
+            x = 823+96*i
+            bypass(s, f"C{100*n+cap}", x, 120, "V3V3" if i < 2 else "V5")
+        s.ic(f"U{8+n}", 866, 214, 223, 89, [
+            ("l", 24, 3, "CLKO"), ("l", 49, 8, "INT1"), ("l", 74, 9, "INT0")],
+            title="unused", label=(998, 248))
+        s.ic(f"U{8+n}", 19, y-65, 126, 264, [
+            ("r", 65, 1, "TXCAN"), ("r", 223, 2, "RXCAN")])
         s.t("note", 82, y+49, "Controller", "middle")
-    tx_gate(s, n, tx, y)
+    s.w(tx, (165, y), (584, y))
+    tx_pullup(s, f"R{n}04", tx, 330, y)
+    silent(s, n, y+79)
     s.t("net", 221, y-9, tx)
     s.ic(f"U{4+n}", 604, y-64, 155, 259, [
-        ("l", 64, 1 if classic else 20, "TXD"), ("l", 222, 4 if classic else 11, "RXD"),
-        ("t", 42, 5 if classic else 14, "VIO"), ("t", 113, 3 if classic else 13, "VCC"),
-        ("r", 64, 6 if classic else 16, "CANL"), ("r", 210, 7 if classic else 17, "CANH"),
-        ("b", 40, 8 if classic else 18, "S" if classic else "STBY"),
-        ("b", 116, 2 if classic else 10, "GND")], label=(682, y+35))
-    s.t("note", 682, y+89, "Transceiver", "middle")
+        ("l", 64, 1, "TXD"), ("l", 143, 8, "S"), ("l", 222, 4, "RXD"),
+        ("t", 42, 5, "VIO"), ("t", 113, 3, "VCC"),
+        ("r", 64, 6, "CANL"), ("r", 210, 7, "CANH"),
+        ("b", 116, 2, "GND")], label=(682, y+35))
+    s.t("note", 682, y+110, "Transceiver", "middle")
     s.rail("V3V3", 646, y-84)
     s.rail("V5", 717, y-84)
-    s.gnd(644, y+215)
     s.gnd(720, y+215)
     s.w(rx, (165, y+158), (584, y+158))
     s.t("net", 503, y+147, f"← {rx}")
@@ -182,11 +189,11 @@ def can(n):
 
 def lin():
     s = Sheet("lin", 9, "Receive and drive LIN", 630,
-              "GPIO2 enables U12. U8 sends the bus state back to GPIO6 even during transmission. "
+              "GPIO2 turns Q1 on. U8 sends the bus state back to GPIO6 even during transmission. "
               "Leave JP4 open on a vehicle bus. Fit it only when this board supplies the commander pull-up.")
     s.ic("U3", 19, 244, 126, 305, [
         ("r", 86, 39, "IO1"), ("r", 146, 38, "IO2"), ("r", 261, 6, "IO6")], title="ESP32-S3")
-    tx_gate(s, 4, "LIN_TX", 330)
+    lin_gate(s, 330)
     s.t("net", 228, 321, "LIN_TX")
     s.ic("U8", 604, 262, 183, 287, [
         ("l", 68, 4, "TXD"), ("l", 243, 1, "RXD"),
@@ -212,9 +219,7 @@ def lin():
     s.t("sub", 46, 59, "UART and transmit control")
     s.t("note", 46, 87, "R17 pulls the receive line high.")
     s.t("note", 46, 110, "R18 keeps the transceiver enabled.")
-    s.t("note", 46, 133, "R403 keeps the transmit gate off at reset.")
-    bypass(s, "C407", 405, 113, "V3V3")
-    s.t("note", 405, 186, "U12 bypass", "middle")
+    s.t("note", 46, 133, "R403 keeps Q1 off at reset.")
     s.ic("J5", 1060, 254, 116, 208, [
         ("l", 76, 1, "LIN"), ("l", 172, 2, "GND")])
     s.w("GND", (1040, 426), (1025, 426), (1025, 466))
@@ -236,8 +241,9 @@ def lin():
         s.w("LIN", (x, 330), (x, 384))
         if x != 941:
             s.dot("LIN", x, 330)
-        s.two(ref, x, 414, "u" if ref == "D8" else "v", title="PESD1LIN" if ref == "D8" else None)
+        s.two(ref, x, 414, label=(977, 411, "start") if ref == "D8" else None,
+              title="TVS" if ref == "D8" else None)
         s.gnd(x, 444)
-    s.t("note", 843, 538, "D8 pin 2 goes to LIN. Pin 1 goes to GND.")
-    s.t("note", 843, 561, "D9 pin 2 is unused.")
+    s.t("note", 843, 538, "D8 is one half of a PESD2CANFD24V.")
+    s.t("note", 843, 561, "D8 pin 2 and D9 pin 2 are unused.")
     return s

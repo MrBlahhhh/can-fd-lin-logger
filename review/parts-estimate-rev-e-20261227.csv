@@ -1,0 +1,42 @@
+References,Each,JLC code,Catalog model,Brand,Library,Mount,Catalog stock,3 boards pieces,unit USD,line USD,Stock short,Source
+F1,1,C187611,0468002.NRHF,Littelfuse,Extended,SMT,32018,7,0.0844,0.5908,0,https://jlcpcb.com/partdetail/Littelfuse-0468002NRHF/C187611
+R7,1,C25803,0603WAF1003T5E,UNI-ROYAL(Uniroyal Elec),Basic,SMT,15652314,20,0.0015,0.03,0,https://jlcpcb.com/partdetail/26546-0603WAF1003T5E/C25803
+C13 C5 C8 C101 C103 C102 C201 C203 C301 C303 C302 C10,12,C14663,CC0603KRX7R9BB104,YAGEO,Basic,SMT,30135704,51,0.0042,0.2142,0,https://jlcpcb.com/partdetail/YAGEO-CC0603KRX7R9BB104/C14663
+R21 R22 R2 R3 R11 R12 R13 R14 R15 R16 R103 R104 R101 R102 R203 R204 R303 R304 R301 R302 R403 R404,22,C25804,0603WAF1002T5E,UNI-ROYAL(Uniroyal Elec),Basic,SMT,53522945,76,0.0014,0.1064,0,https://jlcpcb.com/partdetail/26547-0603WAF1002T5E/C25804
+C9 C104 C204 C304,4,C15850,CL21A106KAYNNNE,Samsung Electro-Mechanics,Basic,SMT,9369606,22,0.0221,0.4862,0,https://jlcpcb.com/partdetail/C15850
+R106 R206 R306,3,C17909,1206W4F1200T5E,UNI-ROYAL(Uniroyal Elec),Basic,SMT,681326,19,0.0043,0.0817,0,https://jlcpcb.com/partdetail/18597-1206W4F1200T5E/C17909
+R20,1,C22790,0603WAF1202T5E,UNI-ROYAL(Uniroyal Elec),Basic,SMT,1318899,20,0.0015,0.03,0,https://jlcpcb.com/partdetail/23517-0603WAF1202T5E/C22790
+R19 R8,2,C22795,0603WAF1303T5E,UNI-ROYAL(Uniroyal Elec),Preferred,SMT,275724,20,0.0016,0.032,0,https://jlcpcb.com/partdetail/23522-0603WAF1303T5E/C22795
+C105 C106 C305 C306,4,C1647,CL10C180JB8NNNC,Samsung Electro-Mechanics,Basic,SMT,519318,22,0.0129,0.2838,0,https://jlcpcb.com/partdetail/1999-CL10C180JB8NNNC/C1647
+R406,1,C4410,1206W4F1001T5E,UNI-ROYAL(Uniroyal Elec),Basic,SMT,1634696,15,0.0047,0.0705,0,https://jlcpcb.com/partdetail/C4410
+C14 C7,2,C15849,CL10A105KB8NNNC,Samsung Electro-Mechanics,Basic,SMT,11810877,20,0.0087,0.174,0,https://jlcpcb.com/partdetail/C15849
+JP1 JP2 JP3 JP4,4,C492401,PZ254V-11-02P,XFCN,Extended,THT,480766,12,0.0169,0.2028,0,https://jlcpcb.com/partdetail/XFCN-PZ254V_1102P/C492401
+R1 R23 R4,3,C22962,0603WAF2200T5E,UNI-ROYAL(Uniroyal Elec),Basic,SMT,2762747,20,0.0016,0.032,0,https://jlcpcb.com/partdetail/23689-0603WAF2200T5E/C22962
+C11,1,C1603,CL10B221KB8NNNC,Samsung Electro-Mechanics,Basic,SMT,1148211,20,0.0067,0.134,0,https://jlcpcb.com/partdetail/1955-CL10B221KB8NNNC/C1603
+C15,1,C128458,EEEFK1H220P,PANASONIC,Extended,SMT,3285,5,0.1893,0.9465,0,https://jlcpcb.com/partdetail/PANASONIC-EEEFK1H220P/C128458
+C2 C4 C6,3,C12891,CL31A226KAHNNNE,Samsung Electro-Mechanics,Basic,SMT,1749702,13,0.0628,0.8164,0,https://jlcpcb.com/partdetail/C12891
+R24 R9 R10,3,C23140,0603WAF330JT5E,UNI-ROYAL(Uniroyal Elec),Basic,SMT,3752089,20,0.0018,0.036,0,https://jlcpcb.com/partdetail/23867-0603WAF330JT5E/C23140
+C12 C1 C3,3,C49451356,TCC1210X7R475K101MT,CCTC,Extended,SMT,28381,11,0.1494,1.6434,0,https://jlcpcb.com/partdetail/CCTC-TCC1210X7R475K101MT/C49451356
+R5 R6 R17 R18,4,C23186,0603WAF5101T5E,UNI-ROYAL(Uniroyal Elec),Basic,SMT,11608590,22,0.0015,0.033,0,https://jlcpcb.com/partdetail/23913-0603WAF5101T5E/C23186
+Q1,1,C20917,AO3400A,Alpha & Omega Semicon,Basic,SMT,1176976,7,0.0783,0.5481,0,https://jlcpcb.com/partdetail/C20917
+D9,1,C68978,BAV70,"Jiangsu Changjing Electronics Technology Co., Ltd.",Basic,SMT,382215,11,0.0152,0.1672,0,https://jlcpcb.com/partdetail/C68978
+J7,1,C114218,DM3AT-SF-PEJM5,HRS(Hirose),Extended,SMT,1176,3,1.3872,4.1616,0,https://jlcpcb.com/partdetail/HRS_Hirose-DM3AT_SFPEJM5/C114218
+U3,1,C3013946,ESP32-S3-WROOM-1U-N16R8,Espressif Systems,Extended,SMT,18428,3,5.828,17.484,0,https://jlcpcb.com/partdetail/3522416-ESP32_S3_WROOM_1UN16R8/C3013946
+U2,1,C5379717,K7803-2000R3,JETEKPS,Extended,THT,59,3,2.8806,8.6418,0,https://jlcpcb.com/partdetail/C5379717
+U1,1,C2992391,K7805-1000R3,YLPTEC,Extended,THT,18327,3,2.3512,7.0536,0,https://jlcpcb.com/partdetail/C2992391
+J5,1,C441171,KF2EDGR-3.5-2P,Cixi Kefa Elec,Extended,THT,20114,3,0.05,0.15,0,https://jlcpcb.com/partdetail/C441171
+J2 J3 J4,3,C441172,KF2EDGR-3.5-3P,Cixi Kefa Elec,Extended,THT,11178,10,0.0747,0.747,0,https://jlcpcb.com/partdetail/C441172
+J1,1,C441173,KF2EDGR-3.5-4P,Cixi Kefa Elec,Extended,THT,11953,3,0.1098,0.3294,0,https://jlcpcb.com/partdetail/C441173
+D4 D3,2,C2297,KT-0805G,Hubei KENTO Elec,Basic,SMT,3070274,20,0.0164,0.328,0,https://jlcpcb.com/partdetail/Hubei_KENTOElec-KT0805G/C2297
+U9 U11,2,C626758,MCP2518FDT-E/SL,Microchip Tech,Extended,SMT,6078,6,1.397,8.382,0,https://jlcpcb.com/partdetail/C626758
+D5 D6 D7 D8,4,C552486,PESD2CANFD24V-TR,Nexperia,Extended,SMT,18486,14,0.1103,1.5442,0,https://jlcpcb.com/partdetail/Nexperia-PESD2CANFD24VTR/C552486
+D10,1,C19077573,SMBJ18A,hongjiacheng,Preferred,SMT,48173,5,0.0517,0.2585,0,https://jlcpcb.com/partdetail/C19077573
+D2,1,C19077609,SMCJ36CA,hongjiacheng,Preferred,SMT,215559,5,0.1411,0.7055,0,https://jlcpcb.com/partdetail/C19077609
+U4,1,C7420376,SRV05-4,hongjiacheng,Preferred,SMT,480026,7,0.085,0.595,0,https://jlcpcb.com/partdetail/C7420376
+D1,1,C35722,SS36-E3/57T,Vishay Intertech,Preferred,SMT,13931,3,0.3025,0.9075,0,https://jlcpcb.com/partdetail/VishayIntertech-SS36_E357T/C35722
+Y1 Y3,2,C337678,SX32Y040000BC1T001,TKD,Extended,SMT,19683,8,0.0778,0.6224,0,https://jlcpcb.com/partdetail/C337678
+U5 U6 U7,3,C38695,TJA1051T/3/1J,NXP Semicon,Extended,SMT,135540,9,0.5409,4.8681,0,https://jlcpcb.com/partdetail/NXPSemicon-TJA1051T_31J/C38695
+U8,1,C3235076,TLIN1029ADRQ1,Texas Instruments,Extended,SMT,416,3,0.9019,2.7057,0,https://jlcpcb.com/partdetail/TexasInstruments-TLIN1029ADRQ1/C3235076
+U13,1,C544399,TPS26600PWPR,Texas Instruments,Extended,SMT,3898,3,1.531,4.593,0,https://jlcpcb.com/partdetail/TexasInstruments-TPS26600PWPR/C544399
+SW2 SW1,2,C318884,TS-1187A-B-A-B,XKB Connection,Basic,SMT,1110295,14,0.0197,0.2758,0,https://jlcpcb.com/partdetail/XKBConnection-TS_1187A_B_AB/C318884
+J6,1,C165948,TYPE-C-31-M-12,Korean Hroparts Elec,Extended,SMT,176841,3,0.1866,0.5598,0,https://jlcpcb.com/partdetail/Korean_HropartsElec-TYPE_C_31_M12/C165948

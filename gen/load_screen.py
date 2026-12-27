@@ -1,4 +1,4 @@
-"""Rev D DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
+"""Rev E DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from design import BOARD_H, BOARD_W, PARTS
-from input_screen import CASES, ETA3, ETA5, FD_LOGIC, FD_PORTS, check_can_rails
+from input_screen import CASES, CONTROLLER_A, CONTROLLERS, ETA3, ETA5, TRANSCEIVERS, check_can_rails
 
 ROOT = Path(__file__).resolve().parents[1]
 parts = {p["ref"]: p for p in PARTS}
@@ -14,11 +14,11 @@ assert parts['F1']['mpn'] == '0468002.NRHF'
 assert parts['U13']['mpn'] == 'TPS26600PWPR' and parts['R22']['value'] == '10k'
 assert parts['U3']['footprint'] == 'RF_Module:ESP32-S3-WROOM-1U'
 assert parts['U3']['pins']['41'] == 'GND' and parts['U3']['rotation'] == -90
-for ref, model, out in [('U1', 'TSR 1-2450', 'V5'), ('U2', 'TSR 2-2433', 'V3V3')]:
+for ref, model, out in [('U1', 'K7805-1000R3', 'V5'), ('U2', 'K7803-2000R3', 'V3V3')]:
     assert parts[ref]['mpn'] == model
     assert list(parts[ref]['pins'].values()) == ['VIN_PROTECTED', 'GND', out]
 check_can_rails(parts)
-assert parts['U6']['rotation'] % 180 == 90
+assert all(parts[ref]['rotation'] % 180 == 90 for ref in (*TRANSCEIVERS, *CONTROLLERS))
 fuse_ohm, switch_ohm = .0325, .150
 input_limit = 1.2  # Nominal A, R22 = 10 kΩ. See input_screen.py for tolerances.
 bias_a = .00055  # TPS26600 plus an allowance for bias networks
@@ -37,16 +37,17 @@ def loads(case, vin):
         fused = vin - fuse_ohm * current
         protected = fused - switch_ohm * (current - bias_a)
         current = load_w / protected + load.lin + bias_a
-    assert 8.22 < fused < 18.09 and 6.5 <= protected <= 36
+    assert 8.22 < fused < 18.09 and 8 <= protected <= 36  # U1 is rated from 8 V.
     assert current < input_limit and i3 <= 2 and i5 <= 1
     heat = dict(U1=w5 * (1 / ETA5 - 1), U2=w3 * (1 / ETA3 - 1),
                 U3=3.3 * load.esp, J7=3.3 * load.sd, U8=protected * load.lin,
-                U6=3.3 * load.twai_vio + 5 * load.twai_vcc,
                 F1=current**2 * fuse_ohm,
                 U13=(current - bias_a)**2 * switch_ohm + fused * bias_a)
-    for ref in FD_PORTS:
-        heat[ref] = 3.3 * FD_LOGIC + 5 * load.fd_bus
-    for ref in ('U9', 'U10', 'U11', 'U12'):
+    for ref in TRANSCEIVERS:
+        heat[ref] = 3.3 * load.can_vio + 5 * load.can_vcc
+    for ref in CONTROLLERS:
+        heat[ref] = 3.3 * CONTROLLER_A
+    for ref in ('R1', 'D3', 'R4', 'D4'):  # LEDs, pull-ups and other small loads.
         heat[ref] = 3.3 * load.aux / 4
     assert abs(sum(heat.values()) - vin * current) < 1e-9
     result = dict(input_V=vin, protected_V=protected, input_A=current,
@@ -69,7 +70,8 @@ def sources(heat, x, y, step, perimeter):
     # Heat enters the top sheet, over approximate package areas in mm.
     q = np.zeros((len(y), len(x)))
     sizes = {'U3': (19, 18), 'J7': (14, 14), 'U13': (6, 6), 'F1': (4, 2),
-             'U1': (12, 8), 'U2': (14, 8), 'U6': (4.9, 3.9), 'U8': (5, 5)}
+             'U1': (12, 8), 'U2': (12, 9), 'U8': (5, 5),
+             **dict.fromkeys(TRANSCEIVERS, (4.9, 3.9)), **dict.fromkeys(CONTROLLERS, (8.7, 3.9))}
 
     def overlap(v, center, size):
         z = v - center
@@ -79,7 +81,7 @@ def sources(heat, x, y, step, perimeter):
         part = parts[ref]
         cx = part['x'] + (2.54 if ref in ('U1', 'U2') else 0)
         cy = part['y']
-        w, d = sizes.get(ref, (5, 5) if ref in FD_PORTS else (3, 3))
+        w, d = sizes.get(ref, (3, 3))
         mask = np.outer(overlap(y, cy, d), overlap(x, cx, w))
         if perimeter and ref == "U3":
             # Alternate boundary condition, identical PCB. Put all module heat

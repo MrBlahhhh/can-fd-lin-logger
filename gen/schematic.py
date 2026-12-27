@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = "bus-logger"
-REV = "D"
+REV = "E"
 GRID = 1.27  # pin and wire endpoints in 50 mil units
 
 
@@ -71,7 +71,7 @@ def role(part, num):
             return "output"
         if name == "FLT":
             return "open_collector"
-    if value.startswith(("TSR 1-", "TSR 2-")):
+    if value.startswith("K78"):
         return {"IN": "power_in", "OUT": "power_out"}.get(name, "passive")
     if part["ref"] == "J7" and name == "VDD":
         return "power_in"
@@ -80,16 +80,16 @@ def role(part, num):
             return "power_in"
         if re.fullmatch(r"(A_MISO|B_MISO_CPU|IRQ[123]_N|TWAI_RX|LIN_RX|SD_DETECT|VBUS_MON|EN)", net):
             return "input"
-        if re.fullmatch(r"([AB]_(SCK|MOSI)|CS[123]_N|SD_CLK_SRC|ACT_N|LIN_TX|TWAI_TX|TX_EN([123]|_LIN))", net):
+        if re.fullmatch(r"([AB]_(SCK|MOSI)|CS[123]_N|SD_CLK_SRC|ACT_N|LIN_TX|TWAI_TX|SILENT[123]|TX_EN_LIN)", net):
             return "output"
         if net in ("SD_D0", "SD_CMD", "USB_DM", "USB_DP", "BOOT_N"):
             return "bidirectional"
-    if value == "MCP251863":
-        if name in ("VIO", "VDD", "VCC"):
+    if value == "MCP2518FD":
+        if name == "VDD":
             return "power_in"
-        if name in ("SDI", "SCK", "CS_N", "RXCAN", "STBY", "TXD"):
+        if name in ("SDI", "SCK", "CS_N", "RXCAN"):
             return "input"
-        if name in ("RXD", "INT_N", "TXCAN"):
+        if name in ("INT_N", "TXCAN"):
             return "output"
         if name == "SDO":
             return "tri_state"
@@ -103,13 +103,8 @@ def role(part, num):
             return "input"
         if name == "RXD":
             return "output"
-    if value == "SN74LVC1G126":
-        if name in ("OE", "A"):
-            return "input"
-        if name == "Y":
-            return "tri_state"
-        if name == "VCC":
-            return "power_in"
+    if value == "AO3400A":
+        return {"G": "input"}.get(name, "passive")
     return "passive"
 
 
@@ -178,7 +173,7 @@ class Component:
             yield line((-1, 0), (1, 1), (1, -1), (-1, 0))
             if self.part["value"] == "SS36":
                 yield line((-1.6, -.55), (-1.6, -1), (-1, -1), (-1, 1), (-.4, 1), (-.4, .55))
-            elif self.part["value"] == "SMCJ18A":
+            elif self.part["value"] == "SMBJ18A":
                 yield line((-1.5, -1.3), (-1, -1), (-1, 1), (-.5, 1.3))
             else:
                 yield line((-1, -1), (-1, 1))
@@ -256,14 +251,14 @@ def columns_for(name):
     if name == "CAN 2":
         return (
             ("Classical CAN via ESP32-S3 TWAI", "U6 C201 C203 C204"),
-            ("TX gate", "U10 R203 R204 R205 C207"),
+            ("Defaults", "R203 R204"),
             ("Bus", "J3 D6 JP2 R206"),
         )
     if name.startswith("CAN "):
         n = int(name[4:])
         return (
-            ("CAN FD controller", f"U{n+4} C{n}01 C{n}02 C{n}03 C{n}04 R{n}01 R{n}02"),
-            ("TX gate and clock", f"U{n+8} R{n}03 R{n}04 R{n}05 C{n}07 Y{n} C{n}05 C{n}06"),
+            ("CAN FD controller", f"U{n+8} C{n}02 R{n}01 R{n}02 Y{n} C{n}05 C{n}06"),
+            ("Transceiver", f"U{n+4} C{n}01 C{n}03 C{n}04 R{n}03 R{n}04"),
             ("Bus", f"J{n+1} D{n+4} JP{n} R{n}06"),
         )
     return {
@@ -286,7 +281,7 @@ def columns_for(name):
         ),
         "LIN": (
             ("Transceiver", "U8 C10 R17 R18"),
-            ("TX gate", "U12 R403 R404 R405 C407"),
+            ("TX gate", "Q1 R403 R404"),
             ("Bus", "J5 D8 C11 JP4 D9 R406"),
         ),
     }[name]

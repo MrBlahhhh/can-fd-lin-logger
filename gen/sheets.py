@@ -10,7 +10,7 @@ from schlib import ROOT, Sheet, text, references
 
 
 def overview():
-    s = Sheet("overview", 0, "Rev D bus logger", 618,
+    s = Sheet("overview", 0, "Rev E bus logger", 618,
               "Select a block to open its circuit. Each drawing shows only the pins used for that function. "
               "A repeated designator refers to the same part. Dots join wires, bridges cross them, crosses mark unused pins "
               "and matching flags connect separated lines.")
@@ -38,7 +38,7 @@ def overview():
         if center:
             for dy, cls, message in [(132, "sub", "Start and reset"), (157, "note", "EN · BOOT · log LED"),
                                      (212, "sub", "Capture"), (237, "note", "16 MB flash · 8 MB PSRAM"),
-                                     (292, "sub", "Transmit control"), (317, "note", "One enable per channel"),
+                                     (292, "sub", "Transmit control"), (317, "note", "Every driver off at reset"),
                                      (340, "note", "Receivers stay connected")]:
                 s.t(cls, x+18, y+dy, message)
         s.items.append("</a>")
@@ -53,9 +53,9 @@ def overview():
     arrow(298, 389, 474, 389, "D+ / D−")
     arrow(600, 416, 600, 490, "SDMMC")
     for i, (title, detail, signal) in enumerate([
-            ("CAN 1 · FD or Classic", "J2 · MCP251863", "SPI A"),
+            ("CAN 1 · FD or Classic", "J2 · MCP2518FD, TJA1051", "SPI A"),
             ("CAN 2 · Classic only", "J3 · TJA1051T/3", "TWAI"),
-            ("CAN 3 · FD or Classic", "J4 · MCP251863", "SPI B"),
+            ("CAN 3 · FD or Classic", "J4 · MCP2518FD, TJA1051", "SPI B"),
             ("LIN", "J5 · TLIN1029A-Q1", "UART")]):
         y = 41+91*i
         block(f"can{i+1}" if i < 3 else "lin", 6+i, 902, 31+124*i, title, detail)
@@ -92,7 +92,7 @@ def section(sheets, i):
 <div class="tb"><span class="no">{s.no:02d}</span><h3>{escape(s.title)}</h3><span class="refs">{refs}</span></div>
 {shortcuts}<figure class="sch"><div class="scroll">{s.svg()}</div>
 <figcaption>{escape(s.caption)}</figcaption></figure>
-<footer><span>BUS LOGGER / REV D &nbsp; · &nbsp; SHEET {i:02d}</span><nav>{''.join(links)}</nav></footer>
+<footer><span>BUS LOGGER / REV E &nbsp; · &nbsp; SHEET {i:02d}</span><nav>{''.join(links)}</nav></footer>
 </section>"""
 
 
@@ -103,7 +103,7 @@ def main():
     body = "\n".join(section(sheets, i) for i in range(len(sheets)))
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rev D bus logger · Circuit schematics</title>
+<title>Rev E bus logger · Circuit schematics</title>
 <style>{css}</style></head><body><main>
 {body}
 </main></body></html>

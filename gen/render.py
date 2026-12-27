@@ -5,7 +5,8 @@ Only published model names from render-models.sha256 are fetched. The KiCad
 packages3D collection credits its individual contributors in the STEP headers
 (CC BY-SA 4.0 with KiCad library exception). USB-C is from KiCad's RoyalBlue54L
 Feather demo. Espressif supplies the ESP32-S3-WROOM-1U. The mask colour is
-illustrative, and the tactile switches and U2 use approximate meshes.
+illustrative. The tactile switches use an approximate mesh. U2 is drawn as the
+RECOM part that shares its footprint and height, J1-J5 as the Phoenix headers.
 """
 import hashlib
 import math
@@ -23,13 +24,9 @@ CACHE = Path("/tmp/bus-logger-render")
 MODULE = "RF_Module.3dshapes/ESP32-S3-WROOM-1U.step"
 BUTTON = "Button_Switch_SMD.3dshapes/SW_Push_1P1T_XKB_TS-1187A.step"
 USB = "Connector_USB.3dshapes/USB_C_Receptacle_HRO_TYPE-C-31-M-12.step"
-REGULATOR = "Converter_DCDC.3dshapes/Converter_DCDC_TRACO_TSR2-xxxx_THT.step"
 EFUSE = "Package_SO.3dshapes/TSSOP-16-1EP_4.4x5mm_Pitch0.65mm_EP3.4x5mm.step"
 KICAD = "https://gitlab.com/kicad/libraries/kicad-packages3D/-/raw/10.0.8/"
 URLS = {
-    # Exact VQFN STEP unavailable in 10.0.8. Same 5 mm body and 0.5 mm lead pitch.
-    "Package_DFN_QFN.3dshapes/VQFN-28-1EP_5x5mm_P0.5mm_EP3.25x3.25mm.step":
-        KICAD + "Package_DFN_QFN.3dshapes/QFN-28-1EP_5x5mm_P0.5mm_EP3.35x3.35mm.step",
     # Rev C's thermal-via footprint still references an older KiCad file name.
     EFUSE: KICAD + "Package_SO.3dshapes/HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm.step",
     MODULE: "https://www.espressif.com/sites/default/files/3dmodel/ESP32-S3-WROOM-1U%203D%20Model.STEP",
@@ -65,19 +62,6 @@ def prism(shape, z, height, color):
     return (f"Shape {{ appearance Appearance {{ material Material {{ diffuseColor {color} }} }} "
             f"geometry IndexedFaceSet {{ coord Coordinate {{ point [ {points} ] }} "
             f"coordIndex [ {indices} ] }} }}\n")
-
-
-def regulator_mesh():
-    # TSR 2 datasheet p. 4, body registered to KiCad's Fab outline.
-    # VRML +Y is footprint -Y. Rotating the PCB footprint +90 degrees then
-    # puts pins 1, 2, 3 on the +X axis from the input toward the 3.3 V pad.
-    case = [(-3.89, -9.58), (3.61, -9.58), (3.61, 4.42),
-            (-2.89, 4.42), (-3.89, 3.42)]
-    mesh = "#VRML V2.0 utf8\n" + prism(case, .5, 9.6, ".70 .10 .05")
-    for y in (0, -2.54, -5.08):
-        pin = [(-.23, y-.23), (.23, y-.23), (.23, y+.23), (-.23, y+.23)]
-        mesh += prism(pin, -4.0, 4.5, ".82 .82 .78")
-    return mesh
 
 
 def button_mesh():
@@ -119,16 +103,15 @@ def render(folder, out):
         sha, name = row.split()
         manifest[name] = sha
     refs = re.findall(r'\(model "([^"]+)"', src)
-    unknown = set(refs) - {PREFIX + name for name in (*manifest, BUTTON, REGULATOR)}
+    unknown = set(refs) - {PREFIX + name for name in (*manifest, BUTTON)}
     if unknown:
         raise ValueError(f"Unverified model names {unknown}")
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(model, manifest.items()))
-    for name, generate in ((BUTTON, button_mesh), (REGULATOR, regulator_mesh)):
-        mesh = folder / Path(name).with_suffix(".wrl")
-        mesh.parent.mkdir(parents=True, exist_ok=True)
-        mesh.write_text(generate())
-        src = src.replace(PREFIX + name, str(mesh))
+    mesh = folder / Path(BUTTON).with_suffix(".wrl")
+    mesh.parent.mkdir(parents=True, exist_ok=True)
+    mesh.write_text(button_mesh())
+    src = src.replace(PREFIX + BUTTON, str(mesh))
     # Espressif's STEP extents are [0,18] x [0,19.2] mm. The footprint is centered.
     pattern = re.escape(PREFIX + MODULE) + r'"\s+\(offset\s+\(xyz 0 0 0\)'
     src, count = re.subn(pattern, lambda m: m[0].replace("xyz 0 0 0", "xyz -9 -9.6 0"), src)

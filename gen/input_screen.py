@@ -1,4 +1,4 @@
-"""Rev D input sensitivity analysis. Run python3 gen/input_screen.py. See review/INPUT.md."""
+"""Rev E input sensitivity analysis. Run python3 gen/input_screen.py. See review/INPUT.md."""
 import json
 import math
 from itertools import product
@@ -7,7 +7,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[1]
 RF, MELT = 0.0325, 0.506       # F1 nominal cold ohms, nominal melting A²s
-CIN, COUT = 4.7e-6, (22 + 2 * 4.7 + .47 + .10) * 1e-6
+CIN, COUT = 4.7e-6, (22 + 2 * 4.7 + 1.0 + .10) * 1e-6
 # Interpolate TI's 8k and 12k 5% rows. 10k has no separately guaranteed row.
 ILOW, IHIGH = 1.2*.95/1.01, 1.2*1.05/.99
 SLOW = 4e-6 * 23.75 / 120e-9
@@ -15,43 +15,46 @@ FAST = 5.5e-6 * 25.5 / 80e-9
 SLEW = 4.7e-6 * 24.6 / 100e-9
 
 # Shared rail demand for startup and the steady-state solver. Currents in A.
-FD_PORTS = ('U5', 'U7')
-FD_LOGIC = .020 + .00050
-ETA3, ETA5 = .84, .86
+CONTROLLERS = ('U9', 'U11')            # MCP2518FD, 3.3 V
+TRANSCEIVERS = ('U5', 'U6', 'U7')     # TJA1051T/3, 5 V with 3.3 V VIO
+CONTROLLER_A = .020
+# Module datasheet efficiency floors over the full input range are 85% and 85%.
+ETA3, ETA5 = .84, .85
 
 
 class Demand(NamedTuple):
     esp: float
     sd: float
     aux: float
-    fd_bus: float
-    twai_vio: float
-    twai_vcc: float
+    can_vio: float
+    can_vcc: float
     lin: float
 
     def rails(self):
-        i3 = self.esp + self.sd + self.aux + len(FD_PORTS)*FD_LOGIC + self.twai_vio
-        return i3, len(FD_PORTS)*self.fd_bus + self.twai_vcc
+        i3 = (self.esp + self.sd + self.aux + len(CONTROLLERS)*CONTROLLER_A
+              + len(TRANSCEIVERS)*self.can_vio)
+        return i3, len(TRANSCEIVERS)*self.can_vcc
 
 
 # NXP TJA1051 Table 7, maximum VIO and VCC currents, S low.
 CASES = {
-    'logging': Demand(.200, .060, .020, .005, .00025, .010, .00065),
-    'stress': Demand(.500, .200, .025, .070, .00050, .070, .005),
-    'large_card_burst': Demand(.500, .450, .025, .070, .00050, .070, .005),
+    'logging': Demand(.200, .060, .020, .00025, .010, .00065),
+    'stress': Demand(.500, .200, .025, .00050, .070, .005),
+    'large_card_burst': Demand(.500, .450, .025, .00050, .070, .005),
 }
 
 
 def check_can_rails(parts):
-    for ref in FD_PORTS:
-        assert parts[ref]['mpn'] == 'MCP251863T-E/9PX'
-        assert [parts[ref]['pins'][str(i)] for i in (14, 26, 13)] == ['V3V3', 'V3V3', 'V5']
-    assert parts['U6']['mpn'] == 'TJA1051T/3/1J' and 'Y2' not in parts
-    pins = parts['U6']['pins']
-    assert [pins[str(i)] for i in (2, 3, 5, 8)] == ['GND', 'V5', 'V3V3', 'GND']
-    for ref, rail, value in [('C201', 'V3V3', '100nF'), ('C203', 'V5', '100nF'),
-                             ('C204', 'V5', '10uF')]:
-        assert parts[ref]['value'] == value and list(parts[ref]['pins'].values()) == [rail, 'GND']
+    for ref in CONTROLLERS:
+        assert parts[ref]['mpn'] == 'MCP2518FDT-E/SL'
+        assert [parts[ref]['pins'][n] for n in ('14', '7')] == ['V3V3', 'GND']
+    assert 'Y2' not in parts
+    for n, ref in enumerate(TRANSCEIVERS, 1):
+        assert parts[ref]['mpn'] == 'TJA1051T/3/1J'
+        assert [parts[ref]['pins'][i] for i in '2358'] == ['GND', 'V5', 'V3V3', f'SILENT{n}']
+        for cap, rail, value in [(1, 'V3V3', '100nF'), (3, 'V5', '100nF'), (4, 'V5', '10uF')]:
+            part = parts[f'C{n}0{cap}']
+            assert part['value'] == value and list(part['pins'].values()) == [rail, 'GND']
 
 
 def check_design():
@@ -67,14 +70,14 @@ def check_design():
     for ref, value, a, b in [('R19','130k',x,'EF_UV'), ('R20','12k','EF_UV','EF_OV'),
                              ('R21','10k','EF_OV',r), ('R22','10k','EF_ILIM',r),
                              ('C12','4.7uF',x,g), ('C13','100nF','EF_DVDT',r),
-                             ('C14','470nF',v,g), ('C15','22uF',v,g),
+                             ('C14','1uF',v,g), ('C15','22uF',v,g),
                              ('C1','4.7uF',v,g), ('C3','4.7uF',v,g), ('C10','100nF',v,g)]:
         assert parts[ref]['value'] == value and pins(ref) == [a,b], ref
     assert '100V' in parts['C12']['mpn'] and '50V' in parts['C15']['mpn']
-    assert parts['D2']['mpn'] == 'SMCJ36CA-E3/57T' and pins('D2') == [x, g]
-    assert parts['D10']['mpn'] == 'SMCJ18A-E3/57T' and pins('D10') == [v, g]
+    assert parts['D2']['mpn'] == 'SMCJ36CA' and pins('D2') == [x, g]
+    assert parts['D10']['mpn'] == 'SMBJ18A' and pins('D10') == [v, g]
     assert pins('D1') == [v,g] and parts['D1']['value'] == 'SS36'
-    assert [parts[ref]['value'] for ref in ('U1','U2')] == ['TSR 1-2450','TSR 2-2433']
+    assert [parts[ref]['value'] for ref in ('U1','U2')] == ['K7805-1000R3','K7803-2000R3']
 
 
 def thresholds():
@@ -97,7 +100,8 @@ def thresholds():
 
 
 def ramp(i3, i5, lin, rail):
-    # Instant full loads at each converter's minimum input; demand before limiting.
+    # Instant full loads at 4.75 V and 6.5 V, below the modules' rated 6 V and 8 V
+    # minimum inputs, in case they start early. Demand before limiting.
     # Use the high-capacitance scenario to test current headroom through ramp.
     def demand(v):
         return (COUT * 1.2 * FAST + lin + (3.3*i3/ETA3/v if v >= 4.75 else 0)
@@ -120,7 +124,7 @@ def pulse(source, rwire, dt, isolation_us, high_knee, cin_scale, cout_scale):
     opened_at = 0 if hotplug else math.inf
     k2, k10 = (44.2,22.1) if high_knee else (40.,20.)
     cin, cout = CIN*cin_scale, COUT*cout_scale
-    r2, r10 = (58.1-k2)/25.8, (29.2-k10)/51.4
+    r2, r10 = (58.1-k2)/25.8, (29.2-k10)/20.55
     def derivative(t, current, xv, yv):
         drive = source if t < 100e-6 else (source if hotplug else 14.4)
         i2 = math.copysign(max(0., abs(xv)-k2)/r2, xv)

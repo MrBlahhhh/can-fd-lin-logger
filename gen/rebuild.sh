@@ -19,9 +19,9 @@ python3 gen/sheets.py
 kicad-cli sch export netlist --format kicadxml -o .build/netlist.xml bus-logger.kicad_sch
 kicad-python gen/board.py
 case "${1:-replay}" in
-  replay) cp gen/rev-d.ses .build/board.ses ;;
+  replay) cp gen/rev-e.ses .build/board.ses ;;
   reroute)
-    DSN_SEED=11 kicad-python gen/routing.py export
+    DSN_SEED=2 kicad-python gen/routing.py export
     xvfb-run -a "$JAVA" -Djava.awt.headless=false -Xmx2g -jar "$ROUTER" \
         -de .build/board.dsn -do .build/board.ses -mp 9 -mt 0 -oit 1 -dct 1 -da
     ;;

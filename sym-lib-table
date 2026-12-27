@@ -1,0 +1,4 @@
+(sym_lib_table (version 7)
+  (lib (name "BusLogger") (type "KiCad")
+    (uri "${KIPRJMOD}/bus-logger.kicad_sym") (options "") (descr "Bus logger"))
+)

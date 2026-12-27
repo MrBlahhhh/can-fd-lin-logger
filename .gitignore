@@ -1,0 +1,7 @@
+.build/
+*.kicad_prl
+*.lck
+*-backups/
+__pycache__/
+logs/
+node_modules/

@@ -1,0 +1,80 @@
+/* Pressure Node / TrackEncoder schematic palette and title bars. No network fonts. */
+:root {
+  --bg:#0f1416; --panel:#141b1d; --body:#1a2321; --ink:#e6ecea; --mute:#b0c0bb;
+  --line:#33403f; --wire:#4fd0b4; --rail:#ff7b6c;
+  --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono","DejaVu Sans Mono",Consolas,monospace;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Inter",system-ui,sans-serif }
+main { width:min(100%,1410px); margin:auto; padding:0 clamp(12px,2.4vw,36px) 60px }
+section.sheet { display:flex; flex-direction:column; gap:12px; padding-top:32px; margin-bottom:32px; scroll-margin-top:4px }
+.tb { display:grid; grid-template-columns:auto 1fr auto; align-items:baseline; gap:6px 14px }
+.no { font:700 15px var(--mono); color:var(--bg); background:var(--ink); padding:3px 9px; border-radius:4px }
+h3 { margin:0; font:600 25px/1.22 var(--display); letter-spacing:-.02em }
+.refs { text-align:right; color:var(--mute); font:13px/1.45 var(--mono); max-width:54vw }
+figure.sch { margin:0; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
+.scroll { overflow-x:auto; padding:14px 14px 8px }
+.sch svg { display:block; width:100%; min-width:1120px; height:auto }
+figcaption { margin:0; padding:13px 19px 15px; border-top:1px solid var(--line); color:var(--ink) }
+footer { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; color:var(--mute); font:13px/1.5 var(--mono) }
+a { color:var(--wire); text-decoration:none }
+a:hover,a:focus-visible { text-decoration:underline }
+nav { display:flex; gap:18px }
+.sch svg text { font-family:var(--mono); user-select:text }
+.sch svg :is(path,polyline,rect) { stroke-linejoin:round; stroke-linecap:round }
+.sch .w { fill:none; stroke:var(--wire); stroke-width:1.9 }
+.sch svg path.clear { fill:none; stroke:var(--panel); stroke-width:3; stroke-linecap:butt }
+.sch svg path.bridge { stroke-width:7 }
+.sch .w.r { stroke:var(--rail); stroke-width:2.25 }
+.sch .s,.sch .nc { fill:none; stroke:var(--ink); stroke-width:1.8 }
+.sch .nc { stroke:var(--mute) }
+.sch .b { fill:var(--body); stroke:var(--ink); stroke-width:1.6 }
+.sch .f { fill:var(--ink); stroke:var(--ink); stroke-width:1.1 }
+.sch .dot,.sch .mk { fill:var(--wire) }
+.sch .dot.r,.sch .mk.r { fill:var(--rail) }
+.sch .tag { fill:var(--panel); stroke:var(--wire); stroke-width:1.4 }
+.sch .tag.r { stroke:var(--rail) }
+.sch .ref { font-size:14px; font-weight:700; fill:var(--ink) }
+.sch .val { font-size:12.5px; fill:var(--mute) }
+.sch .pn { font-size:11px; fill:var(--mute) }
+.sch .pnm,.sch .icname { font-size:13px; fill:var(--ink) }
+.sch .icname { font-weight:600 }
+.sch .net,.sch .tagt { font-size:13px; fill:var(--wire) }
+.sch .tagt { font-weight:600 }
+.sch .rail,.sch .tagt.r { font-size:13px; font-weight:700; fill:var(--rail) }
+.sch .note { font-size:13px; fill:var(--mute) }
+.sch .sub,.sch .ovt { font:650 15px var(--display); fill:var(--ink) }
+.sch .ovt { font-size:19px }
+.sch .ovbox { stroke:var(--line); stroke-width:1.8 }
+.sch .ovbox.center { stroke:var(--wire) }
+.sch .ovlink:hover .ovbox,.sch .ovlink:focus-visible .ovbox { stroke:var(--wire); stroke-width:3 }
+.sch .ovlink text { user-select:none }
+.jump { display:none }
+@media screen and (max-width:1200px) {
+  .jump { display:flex; flex-wrap:wrap; gap:8px }
+  .jump a { padding:6px 10px; border:1px solid var(--line); border-radius:6px; font:13px var(--mono) }
+}
+@media screen and (max-width:900px) {
+  .tb { grid-template-columns:auto 1fr }
+  .refs { grid-column:1/-1; max-width:100%; text-align:left }
+  h3 { font-size:21px }
+  figcaption { font-size:15px }
+  nav { gap:12px }
+}
+@page { size:A3 landscape; margin:11mm 13mm }
+@media print {
+  :root {
+    --bg:white; --panel:white; --body:#f2f7f6; --ink:#101d1f; --mute:#344d50;
+    --line:#afc2c1; --wire:#006b62; --rail:#b83425
+  }
+  html,body { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  main { width:100%; padding:0 }
+  section.sheet { display:block; margin:0; padding:0; break-inside:avoid }
+  section.sheet + section.sheet { break-before:page }
+  .tb { margin-bottom:12px }
+  .scroll { padding:8px 12px; overflow:visible }
+  .sch svg { min-width:0 }
+  figcaption { font-size:17px }
+  footer { margin-top:14px }
+}

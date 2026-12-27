@@ -11,6 +11,8 @@ Prefer JLCPCB assembling the entire board, including through-hole parts. Lead wi
 
 Design for the required result. Always look beyond the initial manufacturer and the original implementation. Rerouting, new footprints and firmware rewrites are welcome. Account for development cost, compatibility, migration and retesting when firmware changes. Compare alternative suppliers, ready-made modules, different circuit architectures and discrete or integrated parts. For in-cabin installations, suitable non-automotive parts are acceptable after checking actual operating and storage temperature, transients, protection, reliability and margins. Do not assume this exception applies under the hood or where a qualification is required.
 
+For ESP32 designs, audit the exact module and memory variant. Map reserved flash and PSRAM pins, strapping pins, USB, JTAG and ROM UART activity. Check internal and external pulls, thresholds, startup glitches and rail sequencing. For each output, verify safe hardware defaults before firmware, during reset, download, brownout and loss of power. Include enable polarity, backfeed, partial supplies, retained pin states, initialization order and bench tests. Do not rely on firmware alone to prevent unintended activation.
+
 ## Before choosing parts
 
 1. Recall relevant project decisions in Agentmemory when available. Search the owner's parts warehouse first by function, specifications and aliases. Use parts_find or the parts CLI. Honor inventory warnings, location and unverified order counts. Separate on-hand cash savings from replacement cost. If access is unavailable, identify the missing evidence.

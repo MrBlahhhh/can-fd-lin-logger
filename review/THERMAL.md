@@ -1,6 +1,6 @@
 # Rev F power and heat screening
 
-**Do not qualify a hot or sealed enclosure from this model.** At 12 V, modeled logging raises the board peak 13–33 °C above local air. Sustained simultaneous stress raises it 36–89 °C. Even the logging case needs measurements inside the intended enclosure. The model predicts board surface rise, which does not establish junction temperature or allowable ambient.
+**Do not qualify a hot or sealed enclosure from this model.** At 12 V, modeled logging raises the board peak 14–34 °C above local air. Sustained simultaneous stress raises it 37–92 °C. Even the logging case needs measurements inside the intended enclosure. The model predicts board surface rise, which does not establish junction temperature or allowable ambient.
 
 ## DC demand
 
@@ -34,12 +34,14 @@ Peak top PCB rise in °C above local air at 12 V. The columns vary the effective
 
 | Cooling per face, W/(m²·K) | Logging, no outer credit | Logging, 25% | Stress, no outer credit | Stress, 25% |
 |---:|---:|---:|---:|---:|
-| 6 | 32.7 | 30.0 | 89.1 | 82.3 |
-| 12 | 20.6 | 18.3 | 55.3 | 49.6 |
-| 20 | 15.2 | 13.3 | 40.5 | 35.6 |
+| 6 | 33.9 | 30.6 | 91.9 | 83.7 |
+| 12 | 21.5 | 18.8 | 57.7 | 50.7 |
+| 20 | 16.0 | 13.7 | 42.5 | 36.7 |
 
-The [solver](../gen/load_screen.py) deposits the combined vehicle and USB input power on a 92 × 64 mm board. It uses component placement, EVISUN case offsets and separate U14 lead rows. Two finite-volume sheets each include 17.5 µm inner copper and either zero or 25% of 35 µm outer copper. The USB island has two separate inner pours. Its 1 mm gap conducts through FR-4 only. No heat path through the USB cable or isolator package is credited. The model omits other detailed copper cuts, individual traces, enclosure contacts and package junctions.
+The [solver](../gen/load_screen.py) deposits the combined vehicle and USB input power on a 92 × 64 mm board. It uses component placement, EVISUN case offsets and separate U14 lead rows. Two finite-volume sheets each include 15.2 µm inner copper per the [2116 section](https://jlcpcb.com/impedance) and either zero or 25% of 35 µm outer copper. The USB island has two separate inner pours. Its 1 mm gap conducts through FR-4 only. No heat path through the USB cable or isolator package is credited. The model omits other detailed copper cuts, individual traces, enclosure contacts and package junctions.
 
-The 1.6 mm FR-4 stack and U3 pad 41’s twelve 0.2 mm barrels couple the sheets. Assumed conductivity is 385 W/(m·K) for copper and 0.30 for FR-4, with 20 µm barrel plating. The barrels lower modeled stress peak by 1.3–1.6 °C. Moving the same U3 heat entirely to the perimeter lands gives a board peak rise of 30.5 °C logging and 82.9 °C stress at 25% outer coverage and h = 6. This check cannot establish the effect of an unbonded center pad on module temperature or RF performance. Confirm DOIT assembly requirements.
+The 1.6 mm FR-4 stack and U3 pad 41’s twelve 0.2 mm barrels couple the sheets. Assumed conductivity is 385 W/(m·K) for copper and 0.30 for FR-4, with 20 µm barrel plating. The barrels lower modeled stress peak by 1.4–1.6 °C. Moving the same U3 heat entirely to the perimeter lands gives a board peak rise of 31.1 °C logging and 84.3 °C stress at 25% outer coverage and h = 6. This check cannot establish the effect of an unbonded center pad on module temperature or RF performance. Confirm DOIT assembly requirements.
 
 Run `OPENBLAS_NUM_THREADS=1 python3 -B gen/load_screen.py` with Python 3 and NumPy. Both sheet equations and power balance are checked. Refining 1 mm cells to 0.5 mm changed the peak by under 0.1 °C with distributed U3 heat and under 0.2 °C with perimeter-only heat. This checks numerical convergence. Before vehicle use, measure local air, U1–U3, U13, U14, F1, card and bus-device temperatures at equilibrium with simultaneous radio, storage and bus traffic.
+
+The [routed copper check](THERMAL-AUDIT.md) uses explicit foil and dielectric layers. The original 17.5 µm sensitivity case gave an 89.1 °C worst rise. Using the thinner specified foil here increases that modeled rise to 91.9 °C.

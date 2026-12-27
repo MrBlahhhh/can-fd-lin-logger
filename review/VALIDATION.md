@@ -17,6 +17,8 @@ The checked PCB SHA-256 is `7ce2628124cd78943365e3cc49b6b8ad1bcf4f9c3416b2884a5a
 | Mechanical coding | CAD accepts 5 intended mates and blocks 20 wrong positions and 25 inversions. Seven closed STL meshes. Housing tolerances, adhesive and printed fit need samples |
 | [Wiring faults](FAULTS.md) | Static connector, bias and extra-return checks. Counts include 5,184 within-plug permutations. Passing the topology assertions does not mean every fault is safe |
 | [Input](INPUT.md) and [thermal](THERMAL.md) | 16 transient cases plus DC and thermal sweeps. Coincident RF and card startup, sealed enclosures and high ambient are unqualified |
+| [Copper heating](THERMAL-AUDIT.md) | KiPI DC voltage losses and heat spreading with 3 thermal grids and 2 module heat distributions. Sustained operation requires bench validation |
+| [RF screen](EMI.md) | 624 normalized port and mode samples over 13 frequencies at two mesh settings. No EMC pass inferred |
 | [Sourcing](ALTERNATIVES.md) | 41 unique fitted codes, 114 placements. Catalog and arithmetic checks are separate from factory approval |
 
 ## Routed signal paths

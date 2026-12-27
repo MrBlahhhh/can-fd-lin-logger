@@ -127,7 +127,7 @@ def sheet(heat, h, outer, step=1, perimeter=False):
     # Equal half-thickness sheets coupled by FR-4 and exposed-pad barrels.
     # The average mode reproduces Rev A's one-sheet ideal vertical coupling.
     area = (step * .001)**2
-    g = 385 * (17.5 + 35 * outer) * 1e-6 + .30 * .0008
+    g = 385 * (15.2 + 35 * outer) * 1e-6 + .30 * .0008
     loss = h * area
     vertical = .30 * area / .0016
     barrel = 385 * np.pi * .0002 * .000020 / .0016
@@ -146,7 +146,7 @@ def sheet(heat, h, outer, step=1, perimeter=False):
     host = (xx > 56) & (xx < 77) & (yy >= 1) & (yy < 12)
     local = np.full_like(q, g)
     local[notch] = .30 * .0008
-    local[host] += 385 * 17.5e-6
+    local[host] += 385 * 15.2e-6
     gh = 2 / (1/local[:, 1:] + 1/local[:, :-1])
     gv = 2 / (1/local[1:] + 1/local[:-1])
 

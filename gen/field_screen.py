@@ -1,4 +1,4 @@
-"""Rev F normalised radiation and plane-wave pickup, using kicad2ems 0.4.0.dev0.
+"""Rev G normalised radiation and plane-wave pickup, using kicad2ems 0.4.0.dev0.
 Run with the solver's Python. See review/EMI.md for assumptions and limits.
 """
 import argparse

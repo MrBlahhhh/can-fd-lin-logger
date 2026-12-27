@@ -1,4 +1,4 @@
-"""Rev F design source. Coordinate origin is the upper left of the PCB, in mm."""
+"""Rev G design source. Coordinate origin is the upper left of the PCB, in mm."""
 import json
 from pathlib import Path
 
@@ -29,7 +29,7 @@ def part(ref, value, footprint, pins, x, y, angle=0, names="", mpn="", dnp=False
     if isinstance(names, str):
         names = dict(enumerate(names.split(), 1))
     original = footprint
-    if ref in ("U1", "U2"):
+    if ref in ("U1", "U2", "U15"):
         footprint = "LoggerEdge:EVISUN_" + value
     elif ref in ("J1","J2","J3","J4","J5","J6"):
         footprint = "LoggerEdge:" + footprint.split(":")[1] + "_Edge"

@@ -674,7 +674,7 @@
       "ref": "C6",
       "value": "22uF",
       "footprint": "Capacitor_SMD:C_1206_3216Metric",
-      "x": 68,
+      "x": 67.7,
       "y": 14.55,
       "rotation": 0,
       "pins": {
@@ -691,8 +691,8 @@
       "ref": "R2",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 72.25,
-      "y": 14,
+      "x": 72.5,
+      "y": 24.2,
       "rotation": 0,
       "pins": {
         "1": "EN",
@@ -708,9 +708,9 @@
       "ref": "C7",
       "value": "1uF",
       "footprint": "Capacitor_SMD:C_0603_1608Metric",
-      "x": 72.25,
-      "y": 15.85,
-      "rotation": 0,
+      "x": 69,
+      "y": 24.2,
+      "rotation": 180,
       "pins": {
         "1": "EN",
         "2": "GND"
@@ -742,8 +742,8 @@
       "ref": "SW1",
       "value": "RESET",
       "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
-      "x": 81.25,
-      "y": 5.0,
+      "x": 87.3,
+      "y": 12.6,
       "rotation": 90,
       "pins": {
         "1": "EN",
@@ -762,8 +762,8 @@
       "ref": "SW2",
       "value": "BOOT",
       "footprint": "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
-      "x": 81.25,
-      "y": 15.3,
+      "x": 87.3,
+      "y": 21.6,
       "rotation": 90,
       "pins": {
         "1": "BOOT_N",
@@ -783,7 +783,7 @@
       "value": "220",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "x": 69,
-      "y": 19,
+      "y": 22.3,
       "rotation": 0,
       "pins": {
         "1": "V3V3",
@@ -800,7 +800,7 @@
       "value": "LOG",
       "footprint": "LED_SMD:LED_0805_2012Metric",
       "x": 73,
-      "y": 19,
+      "y": 22.3,
       "rotation": 180,
       "pins": {
         "1": "ACT_N",
@@ -1107,6 +1107,174 @@
       },
       "names": {},
       "mpn": "1uF X5R 50V",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Package_TO_SOT_SMD:SOT-23",
+      "ref": "Q5",
+      "value": "AO3401A",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "x": 72.9,
+      "y": 14.9,
+      "rotation": 90,
+      "pins": {
+        "1": "USB_GATE",
+        "2": "USB_VBUS",
+        "3": "USB_SW"
+      },
+      "names": {
+        "1": "G",
+        "2": "S",
+        "3": "D"
+      },
+      "mpn": "AO3401A",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C21",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 72.9,
+      "y": 17.9,
+      "rotation": 0,
+      "pins": {
+        "1": "USB_GATE",
+        "2": "USB_VBUS"
+      },
+      "names": {},
+      "mpn": "1uF X5R 50V",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R26",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 75.9,
+      "y": 18.0,
+      "rotation": -90,
+      "pins": {
+        "1": "USB_GND",
+        "2": "USB_GATE"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0805_2012Metric",
+      "ref": "C20",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "x": 75.9,
+      "y": 14.5,
+      "rotation": -90,
+      "pins": {
+        "1": "USB_SW",
+        "2": "USB_GND"
+      },
+      "names": {},
+      "mpn": "10uF X5R 25V",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Converter_DCDC:Converter_DCDC_muRata_CRE1xxxxxxSC_THT",
+      "ref": "U15",
+      "value": "B0509S-3WR2",
+      "footprint": "LoggerEdge:EVISUN_B0509S-3WR2",
+      "x": 83.3,
+      "y": 3.0,
+      "rotation": -90,
+      "pins": {
+        "1": "USB_SW",
+        "2": "USB_GND",
+        "4": "GND",
+        "6": "VUSB_ISO"
+      },
+      "names": {
+        "1": "VIN",
+        "2": "GND",
+        "4": "0V",
+        "6": "+VO"
+      },
+      "mpn": "B0509S-3WR2",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0805_2012Metric",
+      "ref": "C22",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "x": 82.35,
+      "y": 22.0,
+      "rotation": 180,
+      "pins": {
+        "1": "VUSB_ISO",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "10uF X5R 25V",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_1206_3216Metric",
+      "ref": "R27",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_1206_3216Metric",
+      "x": 81.8,
+      "y": 24.15,
+      "rotation": 180,
+      "pins": {
+        "1": "VUSB_ISO",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "1k 1% 1206",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_1206_3216Metric",
+      "ref": "R28",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_1206_3216Metric",
+      "x": 81.8,
+      "y": 26.45,
+      "rotation": 180,
+      "pins": {
+        "1": "VUSB_ISO",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "1k 1% 1206",
+      "group": "Core",
+      "dnp": false
+    },
+    {
+      "source": "Diode_SMD:D_SOD-123",
+      "ref": "D11",
+      "value": "B5819W",
+      "footprint": "Diode_SMD:D_SOD-123",
+      "x": 81.7,
+      "y": 28.75,
+      "rotation": 0,
+      "pins": {
+        "1": "VIN_PROTECTED",
+        "2": "VUSB_ISO"
+      },
+      "names": {
+        "1": "K",
+        "2": "A"
+      },
+      "mpn": "B5819W SL",
       "group": "Core",
       "dnp": false
     },

@@ -1,4 +1,4 @@
-# Rev F keyed cable guide
+# Rev F and Rev G keyed cable guide
 
 **Fit prototype.** This guide uses the two front M3 mounting holes and five different fins permanently attached to the removable KEFA spring plugs. The three CAN cables each have their own key. The guide does nothing for incorrectly landed wires, bare plugs, missing fins, excessive force or exposed circuitry. The parts have not been printed, fitted or qualified for a vehicle.
 

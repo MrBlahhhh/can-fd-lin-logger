@@ -1,4 +1,4 @@
-"""Verify the actual USB centre-line geometry on a saved Rev F board."""
+"""Verify the actual USB centre-line geometry on a saved Rev G board."""
 from collections import defaultdict
 from math import dist
 

@@ -1,4 +1,4 @@
-"""Rev F DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
+"""Rev G DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -63,6 +63,40 @@ def loads(case, vin):
     return result, heat
 
 
+def usb_loads(case):
+    """J1 dead and the port feeding U15. Assumes 9 V out, 0.4 V across D11 and
+    the 84% minimum full-load efficiency on the U15 data sheet, p. 1.
+    """
+    load = CASES[case]
+    i3, i5 = load.rails()
+    w3, w5 = 3.3 * i3, 5 * i5
+    iso, drop, eta = 9., .4, .84
+    protected = iso - drop
+    current = (w3 / ETA3 + w5 / ETA5) / protected + load.lin + MODULE_BIAS
+    bleed = iso / 500  # R27 and R28
+    out_w = iso * (current + bleed)
+    port_w = out_w / eta + HOST_W
+    heat = dict(U1=w5 * (1 / ETA5 - 1) + .0015 * protected,
+                U2=w3 * (1 / ETA3 - 1) + .0010 * protected,
+                U14=3.3 * USB_A + HOST_W, U15=out_w * (1 / eta - 1), D11=drop * current,
+                U3=3.3 * load.esp, J7=3.3 * load.sd, U8=protected * load.lin)
+    for ref in ('R27', 'R28'):
+        heat[ref] = iso * bleed / 2
+    for ref in TRANSCEIVERS:
+        heat[ref] = 3.3 * load.can_vio + 5 * load.can_vcc
+    for ref in CONTROLLERS:
+        heat[ref] = 3.3 * CONTROLLER_A
+    for ref in ('R1', 'D3', 'R4', 'D4'):
+        heat[ref] = 3.3 * load.aux / 4
+    for ref in PULLS:
+        heat[ref] = 3.3 * PULL_A
+    assert abs(sum(heat.values()) - port_w) < 1e-9
+    result = dict(protected_V=protected, U15_output_W=out_w, U15_margin_W=3-out_w,
+                  port_W=port_w, port_A_at_5V=port_w/5, port_A_at_4V5=port_w/4.5,
+                  within_U15_rating=out_w <= 3, within_500mA_port=port_w/5 <= .5)
+    return result, heat
+
+
 @lru_cache(None)
 def modes(n):
     # Eigenvectors and eigenvalues of an insulated-edge finite-volume grid.
@@ -77,6 +111,7 @@ def sources(heat, x, y, step, perimeter):
     q = np.zeros((len(y), len(x)))
     sizes = {'U3': (19.2, 18), 'J7': (14, 14), 'U13': (6, 6), 'F1': (4, 2),
              'U1': (11.6, 7.55), 'U2': (11.5, 9), 'U8': (5, 5),
+             'D11': (3.6, 1.6), 'R27': (3.2, 1.6), 'R28': (3.2, 1.6),
              **dict.fromkeys(PULLS, (1.6, .8)),
              **dict.fromkeys(TRANSCEIVERS, (4.9, 3.9)), **dict.fromkeys(CONTROLLERS, (8.7, 3.9))}
 
@@ -94,6 +129,13 @@ def sources(heat, x, y, step, perimeter):
             for offset, power in ((4.65, HOST_W), (-4.65, watts-HOST_W)):
                 region = np.outer(overlap(y, cy, 9.5), overlap(x, cx+offset, 2.05))
                 q += power * region / region.sum()
+            continue
+        if ref == 'U15':
+            # U15 stands over the gap. Put its heat in at the two pin pairs,
+            # half on each side, with no credit for air cooling of its case.
+            for offset in (1.27, 10.16):
+                region = np.outer(overlap(y, cy+offset, 4.5), overlap(x, cx, 2.5))
+                q += watts/2 * region / region.sum()
             continue
         w, d = sizes.get(ref, (3, 3))
         if part['rotation'] % 180 and ref != 'U3':
@@ -142,8 +184,10 @@ def sheet(heat, h, outer, step=1, perimeter=False):
     # the full variable-conductance grid with an insulated homogeneous
     # sheet as a preconditioner, keeping the NumPy-only build.
     xx, yy = np.meshgrid(x, y)
-    notch = (xx > 55) & (xx < 78) & (yy < 13)
-    host = (xx > 56) & (xx < 77) & (yy >= 1) & (yy < 12)
+    notch = (((xx > 55) & (xx < 80.2) & (yy < 13)) | ((xx > 80) & (xx < 86) & (yy < 8.7))
+             | ((xx > 70) & (xx < 80.2) & (yy < 20.9)))
+    host = (yy >= 1) & (((xx > 56) & (xx < 79.2) & (yy < 12)) | ((xx > 79) & (xx < 85) & (yy < 7.7))
+                        | ((xx > 71) & (xx < 79.2) & (yy < 19.9)))
     local = np.full_like(q, g)
     local[notch] = .30 * .0008
     local[host] += 385 * 15.2e-6
@@ -223,6 +267,20 @@ def run():
         peaks = [t['top_peak_K'] for t in thermal[case]]
         assert all(peaks[j] > peaks[j+1] for j in (0, 2, 4))
         assert all(peaks[j] > peaks[j+2] for j in range(4))
+    usb = {}
+    for case in CASES:
+        usb[case], heat = usb_loads(case)
+        print(case, 'on USB', usb[case])
+        if case == 'logging':
+            usb_thermal = []
+            for h in (6, 12, 20):
+                t = sheet(heat, h, 0)
+                t['mesh_peak_delta_K'] = abs(sheet(heat, h, 0, .5)['top_peak_K'] - t['top_peak_K'])
+                assert t['mesh_peak_delta_K'] < 1.5
+                usb_thermal.append(t)
+                print(f"  USB logging, h={h}, top rise {t['top_peak_K']:.2f} K at {t['top_peak_xy_mm']}")
+    assert usb['logging']['within_U15_rating'] and usb['logging']['within_500mA_port']
+    assert not usb['stress']['within_U15_rating']  # Firmware has to stay below this.
     assert 1 < sweep['large_card_burst'][2]['rail3_A'] < 2
     assert all('state' in sweep[k][i] for k in CASES for i in (0, -1))
 
@@ -234,7 +292,8 @@ def run():
         if isinstance(v, dict):
             return {k: rounded(x) for k, x in v.items()}
         return v
-    data = rounded(dict(dc=sweep, steady_state_12V=thermal))
+    data = rounded(dict(dc=sweep, steady_state_12V=thermal, usb_only=usb,
+                       usb_logging_steady_state=usb_thermal))
     (ROOT / 'review' / 'load-screen.json').write_text(json.dumps(data, indent=2) + '\n')
 
 

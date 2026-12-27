@@ -12,7 +12,27 @@ for p in PARTS:
         continue
     src, origin = p["source"].split(":")
     base = Path(os.environ["KICAD10_FOOTPRINT_DIR"])/(src+".pretty")
-    original = (base/(origin+".kicad_mod")).read_text()
+    original = (base/(origin+".kicad_mod")).read_text() if p["ref"] != "U15" else ""
+    if p["ref"] == "U15":
+        # EVISUN B_S-3WR2 datasheet p. 4, top view. Pin 1 at the origin, no pins 3 or 5.
+        x,y,r,b = -2.21,-.90,17.44,6.10
+        pads = {1:0, 2:2.54, 4:7.62, 6:12.70}
+        txt = f'(footprint "{name}" (version 20240108) (generator "logger") (layer "F.Cu") (attr through_hole)\n'
+        for field,value,dy in (("Reference","REF**",y-1.2),("Value",p["value"],b+1.2)):
+            txt += f' (property "{field}" "{value}" (at 7.6 {dy}) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))\n'
+        for layer,gap,width in (("F.Fab",0,.1),("F.SilkS",.12,.12),("F.CrtYd",.25,.05)):
+            txt+=f' (fp_rect (start {x-gap:.2f} {y-gap:.2f}) (end {r+gap:.2f} {b+gap:.2f}) (stroke (width {width}) (type default)) (fill none) (layer "{layer}"))\n'
+        for i,px in pads.items():
+            txt+=f' (pad "{i}" thru_hole {"rect" if i==1 else "circle"} (at {px} 0) (size 1.8 1.8) (drill 1) (layers "*.Cu" "*.Mask"))\n'
+        txt+=f' (model "${{KIPRJMOD}}/LoggerEdge.pretty/{name}.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n)\n'
+        (lib/(name+".kicad_mod")).write_text(txt)
+        from render import prism
+        model="#VRML V2.0 utf8\n"
+        for a in pads.values():
+            model+=prism([(a-.25,-.15),(a+.25,-.15),(a+.25,.15),(a-.25,.15)],-3.2,3.5,".65 .65 .62")
+        model+=prism([(x,-b),(r,-b),(r,-y),(x,-y)],.1,10.06,".12 .13 .14")
+        (lib/(name+".wrl")).write_text(model)
+        continue
     if src == "Converter_DCDC":
         # EVISUN case coordinates, front view projected onto the board.
         # Same 2.54 mm pin grid as a 78xx replacement, different case offsets.

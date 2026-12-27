@@ -1,4 +1,4 @@
-"""Reprice Rev F offline from the dated, public catalog snapshots. See review/COST.md."""
+"""Reprice Rev G offline from the dated, public catalog snapshots. See review/COST.md."""
 import argparse
 import csv
 from decimal import Decimal as D, ROUND_HALF_UP
@@ -8,7 +8,7 @@ from pathlib import Path
 from design import BOARD_H, BOARD_W, PARTS
 
 REVIEW = Path(__file__).resolve().parents[1] / "review"
-PREFIX = "parts-estimate-rev-f-"
+PREFIX = "parts-estimate-rev-g-"
 QUANTITIES = (2, 3, 5, 10)
 BARE = {5: D("31.50"), 10: D("38.00")}  # Budget allowances, not quoted prices.
 OPTIONS = (("Economic", ()), ("Standard", ()), ("Economic", ("U3",)), ("Economic", ("U3", "U14")))
@@ -73,7 +73,7 @@ def validate(factory, loose):
     # contact. J7 has four shield pads and J6 has four hand-soldered shell legs.
     smt = sum(len(fit[r]["pins"]) for r in refs if refs[r]["Mount"] == "SMT") + 4 + 3 - 1
     hand = sum(len(fit[r]["pins"]) for r in refs if refs[r]["Mount"] == "THT") + 4
-    assert (smt, hand) == (375, 27), "Recount physical pads after design changes"
+    assert (smt, hand) == (392, 31), "Recount physical pads after design changes"
     return smt, hand
 
 

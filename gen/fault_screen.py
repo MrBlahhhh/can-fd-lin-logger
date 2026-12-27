@@ -1,4 +1,4 @@
-"""Reproduce Rev F harness fault review from the saved KiCad pin assignments."""
+"""Reproduce Rev G harness fault review from the saved KiCad pin assignments."""
 from collections import Counter, defaultdict
 from itertools import chain, permutations, product
 from math import perm
@@ -13,13 +13,13 @@ CAN = tuple((f"CAN{i}_L", f"CAN{i}_H", "") for i in range(1, 4))
 PORTS = ((B, "", "", G), *CAN, ("LIN", ""))
 PINS = tuple(chain.from_iterable(PORTS))
 SIGNALS = {net for net in PINS if net and net not in (B, G)}
-HOST = {"USB_VBUS", "USB_GND", "USB_3V3", "CC1", "CC2",
+HOST = {"USB_VBUS", "USB_GND", "USB_3V3", "USB_SW", "USB_GATE", "CC1", "CC2",
         "DP_PORT", "DM_PORT", "UD_M", "UD_P"}
 
 
 def read_board():
     board = k.LoadBoard(str(ROOT / "bus-logger.kicad_pcb"))
-    assert board.GetTitleBlock().GetRevision() == "F"
+    assert board.GetTitleBlock().GetRevision() == "G"
     parts = {p["ref"]: p for p in json.loads((ROOT / "design.json").read_text())["parts"]}
     nodes, nc, seen = defaultdict(set), set(), set()
     for fp in board.GetFootprints():
@@ -46,7 +46,7 @@ def read_board():
         assert fp.GetValue() == parts[ref]["value"], ref
         nets = set(pads.values()) - {""}
         if nets & HOST:
-            assert ref == "U14" or nets <= HOST, (ref, nets)
+            assert ref in ("U14", "U15") or nets <= HOST, (ref, nets)
     assert seen >= parts.keys()
     assert all(item.GetNetname() not in nc for item in board.GetTracks())
     assert all(zone.GetNetname() not in nc for zone in board.Zones())
@@ -138,6 +138,14 @@ def read_board():
     usb.update(A5="CC1", B5="CC2", A6="DP_PORT", B6="DP_PORT",
                A7="DM_PORT", B7="DM_PORT", A8="", B8="")
     assert parts["J6"]["pins"] == usb
+    # Power crosses to the logger through U15 only, then forward through D11.
+    check("Q5", "USB_GATE", "USB_VBUS", "USB_SW")
+    assert parts["U15"]["pins"] == {"1": "USB_SW", "2": "USB_GND", "4": G, "6": "VUSB_ISO"}
+    check("D11", P, "VUSB_ISO")
+    assert [parts[r]["mpn"] for r in ("Q5", "U15", "D11")] == ["AO3401A", "B0509S-3WR2", "B5819W SL"]
+    assert nodes["USB_SW"] == {("Q5", "3"), ("C20", "1"), ("U15", "1")}
+    assert nodes["VUSB_ISO"] == {("U15", "6"), ("C22", "1"), ("R27", "1"),
+                                 ("R28", "1"), ("D11", "2")}
     assert all(parts["J7"]["pins"][p] == G for p in ("6", "10", "SH"))
     assert all(parts["U3"]["pins"][p] == G for p in ("1", "40", "41"))
     check("TP1", G)
@@ -230,11 +238,11 @@ def report():
     stress = sum(n for (over, _), n in hard.items() if over)
     assert len(SIGNALS) == 7
     current = lambda v: f"{1000*v/990:.2f} mA, {v*v/990:.3f} W"
-    return f"""# Rev F wiring fault review
+    return f"""# Rev G wiring fault review
 
 **Arbitrary miswiring can still damage the board, wiring or another node.** J1.4 connects directly to logger ground. A positive lead there and any other conductive return to chassis form a short outside both F1 and U13. Fuse the positive feed at its source. Keep the enclosure, antenna hardware and the USB shell isolated from unintended returns. Leave JP4 open on a vehicle network. Check the [wire map](../HARNESS.md) and continuity before powering anything.
 
-This is a static review of the saved Rev F board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
+This is a static review of the saved Rev G board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
 
 ## Reversed battery and alternate returns
 
@@ -249,9 +257,11 @@ The {sum(rev.values())} cases below combine all connected/disconnected subsets o
 | Extra hard return | {rev['short']} | Direct positive-to-chassis short through logger ground regardless of USB state. |
 | LIN present, JP4 closed, no extra bond | {rev['bias']} | A low external LIN line can draw current through D1, D9 and R406 even if U13 is off. CAN lines can be connected too. |
 | Signal lines present, no external bias path or extra bond | {rev['signals']} | No dedicated signal-ground wire. Off-state transceiver currents, protection devices and remote nodes still couple the two systems. |
-| J2–J5 absent and no extra bond | {rev['alone']} | U13 should block the reversed input. USB alone should not complete the return. |
+| J2–J5 absent and no extra bond | {rev['alone']} | U13 should block the reversed input. USB should not complete the return, even while it powers the logger. |
 
-- **USB**. J6 ground contacts and shell are on USB_GND. The only component spanning USB and logger nets is the [ADuM3160](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf). This checks logical separation only. Chassis contact between USB and the card cage, for example, defeats the separation. Normal cable reversal uses duplicated D+/D− contacts. Battery on USB contacts, a custom miswired cable or reversed VBUS is outside this protection.
+- **USB**. J6 ground contacts and shell are on USB_GND. Two components span USB and logger nets, the [ADuM3160](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf) for data and the isolated converter U15 for power. This checks logical separation only. Chassis contact between USB and the card cage, for example, defeats the separation. Normal cable reversal uses duplicated D+/D− contacts. Battery on USB contacts, a custom miswired cable or reversed VBUS is outside this protection.
+- **USB supply**. USB feeds VIN_PROTECTED through Q5, U15 and D11. U15 has no feedback or synchronous path from its output, so the logger can't drive VBUS. D11 blocks the vehicle rail from U15. U13 blocks the USB supply from J1. With J1 reversed at 16 V and USB connected, U13 sees about 25 V from output to input. That's inside its differential limit. Not bench tested.
+- **LIN while on USB**. The logger rail is about 8.6 V with J1 dead. Closing JP4 then puts that rail on the LIN wire through D9 and R406, at most about 9 mA. Leave JP4 open on a vehicle.
 - **Other returns**. J7 shield, card return, TP1, ESP32 ground and all four bus transceivers share GND. Treat the [external antenna connector](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661) outer conductor, coax and mounting nut as potential GND paths and measure the installed assembly. Isolate mounting hardware, casework and cable shields. A grounded probe can create the same fault. The PCB mounting holes have no assigned net. Neither exposed card contacts nor test points tolerate automotive supply miswiring by design.
 - **Absent J1.4**. An alternate return can carry operating current through an unintended cable or mounted part. Floating signal leakage can also shift the reference. No CAN or LIN port has a dedicated return. These ports require an existing shared vehicle reference through J1.4 and have no galvanic isolation from each other.
 
@@ -309,4 +319,4 @@ if __name__ == "__main__":
     target = ROOT / "review" / "FAULTS.md"
     target.parent.mkdir(exist_ok=True)
     target.write_text(result)
-    print("Rev F fault screen passed topology checks. See review/FAULTS.md for limits.")
+    print("Rev G fault screen passed topology checks. See review/FAULTS.md for limits.")

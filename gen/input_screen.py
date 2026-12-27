@@ -1,4 +1,4 @@
-"""Rev F input sensitivity analysis. Run python3 gen/input_screen.py. See review/INPUT.md."""
+"""Rev G input sensitivity analysis. Run python3 gen/input_screen.py. See review/INPUT.md."""
 import json
 import math
 from itertools import product

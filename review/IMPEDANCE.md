@@ -1,4 +1,4 @@
-# Rev F USB and microSD impedance screen
+# Rev G USB and microSD impedance screen
 
 Request **JLC04161H-2116**, 1.6 mm overall, with 35 µm outer copper and 116.4 µm between F.Cu and In1.Cu. Ask JLCPCB to confirm the exact stack and finished trace geometry before release. Check availability and cost in the chosen assembly tier. Another four-layer stack can give very different results.
 

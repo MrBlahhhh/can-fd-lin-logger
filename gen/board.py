@@ -1,4 +1,4 @@
-"""Place Rev F and lock the CAN and USB traces before routing remaining signals."""
+"""Place Rev G and lock the CAN and USB traces before routing remaining signals."""
 import os
 import uuid
 from pathlib import Path
@@ -16,7 +16,7 @@ def uid(key):
 B=k.BOARD()
 B.SetCopperLayerCount(4)
 B.GetTitleBlock().SetTitle("Two CAN FD + Classical CAN + LIN  /  bidirectional logger")
-B.GetTitleBlock().SetRevision("F")
+B.GetTitleBlock().SetRevision("G")
 FPDIR=Path(os.environ['KICAD10_FOOTPRINT_DIR'])
 project=ROOT/(NAME+".kicad_pro")
 keep=project.read_text()
@@ -99,14 +99,14 @@ def text(label,x,y,size=1,back=False):
     t.SetTextThickness(MM(max(.13,size*.16)))
     B.Add(t)
 
-logo.place(B,72,23)
+logo.place(B,70.9,23)
 text('PWR',17,5.1,.85)
 text('SD',28.55,23.4,.85)
 for i,s in enumerate(("G","IN","5V","3V3")): text(s,28+3.7*i,24.75,.8)
-text("2x FD   CAN   LIN     F",23,3,1.25,True)
+text("2x FD   CAN   LIN     G",23,3,1.25,True)
 text("ONLY J1 RETURNS POWER",32,12,1,True)
 text("NC = LEAVE EMPTY",32,15,1,True)
-text("REV F",21.5,50,.95)
+text("REV G",21.5,50,.95)
 text("EXTERNAL TERMINATION ONLY",48.5,19.0,.9,True)
 text("BIAS",85.75,54,.8)
 for x,label,pins in [(PWR_X,"12V",["+", "NC", "NC", "-"]),

@@ -1,5 +1,11 @@
-"""Hand-positioned boot, USB and one-bit SDMMC circuits, with the corresponding U3 pins."""
+"""Hand-positioned boot, USB, USB supply and one-bit SDMMC circuits, with the corresponding U3 pins."""
 from schlib import Sheet, path, text
+
+
+def host_ground(s, x, y):
+    # Distinguish the host return from the vehicle-ground bar symbol.
+    s.port("USB_GND", x, y, path(f"M{x} {y}v7m-9 0h18l-9 11Z")
+           + text("net", x, y+33, "USB_GND", "middle"))
 
 
 def startup():
@@ -61,28 +67,23 @@ def startup():
 
 def usb():
     s = Sheet("usb", 4, "Isolate the full-speed USB-C port", 655,
-              "The host powers the cable side of U14. J1 powers the ESP32-S3 side. "
+              "The host powers the cable side of U14. Sheet 10 shows how VBUS can also run the logger. "
               "PIN stays high on reset. Replug J6 after reset or entering download mode if the host misses the device.")
 
-    def host_ground(x, y):
-        # Distinguish the host return from the vehicle-ground bar symbol.
-        s.port("USB_GND", x, y, path(f"M{x} {y}v7m-9 0h18l-9 11Z")
-               + text("net", x, y+33, "USB_GND", "middle"))
-
-    s.t("sub", 29, 32, "Host · USB cable power")
-    s.t("sub", 802, 32, "Logger · vehicle power")
+    s.t("sub", 29, 32, "Host · USB cable side")
+    s.t("sub", 802, 32, "Logger · 3.3 V side")
     s.ic("J6", 29, 57, 148, 530, [
         ("r", 63, "A4,A9,B4,B9", "VBUS"), ("r", 149, "A8,B8", "SBU"),
         ("r", 316, "A6,B6", "D+"), ("r", 392, "A7,B7", "D−"),
         ("r", 440, "A5", "CC1"), ("r", 489, "B5", "CC2"),
         ("b", 50, "A1,A12,B1,B12,SH", "GND + SH")])
-    host_ground(79, 607)
+    host_ground(s, 79, 607)
     s.ic("U4", 251, 172, 165, 103, [
         ("t", 79, 5, "VBUS"), ("r", 53, 2, "GND"),
         ("b", 34, "1,6", "IO1, IO4"), ("b", 125, "3,4", "IO2, IO3")],
         label=(303, 213))
     s.w("USB_GND", (436, 225), (445, 225))
-    host_ground(445, 225)
+    host_ground(s, 445, 225)
     s.ic("U14", 601, 150, 224, 356, [
         ("t", 41, 1, "VBUS1"), ("l", 80, 3, "VDD1"),
         ("l", 108, 4, "PDEN"), ("l", 136, 5, "SPU"),
@@ -91,26 +92,27 @@ def usb():
         ("r", 136, 12, "PIN"), ("r", 223, 10, "DD+"), ("r", 299, 11, "DD−"),
         ("b", 171, "9,15", "GND2")], label=(713, 193))
     s.items.append('<path class="s" stroke-dasharray="5 5" d="M713 231V490"/>')
-    host_ground(654, 526)
+    host_ground(s, 654, 526)
     s.gnd(772, 526)
     s.ic("U3", 1054, 260, 120, 222,
          [("l", 113, 14, "IO20"), ("l", 189, 13, "IO19")], title="ESP32-S3")
 
     # No power symbol or return crosses the isolation barrier.
     s.w("USB_VBUS", (197, 120), (642, 120), (642, 130))
-    s.t("rail", 342, 110, "USB_VBUS")
+    s.rail("USB_VBUS", 420, 120)
+    s.dot("USB_VBUS", 420, 120)
     s.w("USB_VBUS", (330, 120), (330, 152))
     s.dot("USB_VBUS", 330, 120)
     s.two("C16", 498, 150)
     s.dot("USB_VBUS", 498, 120)
-    host_ground(498, 180)
+    host_ground(s, 498, 180)
     s.two("C17", 498, 260)
     s.w("USB_3V3", (498, 230), (581, 230))
     s.w("USB_3V3", (570, 230), (570, 286), (581, 286))
     s.w("USB_3V3", (570, 258), (581, 258))
     for y in (230, 258):
         s.dot("USB_3V3", 570, y)
-    host_ground(498, 290)
+    host_ground(s, 498, 290)
 
     s.rail("V3V3", 1060, 87)
     s.w("V3V3", (1060, 87), (1060, 120), (764, 120), (764, 130))
@@ -143,7 +145,7 @@ def usb():
         net, y = f"CC{i+1}", 497+49*i
         s.w(net, (197, y), (x, y), (x, 551))
         s.two(f"R{5+i}", x, 581)
-        host_ground(x, 611)
+        host_ground(s, x, 611)
     s.t("sub", 598, 593, "Two separate returns")
     s.t("note", 598, 618, "The shield, CC resistors and U4 return to USB_GND.")
     s.t("note", 598, 640, "SPU and SPD select 12 Mbit/s. PIN enables the host-side pull-up.")
@@ -200,4 +202,53 @@ def storage():
     s.t("note", 80, 497, "R24 sits at the clock source to damp fast edges.")
     s.t("note", 80, 522, "R16 pulls the detect input high with no card inserted.")
     s.t("note", 80, 547, "The socket shield and switch common share ground.")
+    return s
+
+
+def usb_power():
+    s = Sheet("usbpower", 10, "Power the logger from USB", 520,
+              "Q5 ramps the USB supply into U15, an isolated 5 V to 9 V converter. D11 joins its output to the protected rail "
+              "at TP2. When J1 is live its rail sits above U15's output, so D11 turns off and the vehicle carries the load.")
+    s.t("sub", 48, 45, "Host · USB cable side")
+    s.t("sub", 868, 45, "Logger · protected rail")
+    s.rail("USB_VBUS", 90, 115)
+    s.w("USB_VBUS", (90, 115), (90, 150), (310, 150))
+    s.two("C21", 230, 200, "u")
+    s.w("USB_VBUS", (230, 150), (230, 170))
+    s.dot("USB_VBUS", 230, 150)
+    s.ic("Q5", 330, 110, 130, 80, [("l", 40, 2, "S"), ("r", 40, 3, "D"), ("b", 65, 1, "G")])
+    s.w("USB_GATE", (395, 210), (395, 270))
+    s.w("USB_GATE", (230, 230), (230, 255), (395, 255))
+    s.dot("USB_GATE", 395, 255)
+    s.t("net", 270, 246, "USB_GATE")
+    s.two("R26", 395, 300, "u")
+    host_ground(s, 395, 330)
+    s.w("USB_SW", (480, 150), (620, 150))
+    s.t("rail", 550, 137, "USB_SW", "middle")
+    s.two("C20", 515, 200)
+    s.w("USB_SW", (515, 150), (515, 170))
+    s.dot("USB_SW", 515, 150)
+    host_ground(s, 515, 230)
+    s.ic("U15", 640, 80, 180, 200, [
+        ("l", 70, 1, "VIN"), ("l", 150, 2, "GND"), ("r", 70, 6, "+VO"), ("r", 150, 4, "0V")])
+    s.items.append('<path class="s" stroke-dasharray="5 5" d="M730 130V270"/>')
+    s.w("USB_GND", (620, 230), (595, 230))
+    host_ground(s, 595, 230)
+    s.gnd(840, 230)
+    s.w("VUSB_ISO", (840, 150), (1050, 150))
+    s.t("rail", 940, 137, "VUSB_ISO", "middle")
+    for ref, x in (("C22", 895), ("R27", 965), ("R28", 1030)):
+        s.two(ref, x, 200)
+        s.w("VUSB_ISO", (x, 150), (x, 170))
+        s.dot("VUSB_ISO", x, 150)
+        s.gnd(x, 230)
+    s.two("D11", 1080, 150, "l")
+    s.w("VIN_PROTECTED", (1110, 150), (1135, 150), (1135, 95))
+    s.rail("VIN_PROTECTED", 1135, 95)
+    s.t("sub", 48, 415, "Nothing flows back to the host")
+    s.t("note", 48, 442, "Power crosses U15's transformer one way. The grounds stay separate.")
+    s.t("note", 48, 465, "D11 blocks the vehicle rail. U13 on sheet 1 keeps USB power off J1.")
+    s.t("sub", 660, 415, "3 W limit")
+    s.t("note", 660, 442, "Logging draws about 0.4 A. Hold back Wi-Fi and card bursts.")
+    s.t("note", 660, 465, "R27 and R28 give U15 its minimum load.")
     return s

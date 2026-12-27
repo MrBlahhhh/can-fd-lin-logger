@@ -9,8 +9,9 @@ import planes
 
 def isolation(pcb):
     """Separate projected copper on every layer. This is functional isolation only."""
-    island = [(56,1),(77,1),(77,12),(56,12)]
-    main = [(1,1),(55,1),(55,13),(78,13),(78,1),(91,1),(91,63),(1,63)]
+    island = [(56,1),(85,1),(85,7.7),(79.2,7.7),(79.2,19.9),(71,19.9),(71,12),(56,12)]
+    main = [(1,1),(55,1),(55,13),(70,13),(70,20.9),(80.2,20.9),(80.2,8.7),(86,8.7),(86,1),
+            (91,1),(91,63),(1,63)]
     outlines={(k.In1_Cu,"USB_GND"):island, (k.In2_Cu,"USB_VBUS"):island,
               (k.B_Cu,"EF_RTN"):[(17.5,30),(29,30),(29,45),(17.5,45)],
               (k.In2_Cu,"V3V3"):main,
@@ -20,23 +21,33 @@ def isolation(pcb):
         poly=z.Outline().Outline(0)
         assert [planes.mmxy(poly.CPoint(i)) for i in range(poly.PointCount())] == outlines.pop((z.GetLayer(),z.GetNetname()))
     assert not outlines
-    # Reserve 0.8 mm around the host island even under the isolator body.
+    # Reserve 0.8 mm around the host island even under the isolator and U15.
+    # The island runs to the board edge here because J6 overhangs it.
+    region = [(x,-5 if y==1 else y) for x,y in island]
+    edges = list(zip(region,region[1:]+region[:1]))
+    def inside(p):
+        return sum((a[1]>p[1])!=(b[1]>p[1]) and
+                   p[0]<a[0]+(p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]) for a,b in edges)%2==1
+    def edge_gap(a,b):
+        return min(planes.sd(a,b,c,d) for c,d in edges)
     for f in pcb.GetFootprints():
         for pad in f.Pads():
             bb=pad.GetBoundingBox()
             x,y,r,b=map(k.ToMM,(bb.GetX(),bb.GetY(),bb.GetRight(),bb.GetBottom()))
+            box=[(x,y),(r,y),(r,b),(x,b)]
+            gap=min(edge_gap(p,q) for p,q in zip(box,box[1:]+box[:1]))
             if pad.GetNetname() in HOST or f.GetReference()=="J6":
-                assert 56<=x and r<=77 and b<=12, (f.GetReference(),pad.GetNumber())
+                assert all(map(inside,box)) and gap>0, (f.GetReference(),pad.GetNumber())
             else:
-                assert r<=55.2 or x>=77.8 or y>=12.8, (f.GetReference(),pad.GetNumber())
+                assert not any(map(inside,box)) and gap>=.8, (f.GetReference(),pad.GetNumber(),gap)
     for t in pcb.GetTracks():
         a,b=planes.mmxy(t.GetStart()),planes.mmxy(t.GetEnd())
         radius=k.ToMM(t.GetWidth(k.F_Cu) if isinstance(t,k.PCB_VIA) else t.GetWidth())/2
         if t.GetNetname() in HOST:
-            assert all(56+radius<=x<=77-radius and y<=12-radius for x,y in (a,b)), (a,b)
+            assert inside(a) and inside(b) and edge_gap(a,b)>=radius, (t.GetNetname(),a,b)
         else:
             assert not isinstance(t,k.PCB_ARC)
-            assert not planes.recthit(a,b,(56,0,21,12),radius+.8), (t.GetNetname(),a,b)
+            assert not inside(a) and edge_gap(a,b)>=radius+.8, (t.GetNetname(),a,b)
 
 
 def check(pcb):

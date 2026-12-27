@@ -1,4 +1,4 @@
-"""Quasi-static microstrip cross sections for the routed Rev F logger.
+"""Quasi-static microstrip cross sections for the routed Rev G logger.
 
 Run with Python 3 + NumPy + SciPy. Set KICAD_PYTHON to a KiCad-enabled
 interpreter if it isn't installed as kicad-python. No board files are written.

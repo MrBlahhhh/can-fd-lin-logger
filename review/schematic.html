@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rev F bus logger · Circuit schematics</title>
+<title>Rev G bus logger · Circuit schematics</title>
 <style>/* Pressure Node / TrackEncoder schematic palette and title bars. No network fonts. */
 :root {
   --bg:#0f1416; --panel:#141b1d; --body:#1a2321; --ink:#e6ecea; --mute:#b0c0bb;
@@ -83,11 +83,13 @@ nav { display:flex; gap:18px }
 }
 </style></head><body><main>
 <section class="sheet" id="overview">
-<div class="tb"><span class="no">00</span><h3>Rev F bus logger</h3><span class="refs">Select a circuit</span></div>
-<nav class="jump" aria-label="Jump to circuit"><a href="#input">12 V</a><a href="#rails">Rails</a><a href="#startup">Reset</a><a href="#usb">USB</a><a href="#storage">microSD</a><a href="#can1">CAN 1</a><a href="#can2">CAN 2</a><a href="#can3">CAN 3</a><a href="#lin">LIN</a></nav><figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 618" role="img" aria-label="Rev F bus logger">
+<div class="tb"><span class="no">00</span><h3>Rev G bus logger</h3><span class="refs">Select a circuit</span></div>
+<nav class="jump" aria-label="Jump to circuit"><a href="#input">12 V</a><a href="#rails">Rails</a><a href="#startup">Reset</a><a href="#usb">USB</a><a href="#storage">microSD</a><a href="#can1">CAN 1</a><a href="#can2">CAN 2</a><a href="#can3">CAN 3</a><a href="#lin">LIN</a><a href="#usbpower">USB power</a></nav><figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 655" role="img" aria-label="Rev G bus logger">
 <polyline class="w r" points="161,142 161,213" marker-end="url(#power)"/>
 <polyline class="w r" points="298,264 474,264" marker-end="url(#power)"/>
 <polyline class="w" points="298,389 474,389" marker-start="url(#flow)" marker-end="url(#flow)"/>
+<polyline class="w r" points="161,467 161,490" marker-end="url(#power)"/>
+<polyline class="w r" points="24,541 9,541 9,264 24,264" marker-end="url(#power)"/>
 <polyline class="w" points="600,416 600,490" marker-start="url(#flow)" marker-end="url(#flow)"/>
 <polyline class="w" points="726,82 818,82 818,82 902,82" marker-start="url(#flow)" marker-end="url(#flow)"/>
 <polyline class="w" points="726,173 818,173 818,206 902,206" marker-start="url(#flow)" marker-end="url(#flow)"/>
@@ -126,6 +128,12 @@ nav { display:flex; gap:18px }
 <text class="ovt" x="42" y="419" text-anchor="start">USB-C data</text>
 <text class="note" x="42" y="444" text-anchor="start">J6 · ESD and isolation</text>
 </a>
+<a class="ovlink" href="#usbpower">
+<rect class="b ovbox" rx="8" x="24" y="490" width="274" height="102"/>
+<text class="net" x="42" y="515" text-anchor="start">10</text>
+<text class="ovt" x="42" y="544" text-anchor="start">Power from USB</text>
+<text class="note" x="42" y="569" text-anchor="start">U15 · isolated, one way</text>
+</a>
 <a class="ovlink" href="#storage">
 <rect class="b ovbox" rx="8" x="463" y="490" width="274" height="102"/>
 <text class="net" x="481" y="515" text-anchor="start">05</text>
@@ -135,6 +143,7 @@ nav { display:flex; gap:18px }
 <text class="rail" x="175" y="181" text-anchor="start">VIN_PROTECTED</text>
 <text class="rail" x="386" y="254" text-anchor="middle">3.3 V</text>
 <text class="net" x="386" y="379" text-anchor="middle">D+ / D−</text>
+<text class="rail" x="175" y="482" text-anchor="start"></text>
 <text class="net" x="614" y="457" text-anchor="start">SDMMC</text>
 <a class="ovlink" href="#can1">
 <rect class="b ovbox" rx="8" x="902" y="31" width="274" height="102"/>
@@ -164,14 +173,14 @@ nav { display:flex; gap:18px }
 <text class="note" x="920" y="482" text-anchor="start">J5 · TLIN1029A-Q1</text>
 </a>
 <text class="net" x="773" y="345" text-anchor="middle">UART</text>
-<text class="rail" x="29" y="526" text-anchor="start">Power rails</text>
-<text class="net" x="29" y="555" text-anchor="start">Signal paths</text>
-<text class="note" x="29" y="584" text-anchor="start">J1 is the sole return. USB floats.</text>
+<text class="rail" x="29" y="613" text-anchor="start">Power rails</text>
+<text class="net" x="150" y="613" text-anchor="start">Signal paths</text>
+<text class="note" x="29" y="637" text-anchor="start">J1 is the sole vehicle return. USB floats.</text>
 <text class="note" x="902" y="552" text-anchor="start">Use J2 or J4 for CAN FD.</text>
 <text class="note" x="902" y="576" text-anchor="start">LIN uses the protected input.</text>
 </svg></div>
 <figcaption>Select a block to open its circuit. Each drawing shows only the pins used for that function. A repeated designator refers to the same part. Dots join wires, bridges cross them, crosses mark unused pins and matching flags connect separated lines.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 00</span><nav><a href="#input">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 00</span><nav><a href="#input">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="input">
 <div class="tb"><span class="no">01</span><h3>Protect the 12 V input</h3><span class="refs">C12–C15 · D1 · D2 · D10 · F1 · J1 · R19–R22 · U13</span></div>
@@ -453,7 +462,7 @@ nav { display:flex; gap:18px }
 <text class="note" x="744" y="568" text-anchor="middle">Keep this local return separate from system ground.</text>
 </svg></div>
 <figcaption>Feed J1 from a fused, surge-suppressed 9–16 V accessory circuit and leave pins 2 and 3 empty. U13 disconnects the load outside its voltage window, with R22 setting the current limit and C13 controlling the startup ramp.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 01</span><nav><a href="#overview">↑ Overview</a><a href="#rails">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 01</span><nav><a href="#overview">↑ Overview</a><a href="#rails">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="rails">
 <div class="tb"><span class="no">02</span><h3>Generate 5 V and 3.3 V</h3><span class="refs">C1–C4 · D3 · R1 · TP1–TP4 · U1 · U2</span></div>
@@ -616,7 +625,7 @@ nav { display:flex; gap:18px }
 <g data-port="GND" data-x="1080" data-y="573"><path class="s" d="M1080 573v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 </svg></div>
 <figcaption>Both converters draw from the same protected input at TP2, so the input current limit applies to their combined load. Use TP1 as the ground reference when checking TP2, TP3 and TP4.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 02</span><nav><a href="#overview">↑ Overview</a><a href="#input">← Previous</a><a href="#startup">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 02</span><nav><a href="#overview">↑ Overview</a><a href="#input">← Previous</a><a href="#startup">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="startup">
 <div class="tb"><span class="no">03</span><h3>Reset, boot selection and log indicator</h3><span class="refs">C5–C7 · D4 · R2–R4 · R25 · SW1 · SW2 · U3</span></div>
@@ -820,7 +829,7 @@ nav { display:flex; gap:18px }
 <text class="note" x="881" y="511" text-anchor="start">individual bus circuits.</text>
 </svg></div>
 <figcaption>Press RESET to pull EN low. Hold BOOT while releasing RESET to select the ROM loader. GPIO5 sinks current through D4 when the firmware asserts ACT_N. The power LED is on sheet 2.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 03</span><nav><a href="#overview">↑ Overview</a><a href="#rails">← Previous</a><a href="#usb">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 03</span><nav><a href="#overview">↑ Overview</a><a href="#rails">← Previous</a><a href="#usb">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="usb">
 <div class="tb"><span class="no">04</span><h3>Isolate the full-speed USB-C port</h3><span class="refs">C16–C19 · J6 · R5–R10 · U3 · U4 · U14</span></div>
@@ -848,8 +857,8 @@ nav { display:flex; gap:18px }
 <polyline class="w" data-net="USB_DM" points="943,449 1034,449"/>
 <polyline class="w" data-net="CC1" points="197,497 399,497 399,551"/>
 <polyline class="w" data-net="CC2" points="197,546 283,546 283,551"/>
-<text class="sub" x="29" y="32" text-anchor="start">Host · USB cable power</text>
-<text class="sub" x="802" y="32" text-anchor="start">Logger · vehicle power</text>
+<text class="sub" x="29" y="32" text-anchor="start">Host · USB cable side</text>
+<text class="sub" x="802" y="32" text-anchor="start">Logger · 3.3 V side</text>
 <g data-ref="J6" data-value="USB-C DATA">
 <rect class="b ic" x="29" y="57" width="148" height="530" rx="5"/>
 <text class="ref" x="103" y="80" text-anchor="middle">J6</text>
@@ -995,7 +1004,8 @@ nav { display:flex; gap:18px }
 <circle data-pin="14" data-net="USB_DP" cx="1034" cy="373" r="0"/>
 <circle data-pin="13" data-net="USB_DM" cx="1034" cy="449" r="0"/>
 </g>
-<text class="rail" x="342" y="110" text-anchor="start">USB_VBUS</text>
+<g data-port="USB_VBUS" data-x="420" data-y="120"><path class="w r" d="M420 120v-11m-8 0h16"/><text class="rail" x="420" y="102" text-anchor="middle">USB_VBUS</text></g>
+<circle class="dot r" data-net="USB_VBUS" cx="420" cy="120" r="3.5"/>
 <circle class="dot r" data-net="USB_VBUS" cx="330" cy="120" r="3.5"/>
 <g data-ref="C16" data-value="1uF">
 <g transform="translate(498 150) rotate(90)">
@@ -1115,8 +1125,8 @@ nav { display:flex; gap:18px }
 <text class="note" x="598" y="618" text-anchor="start">The shield, CC resistors and U4 return to USB_GND.</text>
 <text class="note" x="598" y="640" text-anchor="start">SPU and SPD select 12 Mbit/s. PIN enables the host-side pull-up.</text>
 </svg></div>
-<figcaption>The host powers the cable side of U14. J1 powers the ESP32-S3 side. PIN stays high on reset. Replug J6 after reset or entering download mode if the host misses the device.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 04</span><nav><a href="#overview">↑ Overview</a><a href="#startup">← Previous</a><a href="#storage">Next →</a></nav></footer>
+<figcaption>The host powers the cable side of U14. Sheet 10 shows how VBUS can also run the logger. PIN stays high on reset. Replug J6 after reset or entering download mode if the host misses the device.</figcaption></figure>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 04</span><nav><a href="#overview">↑ Overview</a><a href="#startup">← Previous</a><a href="#storage">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="storage">
 <div class="tb"><span class="no">05</span><h3>Write captures to microSD</h3><span class="refs">C8 · C9 · J7 · R11–R16 · R24 · U3</span></div>
@@ -1404,7 +1414,7 @@ nav { display:flex; gap:18px }
 <text class="note" x="80" y="547" text-anchor="start">The socket shield and switch common share ground.</text>
 </svg></div>
 <figcaption>The card runs in one-bit SDMMC mode. Only DAT0 carries payload data. R11, R12 and R15 hold the unused data lines high. Closing the card switch connects CD to COMMON and pulls GPIO8 low.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 05</span><nav><a href="#overview">↑ Overview</a><a href="#usb">← Previous</a><a href="#can1">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 05</span><nav><a href="#overview">↑ Overview</a><a href="#usb">← Previous</a><a href="#can1">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="can1">
 <div class="tb"><span class="no">06</span><h3>CAN 1  ·  CAN FD via SPI A</h3><span class="refs">C101–C106 · D5 · J2 · Q2 · R101–R104 · R107 · U3 · U5 · U9 · Y1</span></div>
@@ -1788,7 +1798,7 @@ nav { display:flex; gap:18px }
 <g data-port="GND" data-x="1020" data-y="487"><path class="s" d="M1020 487v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 </svg></div>
 <figcaption>GPIO12 high enables Q2 and drives S low. With the GPIO low or floating, U5 only listens. Leave J2.3 empty. Terminate only at the two ends of the cable.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 06</span><nav><a href="#overview">↑ Overview</a><a href="#storage">← Previous</a><a href="#can2">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 06</span><nav><a href="#overview">↑ Overview</a><a href="#storage">← Previous</a><a href="#can2">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="can2">
 <div class="tb"><span class="no">07</span><h3>CAN 2  ·  Classical CAN via TWAI</h3><span class="refs">C201 · C203 · C204 · D6 · J3 · Q3 · R203 · R204 · R207 · U3 · U6</span></div>
@@ -2000,7 +2010,7 @@ nav { display:flex; gap:18px }
 <g data-port="GND" data-x="1020" data-y="362"><path class="s" d="M1020 362v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 </svg></div>
 <figcaption>GPIO13 high enables Q3 and drives S low. With the GPIO low or floating, U6 only listens. Leave J3.3 empty. Terminate only at the two ends of the cable.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 07</span><nav><a href="#overview">↑ Overview</a><a href="#can1">← Previous</a><a href="#can3">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 07</span><nav><a href="#overview">↑ Overview</a><a href="#can1">← Previous</a><a href="#can3">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="can3">
 <div class="tb"><span class="no">08</span><h3>CAN 3  ·  CAN FD via SPI B</h3><span class="refs">C301–C306 · D7 · J4 · Q4 · R23 · R301–R304 · R307 · U3 · U7 · U11 · Y3</span></div>
@@ -2395,7 +2405,7 @@ nav { display:flex; gap:18px }
 <g data-port="GND" data-x="1020" data-y="487"><path class="s" d="M1020 487v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 </svg></div>
 <figcaption>GPIO14 high enables Q4 and drives S low. With the GPIO low or floating, U7 only listens. Leave J4.3 empty. Terminate only at the two ends of the cable.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 08</span><nav><a href="#overview">↑ Overview</a><a href="#can2">← Previous</a><a href="#lin">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 08</span><nav><a href="#overview">↑ Overview</a><a href="#can2">← Previous</a><a href="#lin">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="lin">
 <div class="tb"><span class="no">09</span><h3>Receive and drive LIN</h3><span class="refs">C10 · C11 · D8 · D9 · J5 · JP4 · Q1 · R17 · R18 · R403 · R404 · R406 · U3 · U8</span></div>
@@ -2644,6 +2654,155 @@ nav { display:flex; gap:18px }
 <text class="note" x="843" y="561" text-anchor="start">D8 pin 2 and D9 pin 2 are unused.</text>
 </svg></div>
 <figcaption>GPIO4 wakes U8. GPIO2 turns Q1 on for transmission. GPIO6 reads the bus. Leave JP4 open on a vehicle bus. Fit it only when this board supplies the commander pull-up.</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET 09</span><nav><a href="#overview">↑ Overview</a><a href="#can3">← Previous</a></nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 09</span><nav><a href="#overview">↑ Overview</a><a href="#can3">← Previous</a><a href="#usbpower">Next →</a></nav></footer>
+</section>
+<section class="sheet" id="usbpower">
+<div class="tb"><span class="no">10</span><h3>Power the logger from USB</h3><span class="refs">C20–C22 · D11 · Q5 · R26–R28 · U15</span></div>
+<figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 520" role="img" aria-label="Power the logger from USB">
+<polyline class="w r" data-net="USB_VBUS" points="90,115 90,150 310,150"/>
+<polyline class="w r" data-net="USB_VBUS" points="230,150 230,170"/>
+<polyline class="w" data-net="USB_GATE" points="395,210 395,270"/>
+<polyline class="w" data-net="USB_GATE" points="230,230 230,255 395,255"/>
+<polyline class="w r" data-net="USB_SW" points="480,150 620,150"/>
+<polyline class="w r" data-net="USB_SW" points="515,150 515,170"/>
+<polyline class="w" data-net="USB_GND" points="620,230 595,230"/>
+<polyline class="w r" data-net="VUSB_ISO" points="840,150 1050,150"/>
+<polyline class="w r" data-net="VUSB_ISO" points="895,150 895,170"/>
+<polyline class="w r" data-net="VUSB_ISO" points="965,150 965,170"/>
+<polyline class="w r" data-net="VUSB_ISO" points="1030,150 1030,170"/>
+<polyline class="w r" data-net="VIN_PROTECTED" points="1110,150 1135,150 1135,95"/>
+<text class="sub" x="48" y="45" text-anchor="start">Host · USB cable side</text>
+<text class="sub" x="868" y="45" text-anchor="start">Logger · protected rail</text>
+<g data-port="USB_VBUS" data-x="90" data-y="115"><path class="w r" d="M90 115v-11m-8 0h16"/><text class="rail" x="90" y="97" text-anchor="middle">USB_VBUS</text></g>
+<g data-ref="C21" data-value="1uF">
+<g transform="translate(230 200) rotate(-90)">
+<path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
+</g>
+<text class="ref" x="246" y="197" text-anchor="start">C21</text>
+<text class="val" x="246" y="213" text-anchor="start">1 µF</text>
+<circle data-pin="1" data-net="USB_GATE" cx="230" cy="230" r="0"/>
+<circle data-pin="2" data-net="USB_VBUS" cx="230" cy="170" r="0"/>
+</g>
+<circle class="dot r" data-net="USB_VBUS" cx="230" cy="150" r="3.5"/>
+<g data-ref="Q5" data-value="AO3401A">
+<rect class="b ic" x="330" y="110" width="130" height="80" rx="5"/>
+<text class="ref" x="395" y="133" text-anchor="middle">Q5</text>
+<text class="icname" x="395" y="151" text-anchor="middle">AO3401A</text>
+<path class="s" d="M330 150L310 150"/>
+<text class="pnm" x="339" y="154" text-anchor="start">S</text>
+<text class="pn" x="326" y="144" text-anchor="end">2</text>
+<path class="s" d="M460 150L480 150"/>
+<text class="pnm" x="451" y="154" text-anchor="end">D</text>
+<text class="pn" x="464" y="144" text-anchor="start">3</text>
+<path class="s" d="M395 190L395 210"/>
+<text class="pnm" x="395" y="179" text-anchor="middle">G</text>
+<text class="pn" x="400" y="204" text-anchor="start">1</text>
+<circle data-pin="2" data-net="USB_VBUS" cx="310" cy="150" r="0"/>
+<circle data-pin="3" data-net="USB_SW" cx="480" cy="150" r="0"/>
+<circle data-pin="1" data-net="USB_GATE" cx="395" cy="210" r="0"/>
+</g>
+<circle class="dot" data-net="USB_GATE" cx="395" cy="255" r="3.5"/>
+<text class="net" x="270" y="246" text-anchor="start">USB_GATE</text>
+<g data-ref="R26" data-value="10k">
+<g transform="translate(395 300) rotate(-90)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="411" y="297" text-anchor="start">R26</text>
+<text class="val" x="411" y="313" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="USB_GND" cx="395" cy="330" r="0"/>
+<circle data-pin="2" data-net="USB_GATE" cx="395" cy="270" r="0"/>
+</g>
+<g data-port="USB_GND" data-x="395" data-y="330"><path class="s" d="M395 330v7m-9 0h18l-9 11Z"/><text class="net" x="395" y="363" text-anchor="middle">USB_GND</text></g>
+<text class="rail" x="550" y="137" text-anchor="middle">USB_SW</text>
+<g data-ref="C20" data-value="10uF">
+<g transform="translate(515 200) rotate(90)">
+<path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
+</g>
+<text class="ref" x="531" y="197" text-anchor="start">C20</text>
+<text class="val" x="531" y="213" text-anchor="start">10 µF</text>
+<circle data-pin="1" data-net="USB_SW" cx="515" cy="170" r="0"/>
+<circle data-pin="2" data-net="USB_GND" cx="515" cy="230" r="0"/>
+</g>
+<circle class="dot r" data-net="USB_SW" cx="515" cy="150" r="3.5"/>
+<g data-port="USB_GND" data-x="515" data-y="230"><path class="s" d="M515 230v7m-9 0h18l-9 11Z"/><text class="net" x="515" y="263" text-anchor="middle">USB_GND</text></g>
+<g data-ref="U15" data-value="B0509S-3WR2">
+<rect class="b ic" x="640" y="80" width="180" height="200" rx="5"/>
+<text class="ref" x="730" y="103" text-anchor="middle">U15</text>
+<text class="icname" x="730" y="121" text-anchor="middle">B0509S-3WR2</text>
+<path class="s" d="M640 150L620 150"/>
+<text class="pnm" x="649" y="154" text-anchor="start">VIN</text>
+<text class="pn" x="636" y="144" text-anchor="end">1</text>
+<path class="s" d="M640 230L620 230"/>
+<text class="pnm" x="649" y="234" text-anchor="start">GND</text>
+<text class="pn" x="636" y="224" text-anchor="end">2</text>
+<path class="s" d="M820 150L840 150"/>
+<text class="pnm" x="811" y="154" text-anchor="end">+VO</text>
+<text class="pn" x="824" y="144" text-anchor="start">6</text>
+<path class="s" d="M820 230L840 230"/>
+<text class="pnm" x="811" y="234" text-anchor="end">0V</text>
+<text class="pn" x="824" y="224" text-anchor="start">4</text>
+<circle data-pin="1" data-net="USB_SW" cx="620" cy="150" r="0"/>
+<circle data-pin="2" data-net="USB_GND" cx="620" cy="230" r="0"/>
+<circle data-pin="6" data-net="VUSB_ISO" cx="840" cy="150" r="0"/>
+<circle data-pin="4" data-net="GND" cx="840" cy="230" r="0"/>
+</g>
+<path class="s" stroke-dasharray="5 5" d="M730 130V270"/>
+<g data-port="USB_GND" data-x="595" data-y="230"><path class="s" d="M595 230v7m-9 0h18l-9 11Z"/><text class="net" x="595" y="263" text-anchor="middle">USB_GND</text></g>
+<g data-port="GND" data-x="840" data-y="230"><path class="s" d="M840 230v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<text class="rail" x="940" y="137" text-anchor="middle">VUSB_ISO</text>
+<g data-ref="C22" data-value="10uF">
+<g transform="translate(895 200) rotate(90)">
+<path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
+</g>
+<text class="ref" x="911" y="197" text-anchor="start">C22</text>
+<text class="val" x="911" y="213" text-anchor="start">10 µF</text>
+<circle data-pin="1" data-net="VUSB_ISO" cx="895" cy="170" r="0"/>
+<circle data-pin="2" data-net="GND" cx="895" cy="230" r="0"/>
+</g>
+<circle class="dot r" data-net="VUSB_ISO" cx="895" cy="150" r="3.5"/>
+<g data-port="GND" data-x="895" data-y="230"><path class="s" d="M895 230v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-ref="R27" data-value="1k">
+<g transform="translate(965 200) rotate(90)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="981" y="197" text-anchor="start">R27</text>
+<text class="val" x="981" y="213" text-anchor="start">1kΩ</text>
+<circle data-pin="1" data-net="VUSB_ISO" cx="965" cy="170" r="0"/>
+<circle data-pin="2" data-net="GND" cx="965" cy="230" r="0"/>
+</g>
+<circle class="dot r" data-net="VUSB_ISO" cx="965" cy="150" r="3.5"/>
+<g data-port="GND" data-x="965" data-y="230"><path class="s" d="M965 230v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-ref="R28" data-value="1k">
+<g transform="translate(1030 200) rotate(90)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="1046" y="197" text-anchor="start">R28</text>
+<text class="val" x="1046" y="213" text-anchor="start">1kΩ</text>
+<circle data-pin="1" data-net="VUSB_ISO" cx="1030" cy="170" r="0"/>
+<circle data-pin="2" data-net="GND" cx="1030" cy="230" r="0"/>
+</g>
+<circle class="dot r" data-net="VUSB_ISO" cx="1030" cy="150" r="3.5"/>
+<g data-port="GND" data-x="1030" data-y="230"><path class="s" d="M1030 230v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-ref="D11" data-value="B5819W">
+<g transform="translate(1080 150) rotate(180)">
+<path class="s" d="M-30 0H-7M7 0H30"/>
+<path class="f" d="M7 -9V9L-7 0Z"/>
+<path class="s" d="M-11 -6v-4h4v20h4v-4"/>
+</g>
+<text class="ref" x="1080" y="118" text-anchor="middle">D11</text>
+<text class="val" x="1080" y="134" text-anchor="middle">B5819W</text>
+<circle data-pin="1" data-net="VIN_PROTECTED" cx="1110" cy="150" r="0"/>
+<circle data-pin="2" data-net="VUSB_ISO" cx="1050" cy="150" r="0"/>
+</g>
+<g data-port="VIN_PROTECTED" data-x="1135" data-y="95"><path class="w r" d="M1135 95v-11m-8 0h16"/><text class="rail" x="1135" y="77" text-anchor="middle">VIN_PROTECTED</text></g>
+<text class="sub" x="48" y="415" text-anchor="start">Nothing flows back to the host</text>
+<text class="note" x="48" y="442" text-anchor="start">Power crosses U15&#x27;s transformer one way. The grounds stay separate.</text>
+<text class="note" x="48" y="465" text-anchor="start">D11 blocks the vehicle rail. U13 on sheet 1 keeps USB power off J1.</text>
+<text class="sub" x="660" y="415" text-anchor="start">3 W limit</text>
+<text class="note" x="660" y="442" text-anchor="start">Logging draws about 0.4 A. Hold back Wi-Fi and card bursts.</text>
+<text class="note" x="660" y="465" text-anchor="start">R27 and R28 give U15 its minimum load.</text>
+</svg></div>
+<figcaption>Q5 ramps the USB supply into U15, an isolated 5 V to 9 V converter. D11 joins its output to the protected rail at TP2. When J1 is live its rail sits above U15&#x27;s output, so D11 turns off and the vehicle carries the load.</figcaption></figure>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 10</span><nav><a href="#overview">↑ Overview</a><a href="#lin">← Previous</a></nav></footer>
 </section>
 </main></body></html>

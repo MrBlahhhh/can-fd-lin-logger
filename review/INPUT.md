@@ -1,4 +1,4 @@
-# Rev F input protection screen · 2026-12-27
+# Rev G input protection screen · 2026-12-27
 
 Use a fused, transient-suppressed 12 V accessory feed. Target 9–16 V at J1. The [TPS26600](https://www.ti.com/lit/ds/symlink/tps2660.pdf) disconnects on abnormal input and limits startup current. Expect a restart during deep cranking. U13 can hold on down to 7.6 V typical at its input. The EVISUN converters specify minimum inputs of 6.8 V for U1 and 6 V for U2. Check actual voltage after the fuse, switch and harness during cranking. No ride-through, unsuppressed load dump or ISO pulse qualification is claimed.
 
@@ -30,6 +30,24 @@ The [rail demand model](THERMAL.md) includes the USB isolator, three CAN control
 The [2 A slow F1](https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_468_datasheet.pdf.pdf) backs up the electronically limited logger. F1 has a 50 A DC interrupt rating at 63 V. Verify upstream fault-current limitation and coordination before use.
 
 U14 has four nominal 1 µF, 50 V bypass capacitors to keep margin over the manufacturer’s 0.1 µF minimum. C16 and C17 charge from the host. C18 and C19 charge from 3.3 V. Together the two logger capacitors store 10.89 µJ at 3.3 V, an extra 9.80 µJ compared with two 100 nF capacitors. Those secondary-side capacitors are excluded from the 32.5 µF on VIN_PROTECTED and from the ramp current estimate. Verify both ramp waveforms and actual effective capacitance under bias.
+
+## USB supply
+
+USB feeds the same VIN_PROTECTED rail, downstream of U13. Each boundary has its own block.
+
+| Unwanted path | What stops it |
+|---|---|
+| Vehicle 12 V into VBUS | U15's transformer has no return path for power. D11 also blocks the rail from U15's output. |
+| USB power out of J1 | U13 blocks current from output to input. |
+| Vehicle ground onto the USB shell or ground | U15 and U14 keep the grounds apart. |
+
+- **Who carries the load.** U15 makes about 9 V, or 8.6 V after D11. A healthy vehicle feed sits above that, so D11 turns off. U13 can hold on down to 7.6 V. With USB connected, D11 picks up the load somewhere near 9 V and the logger rides through a crank that would otherwise reset it.
+- **Unloaded output.** With D11 off, U15 only sees R27 and R28, about 5% of its rating. Its data sheet asks for 5–10%. D11's leakage flows through the same resistors and can't lift VUSB_ISO much. C22 is rated 25 V.
+- **D11 margin.** The 26.22 V worst modeled pulse below leaves 14 V on the 40 V diode.
+- **Hot plugging.** The data sheet rules out plugging U15's input live. R26 and C21 ramp Q5 with a 10 ms time constant. VBUS sees about 2 µF at attach, plus C20 once Q5 opens up. A plug bounced faster than C21 discharges gets a harder start. Scope VBUS and USB_SW on repeated fast replugs.
+- **Reversed J1 with USB on.** At −16 V in and up to 9 V out, U13 sees 25 V across it. The 77.1 V corner below already assumes 19 V on the output, so USB doesn't make that worse.
+
+All of this is from the data sheets and the netlist. None of it has been measured.
 
 ## Control states and wire faults
 

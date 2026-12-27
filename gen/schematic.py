@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = "bus-logger"
-REV = "F"
+REV = "G"
 GRID = 1.27  # pin and wire endpoints in 50 mil units
 
 
@@ -103,7 +103,7 @@ def role(part, num):
             return "input"
         if name == "RXD":
             return "output"
-    if value == "AO3400A":
+    if value in ("AO3400A", "AO3401A"):
         return {"G": "input"}.get(name, "passive")
     return "passive"
 
@@ -171,7 +171,7 @@ class Component:
         elif self.icon == "D":
             # The two pins are explicitly K then A. Draw the cathode to the left.
             yield line((-1, 0), (1, 1), (1, -1), (-1, 0))
-            if self.part["value"] == "SS36":
+            if self.part["value"] in ("SS36", "B5819W"):
                 yield line((-1.6, -.55), (-1.6, -1), (-1, -1), (-1, 1), (-.4, 1), (-.4, .55))
             elif self.part["value"] == "SMBJ18A":
                 yield line((-1.5, -1.3), (-1, -1), (-1, 1), (-.5, 1.3))
@@ -274,6 +274,7 @@ def columns_for(name):
             ("Control", "SW1 R2 C7 SW2 R3 R4 D4"),
             ("USB-C", "J6 R5 R6 R7 R8"),
             ("USB isolation", "U4 U14 R9 R10 C16 C17 C18 C19"),
+            ("USB supply", "Q5 C21 R26 C20 U15 C22 R27 R28 D11"),
         ),
         "Storage": (
             ("Socket", "J7 C8 C9"),

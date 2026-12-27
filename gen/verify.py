@@ -16,7 +16,7 @@ assert json.loads((ROOT/"design.json").read_text())["parts"] == PARTS
 assert pcb.GetCopperLayerCount() == 4
 assert set(parts) == set(manifest) | {"H1","H2","H3","H4","LOGO1"}
 logo.verify(pcb)
-assert len(PARTS) == 118
+assert len(PARTS) == 127
 pins = {}
 for ref, f in parts.items():
     for p in f.Pads():
@@ -26,7 +26,7 @@ for ref, f in parts.items():
             pin = (ref,p.GetNumber())
             assert pins.setdefault(pin,name) == name, pin
             assert manifest[ref]["pins"][pin[1]] == name, pin
-assert len(pins) == 396
+assert len(pins) == 417
 
 
 def check(ref, *nets, start=1):
@@ -89,6 +89,19 @@ check("D8","LIN","",g)
 check("U4","DP_PORT","USB_GND","DM_PORT","DM_PORT","USB_VBUS","DP_PORT")
 check("U14","USB_VBUS","USB_GND","USB_3V3","USB_3V3","USB_3V3","UD_M","UD_P","USB_GND",g,"DD_P","DD_M",v,v,v,g,v)
 for i in range(16,20): assert parts[f"C{i}"].GetValue()=="1uF"
+# USB supply. VBUS only reaches the logger through Q5, the transformer in U15
+# and D11, whose cathode is on the vehicle rail. AO3401A in SOT-23 is G-S-D.
+check("Q5","USB_GATE","USB_VBUS","USB_SW")
+check("C21","USB_GATE","USB_VBUS")
+check("R26","USB_GND","USB_GATE")
+check("C20","USB_SW","USB_GND")
+assert {n: p for (ref,n),p in pins.items() if ref=="U15"} == {"1":"USB_SW","2":"USB_GND","4":g,"6":"VUSB_ISO"}
+check("C22","VUSB_ISO",g)
+check("R27","VUSB_ISO",g)
+check("R28","VUSB_ISO",g)
+check("D11",vin,"VUSB_ISO")
+assert [manifest[r]["mpn"] for r in ("Q5","U15","D11")] == ["AO3401A","B0509S-3WR2","B5819W SL"]
+assert [parts[r].GetValue() for r in ("C20","C21","C22","R26","R27","R28")] == ["10uF","1uF","10uF","10k","1k","1k"]
 check("R9","DD_P","USB_DP")
 check("R10","DD_M","USB_DM")
 # LIN transmit gate: gate, source, drain.
@@ -160,6 +173,8 @@ for i in (1,2,3):
 # Exact membership catches accidental bus sharing, driver bypasses and
 # transceiver-only nets accidentally attached to the 5 V logic domain.
 for net, expected in {
+    "USB_VBUS":{"J6","U4","U14","C16","Q5","C21"}, "USB_SW":{"Q5","C20","U15"},
+    "USB_GATE":{"Q5","C21","R26"}, "VUSB_ISO":{"U15","C22","R27","R28","D11"},
     "TWAI_TX":{"U3","R204","U6"}, "LIN_TX":{"U3","Q1"}, "LIN_TXD":{"Q1","R404","U8"},
     "TWAI_RX":{"U6","U3"}, "TX_EN_LIN":{"U3","Q1","R403"},
     **{f"SILENT{i}":{f"Q{i+1}",f"U{i+4}",f"R{i}03"} for i in (1,2,3)},
@@ -214,5 +229,5 @@ with (ROOT/"review/bom.csv").open("w",newline="") as file:
         writer.writerow([*row,len(refs)," ".join(refs)])
     for plug, refs in (("KF2EDGKD-3.5-4P","J1"),("KF2EDGKD-3.5-3P","J2 J3 J4"),("KF2EDGKD-3.5-2P","J5")):
         writer.writerow([plug,"KEFA push-in spring plug","removable cable plug","harness",len(refs.split()),refs])
-print("Verified 118 components, 396 pins, two independent SPI buses, native TWAI, silent-by-default CAN, gated LIN, bypass returns and CAN/USB layers.")
+print("Verified 127 components, 417 pins, one-way isolated USB supply, two independent SPI buses, native TWAI, silent-by-default CAN, gated LIN, bypass returns and CAN/USB layers.")
 print("Header body gaps (mm)",clearances)

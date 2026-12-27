@@ -1,6 +1,6 @@
-# Rev F bus logger detachable plugs
+# Rev G bus logger detachable plugs
 
-Wire the five cable plugs once. To remove the logger, pull each **plug housing** straight out with the wires still clamped. The push buttons or screws release individual wires. **The 3.50 mm housings still fit, but Rev F removes the ground connections from J2 through J5.** Remove and individually insulate any previous return wires at the logger. The old 5.08 mm plugs will not fit.
+Wire the five cable plugs once. To remove the logger, pull each **plug housing** straight out with the wires still clamped. The push buttons or screws release individual wires. **The wiring matches Rev F. Coming from Rev E or earlier, the 3.50 mm housings still fit but J2 through J5 no longer have grounds.** Remove and individually insulate any previous return wires at the logger. The old 5.08 mm plugs will not fit.
 
 Look down at the component side with the connector openings along the bottom edge facing you. **Pin 1 is on the left of each port.** Hold the loose plug in its mating orientation with the wire entries toward you. Looking into the loose plug's mating face reverses the order.
 
@@ -32,7 +32,7 @@ The [cost review](review/COST.md) accounts for purchase increments. The four-way
 
 The board holes are 1.4 mm, which also fits the Phoenix MC 1,5 headers used on Rev D (1844236, 1844223 and 1844210) with their FMC 1,5 plugs. Use one maker's plug in the same maker's header. Mixing the two hasn't been checked.
 
-Check finger clearance, straight withdrawal and cable bends on a real sample with all five plugs fitted and the enclosure closed. The logger still needs a fused, surge-suppressed 12 V accessory feed.
+Check finger clearance, straight withdrawal and cable bends on a real sample with all five plugs fitted and the enclosure closed. In the vehicle the logger still needs a fused, surge-suppressed 12 V accessory feed. USB can run it on the bench or with the ignition off. USB power never comes out of J1.
 
 ## Wiring and removal
 

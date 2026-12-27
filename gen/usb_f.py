@@ -1,29 +1,36 @@
-"""Rev F fixed full-speed peripheral. The USB connector and shield float with the host.
+"""Rev G fixed full-speed peripheral. The USB connector and shield float with the host.
 
 ADuM3160 Rev D pp. 9, 11–12. VBUS1 uses the internal regulator, VBUS2
 and VDD2 use the logger's 3V3 directly. PIN is strapped to VDD2. Hardware reset
 does not drop the host pull-up. Replug USB for fresh enumeration.
 The copper gap provides functional separation only, not safety insulation.
+
+USB can also run the logger. Q5 ramps VBUS into U15, an isolated 9 V converter,
+and D11 feeds that into VIN_PROTECTED. The transformer in U15 leaves no return
+path to VBUS, D11 stops the vehicle rail reaching U15, and U13 blocks J1.
 """
 JX = 71.5
 HOST_GND = "USB_GND"
 HOST_VBUS = "USB_VBUS"
 HOST_VDD = "USB_3V3"
+# Host copper on both inner planes. The tail holds Q5, the right arm U15 pins 1 and 2.
+ISLAND = [(56, 1), (85, 1), (85, 7.7), (79.2, 7.7), (79.2, 19.9), (71, 19.9),
+          (71, 12), (56, 12)]
 
 
 def add(part, cap, res):
     v, g = "V3V3", "GND"
     cap(5, v, g, 63.915, 14.2)
-    cap(6, v, g, 68, 14.55, 0, "22uF", "Capacitor_SMD:C_1206_3216Metric")
-    res(2, "10k", "EN", v, 72.25, 14)
-    cap(7, "EN", g, 72.25, 15.85, 0, "1uF")
+    cap(6, v, g, 67.7, 14.55, 0, "22uF", "Capacitor_SMD:C_1206_3216Metric")
+    res(2, "10k", "EN", v, 72.5, 24.2)
+    cap(7, "EN", g, 69, 24.2, 180, "1uF")
     res(3, "10k", "BOOT_N", v, 44.6, 34.8, 90)
     for i, (net, tag) in enumerate((("EN", "RESET"), ("BOOT_N", "BOOT"))):
         part(f"SW{i+1}", tag, "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
-             [net, g], 81.25, 5.0+10.3*i, 90, "A B", "TS-1187A-B-A-B")
-    res(4, "220", v, "LED_ACT", 69, 19)
+             [net, g], 87.3, 12.6+9.0*i, 90, "A B", "TS-1187A-B-A-B")
+    res(4, "220", v, "LED_ACT", 69, 22.3)
     part("D4", "LOG", "LED_SMD:LED_0805_2012Metric", ["ACT_N", "LED_ACT"],
-         73, 19, 180, "K A", "KT-0805G")
+         73, 22.3, 180, "K A", "KT-0805G")
 
     usb = {a: HOST_VBUS for a in ("A4", "A9", "B4", "B9")}
     usb.update({a: HOST_GND for a in ("A1", "A12", "B1", "B12", "SH")})
@@ -50,10 +57,29 @@ def add(part, cap, res):
     cap(18, v, g, 47.25, 8.15, 180, value="1uF")
     cap(19, v, g, 47.25, 10.8, 180, value="1uF")
 
+    # USB supply. U15 must not be hot plugged, so R26 and C21 turn Q5 on over
+    # several ms. Its body diode only points from C20 back to VBUS.
+    part("Q5", "AO3401A", "Package_TO_SOT_SMD:SOT-23", ["USB_GATE", HOST_VBUS, "USB_SW"],
+         72.9, 14.9, 90, "G S D", "AO3401A")
+    cap(21, "USB_GATE", HOST_VBUS, 72.9, 17.9, value="1uF")
+    res(26, "10k", HOST_GND, "USB_GATE", 75.9, 18.0, -90)
+    cap(20, "USB_SW", HOST_GND, 75.9, 14.5, -90, "10uF", "Capacitor_SMD:C_0805_2012Metric")
+    part("U15", "B0509S-3WR2", "Converter_DCDC:Converter_DCDC_muRata_CRE1xxxxxxSC_THT",
+         {"1": "USB_SW", "2": HOST_GND, "4": g, "6": "VUSB_ISO"}, 83.3, 3.0, -90,
+         {"1": "VIN", "2": "GND", "4": "0V", "6": "+VO"})
+    cap(22, "VUSB_ISO", g, 82.35, 22.0, 180, "10uF", "Capacitor_SMD:C_0805_2012Metric")
+    # U15 is unregulated and wants 5 to 10% of its 3 W rating as a minimum load.
+    for i, y in ((27, 24.15), (28, 26.45)):
+        part(f"R{i}", "1k", "Resistor_SMD:R_1206_3216Metric", ["VUSB_ISO", g],
+             81.8, y, 180, mpn="1k 1% 1206")
+    part("D11", "B5819W", "Diode_SMD:D_SOD-123", ["VIN_PROTECTED", "VUSB_ISO"],
+         81.7, 28.75, 0, "K A", "B5819W SL")
+
 
 def plane_outline(w, h, inset=1):
     """Cut the USB island out of *every* vehicle-side plane."""
-    return [(inset, inset), (55, inset), (55, 13), (78, 13), (78, inset),
+    return [(inset, inset), (55, inset), (55, 13), (70, 13), (70, 20.9), (80.2, 20.9),
+            (80.2, 8.7), (86, 8.7), (86, inset),
             (w-inset, inset), (w-inset, h-inset), (inset, h-inset)]
 
 
@@ -70,12 +96,12 @@ def lock(board):
         zone.SetPadConnection(k.ZONE_CONNECTION_FULL)
         poly = zone.Outline()
         poly.NewOutline()
-        for x, y in ((56, 1), (77, 1), (77, 12), (56, 12)):
+        for x, y in ISLAND:
             poly.Append(mm(x), mm(y))
         b.Add(zone)
-    text("RESET", 81.25, 10.7, .85)
-    text("BOOT", 81.25, 19.65, .85)
-    text("LOG", 75.95, 19, .85)
+    text("RESET", 87.3, 17.1, .8)
+    text("BOOT", 87.3, 26.3, .8)
+    text("LOG", 75.95, 22.3, .85)
     text("USB", 63.3, 1.1, .8)
 
     join("R23", 1, "U3", 7, width=.22)
@@ -84,6 +110,8 @@ def lock(board):
         escape("C5", 1, x, y)
         next(t for t in b.GetTracks() if not isinstance(t, k.PCB_VIA)
              and t.GetEnd() == p(x, y)).SetWidth(mm(.50))
+
+    escape("C6", 2, 69.175, 16.15)
 
     # Fixed data pairs, with series resistors next to the isolator.
     for pin, resistor, y in ((7, 7, 2.9), (6, 8, 4.6), (10, 9, 2.9), (11, 10, 4.6)):
@@ -134,3 +162,25 @@ def lock(board):
     join("U14", 13, "U14", 14, width=.35)
     join("U14", 14, "C18", 1, width=.35)
     join("U14", 16, "C19", 1, width=.35)
+
+    # USB supply, soft start and converter input.
+    def run(net, width, *points):
+        for a, c in zip(points, points[1:]):
+            track(net, p(*a), p(*c), width, k.F_Cu, True)
+    join("Q5", 1, "C21", 1, [(71.95, 17.6)], .25)
+    join("Q5", 2, "C21", 2, [(73.85, 17.6)], .5)
+    join("C21", 1, "R26", 2, [(72.125, 19.0), (75.725, 19.0)], .25)
+    for x, y in ((74.75, 16.5), (74.75, 17.35)):
+        escape("Q5", 2, x, y)
+        next(t for t in b.GetTracks() if not isinstance(t, k.PCB_VIA)
+             and t.GetEnd() == p(x, y)).SetWidth(mm(.4))
+    join("Q5", 3, "C20", 1, [(75.5, 13.95)], .7)
+    join("C20", 2, "R26", 1, width=.4)
+    escape("C20", 2, 77.25, 15.45)
+    escape("R26", 1, 77.25, 17.175)
+    join("C20", 1, "U15", 1, [(76.55, 13.55), (77.95, 12.15), (77.95, 3.9), (78.85, 3.0)], 1)
+    # Isolated 9 V down the pin side of U15, then through D11.
+    join("U15", 6, "C22", 1, width=.6)
+    join("C22", 1, "R27", 1, width=.6)
+    join("R27", 1, "R28", 1, width=.6)
+    join("R28", 1, "D11", 2, [(83.35, 27.2)], .6)

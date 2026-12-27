@@ -4,13 +4,13 @@ from html import escape
 
 from bus_sheets import can, lin
 from check_sheets import check_html, expected_design
-from host_sheets import startup, storage, usb
+from host_sheets import startup, storage, usb, usb_power
 from power_sheets import power_sheets
 from schlib import ROOT, Sheet, text, references
 
 
 def overview():
-    s = Sheet("overview", 0, "Rev F bus logger", 618,
+    s = Sheet("overview", 0, "Rev G bus logger", 655,
               "Select a block to open its circuit. Each drawing shows only the pins used for that function. "
               "A repeated designator refers to the same part. Dots join wires, bridges cross them, crosses mark unused pins "
               "and matching flags connect separated lines.")
@@ -47,10 +47,13 @@ def overview():
     block("rails", 2, 24, 213, "Generate the rails", "TP1–TP4 · 5 V and 3.3 V")
     block("startup", 3, 474, 40, "ESP32-S3", "U3 · ESPS3-32E-N16R8", True)
     block("usb", 4, 24, 365, "USB-C data", "J6 · ESD and isolation")
+    block("usbpower", 10, 24, 490, "Power from USB", "U15 · isolated, one way")
     block("storage", 5, 463, 490, "Write to microSD", "J7 · clock, data and detect")
     arrow(161, 142, 161, 213, "VIN_PROTECTED", True)
     arrow(298, 264, 474, 264, "3.3 V", True)
     arrow(298, 389, 474, 389, "D+ / D−")
+    arrow(161, 467, 161, 490, "", True)
+    s.wires.append('<polyline class="w r" points="24,541 9,541 9,264 24,264" marker-end="url(#power)"/>')
     arrow(600, 416, 600, 490, "SDMMC")
     for i, (title, detail, signal) in enumerate([
             ("CAN 1 · FD or Classic", "J2 · MCP2518FD, TJA1051", "SPI A"),
@@ -65,9 +68,9 @@ def overview():
         s.wires.append(f'<polyline class="w" points="726,{yy} 818,{yy} 818,{base} 902,{base}" '
                        'marker-start="url(#flow)" marker-end="url(#flow)"/>')
         s.t("net", 773, yy-10, signal, "middle")
-    s.t("rail", 29, 526, "Power rails")
-    s.t("net", 29, 555, "Signal paths")
-    s.t("note", 29, 584, "J1 is the sole return. USB floats.")
+    s.t("rail", 29, 613, "Power rails")
+    s.t("net", 150, 613, "Signal paths")
+    s.t("note", 29, 637, "J1 is the sole vehicle return. USB floats.")
     s.t("note", 902, 552, "Use J2 or J4 for CAN FD.")
     s.t("note", 902, 576, "LIN uses the protected input.")
     return s
@@ -84,7 +87,7 @@ def section(sheets, i):
         links.append(f'<a href="#{sheets[i+1].sid}">Next →</a>')
     shortcuts = ""
     if not i:
-        names = ("12 V", "Rails", "Reset", "USB", "microSD", "CAN 1", "CAN 2", "CAN 3", "LIN")
+        names = ("12 V", "Rails", "Reset", "USB", "microSD", "CAN 1", "CAN 2", "CAN 3", "LIN", "USB power")
         jumps = [f'<a href="#{sheet.sid}">{name}</a>' for name, sheet in zip(names, sheets[1:], strict=True)]
         shortcuts = '<nav class="jump" aria-label="Jump to circuit">' + "".join(jumps) + "</nav>"
     refs = references(s.refs) if i else "Select a circuit"
@@ -92,18 +95,18 @@ def section(sheets, i):
 <div class="tb"><span class="no">{s.no:02d}</span><h3>{escape(s.title)}</h3><span class="refs">{refs}</span></div>
 {shortcuts}<figure class="sch"><div class="scroll">{s.svg()}</div>
 <figcaption>{escape(s.caption)}</figcaption></figure>
-<footer><span>BUS LOGGER / REV F &nbsp; · &nbsp; SHEET {i:02d}</span><nav>{''.join(links)}</nav></footer>
+<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET {i:02d}</span><nav>{''.join(links)}</nav></footer>
 </section>"""
 
 
 def main():
-    sheets = [overview(), *power_sheets(Sheet), startup(), usb(), storage(), can(1), can(2), can(3), lin()]
+    sheets = [overview(), *power_sheets(Sheet), startup(), usb(), storage(), can(1), can(2), can(3), lin(), usb_power()]
     assert all(i == sheet.no for i, sheet in enumerate(sheets))
     css = (ROOT / "gen/sheets.css").read_text()
     body = "\n".join(section(sheets, i) for i in range(len(sheets)))
     html = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rev F bus logger · Circuit schematics</title>
+<title>Rev G bus logger · Circuit schematics</title>
 <style>{css}</style></head><body><main>
 {body}
 </main></body></html>

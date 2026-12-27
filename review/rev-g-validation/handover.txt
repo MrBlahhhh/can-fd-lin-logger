@@ -1,0 +1,12 @@
+infΩ Rsw=0.15 Vrev=0.01 dt=4e-08 -> IN=8.684109V OUT=8.684163V U15=9.090617V Δmin=-0.053mV, reverse path active=True
+1000Ω Rsw=0.15 Vrev=0.01 dt=4e-08 -> IN=8.658856V OUT=8.660208V U15=9.070136V Δmin=-1.352mV, reverse path active=True
+100Ω Rsw=0.15 Vrev=0.01 dt=4e-08 -> IN=0.165148V OUT=8.685136V U15=9.091449V Δmin=-10.050mV, reverse path active=False
+infΩ Rsw=0.25 Vrev=0.005 dt=4e-08 -> IN=8.684073V OUT=8.684162V U15=9.090617V Δmin=-0.089mV, reverse path active=True
+1000Ω Rsw=0.25 Vrev=0.005 dt=4e-08 -> IN=8.657957V OUT=8.660210V U15=9.070138V Δmin=-2.254mV, reverse path active=True
+100Ω Rsw=0.25 Vrev=0.005 dt=4e-08 -> IN=0.165001V OUT=8.685136V U15=9.091449V Δmin=-5.241mV, reverse path active=False
+infΩ Rsw=0.15 Vrev=0.01 dt=2e-08 -> IN=8.684109V OUT=8.684163V U15=9.090617V Δmin=-0.053mV, reverse path active=True
+1000Ω Rsw=0.15 Vrev=0.01 dt=2e-08 -> IN=8.658856V OUT=8.660208V U15=9.070136V Δmin=-1.352mV, reverse path active=True
+100Ω Rsw=0.15 Vrev=0.01 dt=2e-08 -> IN=0.165169V OUT=8.685136V U15=9.091449V Δmin=-10.032mV, reverse path active=False
+infΩ Rsw=0.25 Vrev=0.005 dt=2e-08 -> IN=8.684073V OUT=8.684162V U15=9.090617V Δmin=-0.089mV, reverse path active=True
+1000Ω Rsw=0.25 Vrev=0.005 dt=2e-08 -> IN=8.657957V OUT=8.660210V U15=9.070138V Δmin=-2.254mV, reverse path active=True
+100Ω Rsw=0.25 Vrev=0.005 dt=2e-08 -> IN=0.165019V OUT=8.685136V U15=9.091449V Δmin=-5.045mV, reverse path active=False

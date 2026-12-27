@@ -1,6 +1,8 @@
 # ESP32-S3 CAN FD and LIN logger · Rev G
 
-A 92 × 64 mm four-layer prototype for simultaneous logging and controlled transmission on two CAN FD channels, one Classical CAN channel and one LIN bus. Storage is one-bit microSD. USB-C provides isolated full-speed data and can power the board by itself. Nothing flows back from the vehicle to the USB port.
+A 92 × 64 mm four-layer prototype for simultaneous logging and controlled transmission on two CAN FD channels, one Classical CAN channel and one LIN bus. Storage is one-bit microSD. USB-C provides isolated full-speed data and can power the board by itself. The circuit isolates the laptop from vehicle power.
+
+**Review before ordering.** The [Rev G validation report](review/rev-g-validation/README.md) identifies a possible USB feed to the vehicle input after J1 is disconnected, USB current limits and assembly temperature questions. The predicted 8.7 V is at J1. The laptop port has no identified sustained vehicle-power path. Both directions need bench tests.
 
 **Do not use Rev E firmware or wire the connectors from a Rev E drawing.** The old CAN listen setting now enables all three transmitters. The extra bus returns are gone. This revision has passed offline checks only. This repository contains hardware and design tools. No firmware or measured road performance is included.
 
@@ -12,7 +14,7 @@ For the interactive view, extract the ZIP and open `review/schematic.html` in a 
 
 ## What changed
 
-- **USB powers the logger.** Q5 soft-starts VBUS into U15, an isolated 5 V to 9 V converter, and D11 feeds that into the protected rail. When the vehicle supply is live it sits above 9 V and takes the load. U15's transformer and D11 keep vehicle power off VBUS, and U13 keeps USB power off J1. The two grounds stay separate.
+- **USB powers the logger.** Q5 soft-starts VBUS into U15, an isolated 5 V to 9 V converter, and D11 feeds that into the protected rail. A nominal 12 V vehicle supply normally carries the load. U15's transformer and D11 isolate VBUS from vehicle power. U13 may stay on at light reverse current when the vehicle supply is removed. The two grounds stay separate.
 - **USB alone is limited to 3 W.** Logging draws about 0.43 A from the port. Wi-Fi, CAN transmit and heavy card writes together exceed the limit, so firmware must hold them back. See the [USB load table](review/THERMAL.md#running-from-usb-alone).
 - J1.4 is the only intended vehicle return. CAN and LIN have no ground wire at the logger plugs. The ADuM3160 keeps the USB host and its shield off the logger ground. [Fault analysis](review/FAULTS.md) covers remaining risks, including a second chassis connection.
 - Each CAN transmit enable now has an inverting MOSFET and a gate pulldown. Power-up low pulses on GPIO12–14 keep the TJA1051 silent. LIN needs separate wake and transmit commands. The [startup review](review/STARTUP.md) covers boot straps, memory pins, reset and retained states.

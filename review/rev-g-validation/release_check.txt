@@ -1,0 +1,3 @@
+release/Rev-G/rev-g-fit-U3-yourself.zip 122 placements 44 BOM lines 12 CAM files verified
+release/Rev-G/rev-g-full.zip 123 placements 45 BOM lines 12 CAM files verified
+Only differing manufacturing layer ['bus-logger-F_Paste.gtp']

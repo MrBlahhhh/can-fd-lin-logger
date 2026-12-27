@@ -1,0 +1,3 @@
+Web widths [4.85, 4.2, 4.2, 1.15]
+5 matched, 20 cross-port and 25 inverted blocked/accepted as intended; 4.10 mm nose stand-off when leading key hits panel.
+Seven STL meshes have closed, paired edges.

@@ -2,6 +2,8 @@
 
 **Quote prototype only.** These are design checks and numerical models. There is no physical board, firmware acceptance, operating temperature rating, immunity result or vehicle qualification. The main remaining risks are additional chassis connections, startup and recovery, hot operation, and actual RF performance.
 
+See the [independent Rev G review](rev-g-validation/README.md) for source handover, USB current, powered wiring faults, dual-source heat and factory reflow limits.
+
 ## Reproducibility
 
 The checked PCB SHA-256 is `645ebc9941f9c1e535205d7c6f031a5f5d49d1409d6b2b9f65584405f9d29cc4`. Use the [rebuild instructions](../README.md#reproduce-the-checks) with KiCad 10.0.8. Design changes belong in the generators as well as the editable files.

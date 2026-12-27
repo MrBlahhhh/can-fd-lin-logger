@@ -1,0 +1,18 @@
+45 codes, 123 placements, 392 SMT and 31 manual joints per full board.
+Qty  Tier       Fit at home   JLC       Loose ICs   With spring plugs    Each
+  2  Economic   None          155.55        0.00             161.84    80.92
+  2  Standard   None          192.21        0.00             198.49    99.25
+  2  Economic   U3            142.09       10.36             158.74    79.37
+  2  Economic   U3 U14        128.71       20.75             155.75    77.87
+  3  Economic   None          184.65        0.00             194.08    64.69
+  3  Standard   None          221.30        0.00             230.73    76.91
+  3  Economic   U3            165.99       15.54             190.96    63.65
+  3  Economic   U3 U14        147.45       31.13             188.01    62.67
+  5  Economic   None          239.86        0.00             253.73    50.75
+  5  Standard   None          276.52        0.00             290.39    58.08
+  5  Economic   U3            210.82       25.90             250.59    50.12
+  5  Economic   U3 U14        181.96       51.88             247.71    49.54
+ 10  Economic   None          359.67        0.00             382.90    38.29
+ 10  Standard   None          396.34        0.00             419.57    41.96
+ 10  Economic   U3            312.01       44.37             379.61    37.96
+ 10  Economic   U3 U14        263.66       89.97             376.85    37.68

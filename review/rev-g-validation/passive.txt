@@ -1,0 +1,3 @@
+Card 60 mA, 200 mA ESP, silent estimate 1.591 W on U15, 386.8 mA VBUS
+Card 200 mA, 200 mA ESP, silent estimate 2.166 W on U15, 523.8 mA VBUS
+Card 450 mA, 200 mA ESP, silent estimate 3.194 W on U15, 768.5 mA VBUS

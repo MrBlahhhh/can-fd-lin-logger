@@ -38,10 +38,10 @@ USB feeds the same VIN_PROTECTED rail, downstream of U13. Each boundary has its 
 | Unwanted path | What stops it |
 |---|---|
 | Vehicle 12 V into VBUS | U15's transformer has no return path for power. D11 also blocks the rail from U15's output. |
-| USB power out of J1 | U13 blocks current from output to input. |
+| USB power out of J1 | U13 must reach its reverse trip threshold. A [lightly loaded input can remain energized](rev-g-validation/README.md) after unplugging a live feed. |
 | Vehicle ground onto the USB shell or ground | U15 and U14 keep the grounds apart. |
 
-- **Who carries the load.** U15 makes about 9 V, or 8.6 V after D11. A healthy vehicle feed sits above that, so D11 turns off. U13 can hold on down to 7.6 V. With USB connected, D11 picks up the load somewhere near 9 V and the logger rides through a crank that would otherwise reset it.
+- **Who carries the load.** U15 makes about 9 V, or 8.6 V after D11. A healthy vehicle feed sits above that, so D11 turns off. U13 can hold on down to 7.6 V. With USB connected, D11 may pick up the load near 9 V. Measure crossover and rail minima under load before relying on crank ride-through.
 - **Unloaded output.** With D11 off, U15 only sees R27 and R28, about 5% of its rating. Its data sheet asks for 5–10%. D11's leakage flows through the same resistors and can't lift VUSB_ISO much. C22 is rated 25 V.
 - **D11 margin.** The 26.22 V worst modeled pulse below leaves 14 V on the 40 V diode.
 - **Hot plugging.** The data sheet rules out plugging U15's input live. R26 and C21 ramp Q5 with a 10 ms time constant. VBUS sees about 2 µF at attach, plus C20 once Q5 opens up. A plug bounced faster than C21 discharges gets a harder start. Scope VBUS and USB_SW on repeated fast replugs.

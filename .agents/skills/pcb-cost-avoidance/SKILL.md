@@ -9,7 +9,7 @@ Apply project requirements first. Preserve function, electrical margins, protect
 
 Prefer JLCPCB assembling the entire board, including through-hole parts. Lead with the lowest total cost for complete assembly and use the cheaper eligible assembly tier. Show selective hand installation when it produces substantial savings, with the batch and per-board difference, loose parts, tools, effort and risks. Identify anything JLCPCB cannot fit. No fixed savings threshold is implied.
 
-Design for the required result. Always look beyond the initial manufacturer and the original implementation. Rerouting and new footprints are welcome. Compare alternative suppliers, ready-made modules, different circuit architectures and discrete or integrated parts. For in-cabin installations, suitable non-automotive parts are acceptable after checking actual operating and storage temperature, transients, protection, reliability and margins. Do not assume this exception applies under the hood or where a qualification is required.
+Design for the required result. Always look beyond the initial manufacturer and the original implementation. Rerouting, new footprints and firmware rewrites are welcome. Account for development cost, compatibility, migration and retesting when firmware changes. Compare alternative suppliers, ready-made modules, different circuit architectures and discrete or integrated parts. For in-cabin installations, suitable non-automotive parts are acceptable after checking actual operating and storage temperature, transients, protection, reliability and margins. Do not assume this exception applies under the hood or where a qualification is required.
 
 ## Before choosing parts
 

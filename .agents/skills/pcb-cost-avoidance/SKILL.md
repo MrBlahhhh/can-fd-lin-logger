@@ -7,6 +7,10 @@ description: Use on every new PCB, board revision, circuit design, BOM review, p
 
 Apply project requirements first. Preserve function, electrical margins, protection, firmware compatibility, reliability and fit. A cost target never authorizes a purchase, a reduction in protection or publication of private inventory.
 
+Prefer JLCPCB assembling the entire board, including through-hole parts. Lead with the lowest total cost for complete assembly and use the cheaper eligible assembly tier. Show selective hand installation when it produces substantial savings, with the batch and per-board difference, loose parts, tools, effort and risks. Identify anything JLCPCB cannot fit. No fixed savings threshold is implied.
+
+Design for the required result. Always look beyond the initial manufacturer and the original implementation. Rerouting and new footprints are welcome. Compare alternative suppliers, ready-made modules, different circuit architectures and discrete or integrated parts. For in-cabin installations, suitable non-automotive parts are acceptable after checking actual operating and storage temperature, transients, protection, reliability and margins. Do not assume this exception applies under the hood or where a qualification is required.
+
 ## Before choosing parts
 
 1. Recall relevant project decisions in Agentmemory when available. Search the owner's parts warehouse first by function, specifications and aliases. Use parts_find or the parts CLI. Honor inventory warnings, location and unverified order counts. Separate on-hand cash savings from replacement cost. If access is unavailable, identify the missing evidence.

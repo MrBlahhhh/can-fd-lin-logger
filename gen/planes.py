@@ -63,7 +63,7 @@ def connect(B,FPS,NETS,track,skip=()):
                         # on its own net. Thermal vias belong to the library.
                         margin=.72 if q.GetNetname() in ['VIN_PROTECTED','VBAT_IN','VBAT_FUSED'] else .52
                         if recthit(v,v,box,margin):blocked=True;break
-                        if q.GetNetname()!=net and q.IsOnLayer(layer) and recthit(pos,v,box,margin-(.215 if ref in ('U5','U6','U7','J6') else .19)):blocked=True;break
+                        if q.GetNetname()!=net and q.IsOnLayer(layer) and recthit(pos,v,box,margin-(.215 if ref=='J6' else .19)):blocked=True;break
                     if blocked:continue
                     for onet,oa,ob,olayer in obstacles:
                         # 0.6 mm vias: 0.62 apart on one net; another net also needs the 0.2 mm clearance.
@@ -76,5 +76,5 @@ def connect(B,FPS,NETS,track,skip=()):
                 if best:break
             if best is None:missing.append(ref+'.'+p.GetNumber());continue
             xy=k.VECTOR2I(MM(best[0]),MM(best[1]));v=k.PCB_VIA(B);v.SetPosition(xy);v.SetWidth(MM(.6));v.SetDrill(MM(.3));v.SetViaType(k.VIATYPE_THROUGH);v.SetLayerPair(k.F_Cu,k.B_Cu);v.SetNet(NETS[net]);v.SetLocked(True);B.Add(v)
-            track(net,p.GetPosition(),xy,.2 if ref in ('U5','U6','U7','J6') else .25,layer,True);obstacles.append((net,pos,best,layer))
+            track(net,p.GetPosition(),xy,.2 if ref=='J6' else .25,layer,True);obstacles.append((net,pos,best,layer))
     print('Plane escapes:',len(obstacles),'unescaped:',','.join(missing))

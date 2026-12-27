@@ -65,16 +65,16 @@ def usb():
         ("r", 367, "A5", "CC1"), ("r", 430, "B5", "CC2"),
         ("r", 133, "A8,B8", "SBU"), ("b", 53, "A1,A12,B1,B12,SH", "GND")])
     s.gnd(95, 534)
-    s.ic("U4", 490, 204, 176, 216, [
-        ("t", 88, 5, "VBUS"), ("l", 70, 3, "IO2"), ("r", 70, 4, "IO2"),
-        ("l", 150, 1, "IO1"), ("r", 150, 6, "IO1"), ("b", 88, 2, "GND")],
-        label=(578, 306))
-    s.gnd(578, 440)
+    s.ic("U4", 490, 150, 176, 90, [
+        ("t", 88, 5, "VBUS"), ("r", 45, 2, "GND"),
+        ("b", 36, "3,4", "IO2, IO3"), ("b", 140, "1,6", "IO1, IO4")], label=(560, 190))
+    s.w("GND", (686, 195), (704, 195))
+    s.gnd(704, 195)
     s.ic("U3", 1008, 49, 144, 355, [
         ("l", 65, 4, "IO4"), ("l", 225, 14, "IO20"), ("l", 305, 13, "IO19")],
         title="ESP32-S3")
     s.w("USB_VBUS", (214, 114), (688, 114))
-    s.w("USB_VBUS", (578, 114), (578, 184))
+    s.w("USB_VBUS", (578, 114), (578, 130))
     s.dot("USB_VBUS", 578, 114)
     s.t("rail", 373, 104, "USB_VBUS")
     s.two("R7", 718, 114, "h")
@@ -86,20 +86,22 @@ def usb():
     s.t("net", 881, 104, "VBUS_MON")
     for i, name in enumerate(["DP", "DM"]):
         y = 274+i*80
-        s.w(name+"_PORT", (214, y), (470, y))
+        s.w(name+"_PORT", (214, y), (780, y))
+        x = 526+i*104
+        s.w(name+"_PORT", (x, 260), (x, y))
+        s.dot(name+"_PORT", x, y)
         s.t("net", 335, y-10, name+"_PORT")
-        s.w(name+"_ESD", (686, y), (780, y))
-        s.t("net", 707, y-10, name+"_ESD")
         s.two(f"R{9+i}", 810, y, "h")
         s.w("USB_"+name, (840, y), (988, y))
         s.t("net", 890, y-10, "USB_"+name)
+    s.crossover(630, 274)
     for i, x in enumerate([407, 288]):
         y = 416+i*63
         s.w(f"CC{i+1}", (214, y), (x, y), (x, 491))
         s.two(f"R{5+i}", x, 521)
         s.gnd(x, 551)
     s.t("sub", 690, 484, "Native USB 2.0")
-    s.t("note", 690, 512, "U4 clamps both data lines. Each line has 33 Ω in series.")
+    s.t("note", 690, 512, "Each data line uses two channels of U4 and has 33 Ω in series.")
     s.t("note", 690, 536, "USB_VBUS does not supply the 5 V or 3.3 V rail.")
     return s
 

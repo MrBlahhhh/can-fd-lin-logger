@@ -54,7 +54,7 @@ def shuffle_nets(dsn,seed):
     return head+''.join(t+g for t,g in zip(texts,gaps+['']))+tail
 
 path=ROOT/(NAME+'.kicad_pcb');B=k.LoadBoard(str(path));pro=ROOT/(NAME+'.kicad_pro');keep=pro.read_text()
-HAND_ROUTED={"USB_DP","USB_DM","DM_PORT","DP_PORT","DP_ESD","DM_ESD"}
+HAND_ROUTED={"USB_DP","USB_DM","DM_PORT","DP_PORT"}
 def drop(uuids):
     """Delete the board file's segments, arcs and vias with these uuids, by text."""
     uuids=set(uuids)
@@ -86,7 +86,7 @@ if sys.argv[1]=='export':
     # pin escapes stay in the source PCB; no pass-throughs or vias.
     exclusions = ""
     for layer in ("F.Cu","B.Cu"):
-        for x,y,r,b in ((8.58,6.39,22.58,13.89),(9.74,17.38,21.34,25.0)):
+        for x,y,r,b in ((9.74,7.95,21.34,16.55),(9.74,17.38,21.34,25.0)):
             exclusions+=f'    (keepout "" (rect {layer} {x*1000:.0f} {-b*1000:.0f} {r*1000:.0f} {-y*1000:.0f}))\n'
     s = s.replace("    (boundary",exclusions+"    (boundary",1)
     # Freerouting 1.9 is deterministic, and at this density the order it

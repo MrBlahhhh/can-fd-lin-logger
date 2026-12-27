@@ -145,10 +145,11 @@ class Sheet:
                              "M6 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"))
             body.append(path("M-9 9H9m-9 0v6" if ref.startswith("SW") else "M-7 -2L8 -13"))
         elif ref == "D8":
-            # PESD1LIN Table 2. Two different cathodes, joined anodes.
-            assert direction == "u"
+            # One line of PESD2CANFD24V. Pin 1 is the bus, pin 3 the common.
             body += [path("M-30 0H-13M-17 -10h4v20h4M-12 0H12M13 0H30M9 -10h4v20h4"),
-                     path("M-12 0L-2 -8V8ZM12 0L2 -8V8Z", "f")]
+                     path("M-12 0L-2 -8V8ZM12 0L2 -8V8Z", "f"),
+                     path("M-4 -27l8 8m0 -8l-8 8", "nc")]
+            pins = [pins[0], (3, *pins[1][1:]), (2, x+23*dy, y-23*dx)]
         elif ref == "D2":
             body.append(path("M-30 0H-10M10 0H30M-4 -10h4v20h4"))
             body.append(path("M-10 -8V8L0 0ZM10 -8V8L0 0Z", "f"))
@@ -166,7 +167,7 @@ class Sheet:
             if ref == "D9":
                 body.append("</g>")
             if ref == "D9":
-                pins[1] = (3, x+30*dx, y+30*dy)
+                pins[1:] = [(3, x+30*dx, y+30*dy)]
                 pins.append((2, x+23*dy, y-23*dx))
                 body.append(path("M-4 -27l8 8m0 -8l-8 8", "nc"))
         else:
@@ -175,7 +176,7 @@ class Sheet:
                      text("val", a, b+16, title or value(ref), anchor)])
         if ref in {"D8", "D9"}:
             for pin, px, py in pins:
-                if ref == "D9" and pin == 2:
+                if pin == 2:
                     body.append(text("pn", px, py-10, pin, "middle"))
                 else:
                     body.append(text("pn", px-8, py+(11 if py < y else -4), pin, "end"))

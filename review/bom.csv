@@ -1,53 +1,51 @@
 Manufacturer part or specification,Value,Footprint,Fit,Quantity,References
 0468002.NRHF,2A T 63V,Fuse:Fuse_1206_3216Metric,fit,1,F1
 100k 1% 0603,100k,Resistor_SMD:R_0603_1608Metric,fit,1,R7
-100nF X7R 50V,100nF,Capacitor_SMD:C_0603_1608Metric,fit,16,C13 C5 C8 C107 C101 C102 C103 C207 C201 C203 C307 C301 C302 C303 C10 C407
-10k 1% 0603,10k,Resistor_SMD:R_0603_1608Metric,fit,26,R21 R22 R2 R3 R11 R12 R13 R14 R15 R16 R103 R104 R105 R101 R102 R203 R204 R205 R303 R304 R305 R301 R302 R403 R404 R405
-10uF X7R 10V,10uF,Capacitor_SMD:C_0805_2012Metric,fit,4,C9 C104 C204 C304
+100nF X7R 50V,100nF,Capacitor_SMD:C_0603_1608Metric,fit,12,C13 C5 C8 C101 C103 C102 C201 C203 C301 C303 C302 C10
+10k 1% 0603,10k,Resistor_SMD:R_0603_1608Metric,fit,22,R21 R22 R2 R3 R11 R12 R13 R14 R15 R16 R103 R104 R101 R102 R203 R204 R303 R304 R301 R302 R403 R404
+10uF X5R 25V,10uF,Capacitor_SMD:C_0805_2012Metric,fit,4,C9 C104 C204 C304
 120R 1% 0.25W 1206,120R,Resistor_SMD:R_1206_3216Metric,fit,3,R106 R206 R306
 12k 1% 0603,12k,Resistor_SMD:R_0603_1608Metric,fit,1,R20
 130k 1% 0603,130k,Resistor_SMD:R_0603_1608Metric,fit,2,R19 R8
-1844210,,"LoggerEdge:PhoenixContact_MC_1,5_2-G-3.5_1x02_P3.50mm_Horizontal_Edge",fit,1,J5
-1844223,,"LoggerEdge:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal_Edge",fit,3,J2 J3 J4
-1844236,,"LoggerEdge:PhoenixContact_MC_1,5_4-G-3.5_1x04_P3.50mm_Horizontal_Edge",fit,1,J1
 18pF C0G 50V,18pF,Capacitor_SMD:C_0603_1608Metric,fit,4,C105 C106 C305 C306
-1k 1% 0.5W 2010,1k,Resistor_SMD:R_2010_5025Metric,fit,1,R406
-1uF X7R 10V,1uF,Capacitor_SMD:C_0603_1608Metric,fit,1,C7
+1k 1% 0.25W 1206,1k,Resistor_SMD:R_1206_3216Metric,fit,1,R406
+1uF X5R 50V,1uF,Capacitor_SMD:C_0603_1608Metric,fit,2,C14 C7
 2.54mm 1x02 header (ship open),,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,fit,4,JP1 JP2 JP3 JP4
 220 1% 0603,220,Resistor_SMD:R_0603_1608Metric,fit,3,R1 R23 R4
 220pF X7R 50V,220pF,Capacitor_SMD:C_0603_1608Metric,fit,1,C11
 22uF 50V 105C SMD Al 6.3x5.8,22uF,Capacitor_SMD:CP_Elec_6.3x5.8,fit,1,C15
-22uF X7R 10V,22uF,Capacitor_SMD:C_1206_3216Metric,fit,3,C2 C4 C6
+22uF X5R 25V,22uF,Capacitor_SMD:C_1206_3216Metric,fit,3,C2 C4 C6
 33 1% 0603,33,Resistor_SMD:R_0603_1608Metric,fit,3,R24 R9 R10
 4.7uF X7R 100V,4.7uF,Capacitor_SMD:C_1210_3225Metric,fit,3,C12 C1 C3
-470nF X7R 50V,470nF,Capacitor_SMD:C_0805_2012Metric,fit,1,C14
 5.1k 1% 0603,5.1k,Resistor_SMD:R_0603_1608Metric,fit,4,R5 R6 R17 R18
-ABM8G-40.000MHZ-18-D2Y-T,40MHz,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,fit,2,Y1 Y3
-"BAS21,215",BAS21,Package_TO_SOT_SMD:SOT-23,fit,1,D9
+AO3400A,AO3400A,Package_TO_SOT_SMD:SOT-23,fit,1,Q1
+BAV70,BAV70,Package_TO_SOT_SMD:SOT-23,fit,1,D9
 DM3AT-SF-PEJM5,,Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5,fit,1,J7
 ESP32-S3-WROOM-1U-N16R8,ESP32-S3-WROOM-1U-N16R8,RF_Module:ESP32-S3-WROOM-1U,fit,1,U3
+K7803-2000R3,K7803-2000R3,Converter_DCDC:Converter_DCDC_RECOM_R-78B-2.0_THT,fit,1,U2
+K7805-1000R3,K7805-1000R3,Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT,fit,1,U1
+KF2EDGR-3.5-2P,,"LoggerEdge:PhoenixContact_MC_1,5_2-G-3.5_1x02_P3.50mm_Horizontal_Edge",fit,1,J5
+KF2EDGR-3.5-3P,,"LoggerEdge:PhoenixContact_MC_1,5_3-G-3.5_1x03_P3.50mm_Horizontal_Edge",fit,3,J2 J3 J4
+KF2EDGR-3.5-4P,,"LoggerEdge:PhoenixContact_MC_1,5_4-G-3.5_1x04_P3.50mm_Horizontal_Edge",fit,1,J1
 KT-0805G,LOG,LED_SMD:LED_0805_2012Metric,fit,1,D4
 KT-0805G,POWER,LED_SMD:LED_0805_2012Metric,fit,1,D3
-MCP251863T-E/9PX,MCP251863,LoggerEdge:VQFN-28-1EP_5x5mm_P0.5mm_EP3.25x3.25mm_NoCenterLand,fit,2,U5 U7
+MCP2518FDT-E/SL,MCP2518FD,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,fit,2,U9 U11
 PCB pad,GND,TestPoint:TestPoint_Pad_D1.5mm,copper,1,TP1
 PCB pad,V3V3,TestPoint:TestPoint_Pad_D1.5mm,copper,1,TP4
 PCB pad,V5,TestPoint:TestPoint_Pad_D1.5mm,copper,1,TP3
 PCB pad,VIN_PROTECTED,TestPoint:TestPoint_Pad_D1.5mm,copper,1,TP2
-"PESD1LIN,115",LIN TVS,Diode_SMD:D_SOD-323,fit,1,D8
-PESD2CANFD24V-T,PESD2CANFD24V,Package_TO_SOT_SMD:SOT-23,fit,3,D5 D6 D7
-SMCJ18A-E3/57T,SMCJ18A,Diode_SMD:D_SMC,fit,1,D10
-SMCJ36CA-E3/57T,SMCJ36CA,Diode_SMD:D_SMC,fit,1,D2
-SN74LVC1G126DBVR,SN74LVC1G126,Package_TO_SOT_SMD:SOT-23-5,fit,4,U9 U10 U11 U12
+PESD2CANFD24V-T,PESD2CANFD24V,Package_TO_SOT_SMD:SOT-23,fit,4,D5 D6 D7 D8
+SMBJ18A,SMBJ18A,Diode_SMD:D_SMB,fit,1,D10
+SMCJ36CA,SMCJ36CA,Diode_SMD:D_SMC,fit,1,D2
+SRV05-4,SRV05-4,Package_TO_SOT_SMD:SOT-23-6,fit,1,U4
 SS36-E3/57T,SS36,Diode_SMD:D_SMC,fit,1,D1
-TJA1051T/3/1J,TJA1051T/3,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,fit,1,U6
+SX32Y040000BC1T001,40MHz,Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm,fit,2,Y1 Y3
+TJA1051T/3/1J,TJA1051T/3,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,fit,3,U5 U6 U7
 TLIN1029ADRQ1,TLIN1029A-Q1,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,fit,1,U8
 TPS26600PWPR,TPS26600,Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3x3mm_ThermalVias,fit,1,U13
 TS-1187A-B-A-B,BOOT,Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A,fit,1,SW2
 TS-1187A-B-A-B,RESET,Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A,fit,1,SW1
-TSR 1-2450,TSR 1-2450,Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT,fit,1,U1
-TSR 2-2433,TSR 2-2433,Converter_DCDC:Converter_DCDC_TRACO_TSR2-xxxx_THT,fit,1,U2
 TYPE-C-31-M-12,,LoggerEdge:USB_C_Receptacle_HRO_TYPE-C-31-M-12_Edge,fit,1,J6
-USBLC6-2SC6,USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,fit,1,U4
-1952283,Phoenix Contact FMC,removable cable plug,harness,1,J1
-1952270,Phoenix Contact FMC,removable cable plug,harness,3,J2 J3 J4
-1952267,Phoenix Contact FMC,removable cable plug,harness,1,J5
+KF2EDGKD-3.5-4P,KEFA push-in spring plug,removable cable plug,harness,1,J1
+KF2EDGKD-3.5-3P,KEFA push-in spring plug,removable cable plug,harness,3,J2 J3 J4
+KF2EDGKD-3.5-2P,KEFA push-in spring plug,removable cable plug,harness,1,J5

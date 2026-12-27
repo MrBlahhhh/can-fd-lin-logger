@@ -1,4 +1,4 @@
-"""Place Rev D and lock the CAN and USB traces before routing remaining signals."""
+"""Place Rev E and lock the CAN and USB traces before routing remaining signals."""
 import os
 import uuid
 from pathlib import Path
@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 import pcbnew as k
 from design import ROOT, PARTS, NAME, BOARD_W as W, BOARD_H as H
 import planes, logo
-from design import CAN_X, CAN_Y, PWR_X, LIN_X, USB_X
+from design import CAN_X, CAN_Y, FD_XY, PWR_X, LIN_X, USB_X
 
 MM=k.FromMM
 P=lambda x,y:k.VECTOR2I(MM(x),MM(y))
@@ -16,7 +16,7 @@ def uid(key):
 B=k.BOARD()
 B.SetCopperLayerCount(4)
 B.GetTitleBlock().SetTitle("Two CAN FD + Classical CAN + LIN  /  bidirectional logger")
-B.GetTitleBlock().SetRevision("D")
+B.GetTitleBlock().SetRevision("E")
 FPDIR=Path(os.environ['KICAD10_FOOTPRINT_DIR'])
 project=ROOT/(NAME+".kicad_pro")
 keep=project.read_text()
@@ -101,12 +101,12 @@ def text(label,x,y,size=1,back=False):
 
 logo.place(B,72,23)
 for label,x,y in [('BOOT',80,10.9),('RESET',71,10.9),('PWR',17,5.1),('LOG',73,16.5),
-                   ('SD',32,24),('USB',57,2.2)]:
+                   ('SD',33.6,23.3),('USB',57,2.2)]:
     text(label,x,y,.85)
-for i,s in enumerate(("G","IN","5V","3V3")): text(s,28+3.7*i,26.25,.8)
+for i,s in enumerate(("G","IN","5V","3V3")): text(s,28+3.7*i,24.75,.8)
 text("2x FD   +   CAN",80,13.4,1.05)
-text("LIN   /   REV D",84,17,1)
-text("2x FD   CAN   LIN     D",23,3,1.25,True)
+text("LIN   /   REV E",84,17,1)
+text("2x FD   CAN   LIN     E",23,3,1.25,True)
 text("OPEN JP1-4 FOR MONITORING",32,12,1,True)
 text("JP1-3   120R      JP4   BIAS",32,15,1,True)
 for cx in CAN_X:
@@ -181,48 +181,43 @@ for i,x in enumerate(CAN_X,1):
     join(f"JP{i}",2,f"R{i}06",1,path((-4.86,5.4475)),.3)
     for n,sig in ((1,-1),(2,1)):
         join(d,n,j,n,path((-.75+sig*.95,10.8),(-.75+sig*1.75,11.6)),.30)
+    # SOIC pin 6 is CANL, 7 is CANH. Branch toward the jumper before the pair
+    # enters the TVS. All three ports share this copper.
+    join(u,6,d,1,path((-1.385,2.185),(-2.4,3.2),(-2.4,6.4),(-1.7,7.1)),.30)
+    join(u,7,d,2,path((-.115,3.1),(.2,3.415)),.30)
+    track(f"CAN{i}_L",P(x-2.4,y+3.2),P(x-5.5,y+3.2),.30,locked=True)
+    track(f"CAN{i}_L",P(x-5.5,y+3.2),pad(f"JP{i}",1).GetPosition(),.30,locked=True)
+    track(f"CAN{i}_H",P(x+.2,y+3.415),pad(f"R{i}06",2).GetPosition(),.30,locked=True)
+    join(u,3,f"C{i}03",1,width=.4)
+    join(u,2,f"C{i}03",2,width=.4)
+    join(u,5,f"C{i}01",1,width=.35)
     if i==2:
-        # SOIC pin 6 is CANL, 7 is CANH. Branch toward the jumper before
-        # the pair enters the TVS, matching the termination on both FD ports.
-        join(u,6,d,1,path((-1.385,2.185),(-2.4,3.2),(-2.4,6.4),(-1.7,7.1)),.30)
-        join(u,7,d,2,path((-.115,3.1),(.2,3.415)),.30)
-        track("CAN2_L",P(x-2.4,y+3.2),P(x-5.5,y+3.2),.30,locked=True)
-        track("CAN2_L",P(x-5.5,y+3.2),pad("JP2",1).GetPosition(),.30,locked=True)
-        track("CAN2_H",P(x+.2,y+3.415),pad("R206",2).GetPosition(),.30,locked=True)
-        join(u,3,"C203",1,width=.4)
-        join(u,2,"C203",2,width=.4)
-        join(u,5,"C201",1,width=.35)
         continue
-    # Dedicated top-side bus paths. The two termination taps remain short.
-    join(u,16,d,1,path((-1,3),(-1.35,3.35),(-2.4,3.35),(-2.4,6.4),(-1.7,7.1)),.23)
-    join(u,17,d,2,path((-.5,3.1),(.2,3.8)),.23)
-    join(u,16,f"JP{i}",1,path((-1,3),(-1.35,3.35),(-2.4,3.35),(-5.5,3.35),(-7.4,5.25)),.22)
-    join(u,17,f"R{i}06",2,path((-.5,3.1),(-.5,3.9625)),.22)
-    # Short, masked return under the VQFN between VSS and the VDD bypass.
-    join(u,7,f"C{i}02",2,path((-1.5,-1.45),(-.85,-.8),(.8,-.8),(2.45,-2.45),(3.9,-2.45)),.20)
-    join(u,26,f"C{i}02",1,width=.23)
-    join(u,28,f"R{i}05",1,path((3.05,-1.5),(3.225,-1.325),(5.1,-1.325),(5.65,-1.875)),.2)
-    track(tx:=f"TXCAN{i}",P(x+5.1,y-1.325),P(x+5.45,y-.975),.2,locked=True)
-    track(tx,P(x+5.45,y-.975),P(x+5.45,y-.375),.2,locked=True)
-    track(tx,P(x+5.45,y-.375),P(x+5.825,y),.2,locked=True)
-    track(tx,P(x+5.825,y),pad(f"U{i+8}",2).GetPosition(),.2,locked=True)
-    join(u,14,f"C{i}01",1,path((-3.075,1.5)),.23)
-    join(u,13,f"C{i}03",1,path((-3.225,1)),.23)
-    # CAN feedback stays local under the package. No exposed center pad.
-    escape(u,11,x-1.05,y+.19)
-    escape(u,1,x+1.5,y-3.45)
-    track(f"RX{i}",P(x-1.05,y+.19),P(x-1.05,y-.9),.20,k.B_Cu,True)
-    track(f"RX{i}",P(x-1.05,y-.9),P(x+1.5,y-3.45),.20,k.B_Cu,True)
-    # Crystal on the controller side, keeping the oscillator loop local.
-    join(u,5,f"Y{i}",1,path((-.5,-3.3),(-1.35,-4.15)),.20)
-    join(u,4,f"Y{i}",3,path((0,-3.6),(-.25,-3.85),(-.25,-5.3)),.2)
-
-    escape(u,3,x+.5,y-1.50)
+    # Crystal below the controller, all on the top layer with no vias.
+    cx,cy=FD_XY[i]
+    m=f"U{i+8}"
+    def local(*ps):
+        return [(cx+dx,cy+dy) for dx,dy in ps]
+    join(m,5,f"Y{i}",3,local((1.27,4.92)),.2)
+    join(m,6,f"Y{i}",1,local((2.54,3.55),(2.92,3.93),(3.75,3.93),(4.1,4.28),(4.1,6.825),(3.625,7.3)),.2)
+    join(f"Y{i}",2,f"Y{i}",4,width=.2)
+    join(f"C{i}05",1,f"Y{i}",1,local((4.1,6.825),(3.625,7.3)),.2)
+    join(f"C{i}06",1,f"Y{i}",3,local((.325,5.1)),.2)
+    join(m,14,f"C{i}02",1,width=.35)
+# The 5 V feed to C103 walls U5 pin 4 off from its controller on the top layer,
+# so the CAN 1 receive line passes under it on the back.
+escape("U9",2,34.06,36.0)
+escape("U5",4,31.345,41.4)
+for a,b in [((34.06,36.0),(34.13,36.6)),((34.13,36.6),(34.13,38.615)),((34.13,38.615),(31.345,41.4))]:
+    track("RXCAN1",P(*a),P(*b),.20,k.B_Cu,locked=True)
 x=USB_X
 join("J6","A7","J6","B7",[(x-.25,6.15),(x+.75,6.15)])
 join("J6","A6","J6","B6",[(x+.25,8.54),(x-.75,8.54)])
 join("J6","B7","U4",1,[(x+.75,8.54),(x+.95,8.74)])
 join("J6","B6","U4",3,[(x-.75,8.54),(x-.95,8.74)])
+# Join the paired channels of the array straight across its body.
+join("U4",1,"U4",6,width=.25)
+join("U4",3,"U4",4,width=.25)
 for n,rr,side,mp in [(4,"R9",-1,14),(6,"R10",1,13)]:
     join("U4",n,rr,1)
     join(rr,2,"U3",mp,[(x+side*.95,15.32),(x+side*.635,15.635)])
@@ -240,7 +235,7 @@ locked("VBAT_FUSED",[(19,39.5),(19.275,39.775),(20.725,39.775)],.40)
 locked('VBAT_FUSED',[(17,39.5),(19,39.5)],.8)
 join('U13',1,'U13',2,width=.4)
 join('U13',15,'U13',16,width=.4)
-join('U13',16,'C14',1,[(19.1,34.225),(18.625,34.7)],.4)
+join('U13',16,'C14',1,[(19.1,34.225),(18.85,34.475)],.4)
 join('C14',1,'D10',1,[(16,34.7),(14.4,33.1)],.8)
 locked("VIN_PROTECTED",[(4,38.4),(4,37.0),(5.2,35.8),(11.7,35.8),(14.4,33.1)],.8)
 locked("VIN_PROTECTED",[(4.12,14.45),(8.3,14.45)],1)
@@ -264,7 +259,7 @@ for x in (62.6,63.68):
     obj.SetStart(P(63.14,14.5))
     obj.SetWidth(MM(.50))
 
-planes.connect(B,FPS,NETS,track,skip={("U3","41"),("U3","2")} | {(f"U{i}",p) for i in (5,7) for p in ("7","13","14","26")})
+planes.connect(B,FPS,NETS,track,skip={("U3","41"),("U3","2"),("Y1","2"),("Y3","2")})
 B.BuildConnectivity()
 k.ZONE_FILLER(B).Fill(B.Zones())
 k.SaveBoard(str(ROOT/(NAME+".kicad_pcb")),B)

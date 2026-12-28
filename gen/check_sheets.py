@@ -24,8 +24,8 @@ def expected_design():
     parts = json.loads((ROOT / "design.json").read_text(encoding="utf-8"))["parts"]
     values = {p["ref"]: p["value"] for p in parts}
     pins = {f"{p['ref']}.{pin}": net for p in parts for pin, net in p["pins"].items()}
-    if (len(parts), len(values), len(pins)) != (127, 127, 417):
-        raise ValueError("Expected the Rev G design with 127 parts and 417 pins")
+    if (len(parts), len(values), len(pins)) != (144, 144, 476):
+        raise ValueError("Expected the Rev H design with 144 parts and 476 pins")
     with tempfile.TemporaryDirectory() as tmp:
         xml = Path(tmp) / "netlist.xml"
         subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml",

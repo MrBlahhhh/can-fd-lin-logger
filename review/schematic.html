@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rev G bus logger · Circuit schematics</title>
+<title>Rev H bus logger · Circuit schematics</title>
 <style>/* Pressure Node / TrackEncoder schematic palette and title bars. No network fonts. */
 :root {
   --bg:#0f1416; --panel:#141b1d; --body:#1a2321; --ink:#e6ecea; --mute:#b0c0bb;
@@ -83,14 +83,15 @@ nav { display:flex; gap:18px }
 }
 </style></head><body><main>
 <section class="sheet" id="overview">
-<div class="tb"><span class="no">00</span><h3>Rev G bus logger</h3><span class="refs">Select a circuit</span></div>
-<nav class="jump" aria-label="Jump to circuit"><a href="#input">12 V</a><a href="#rails">Rails</a><a href="#startup">Reset</a><a href="#usb">USB</a><a href="#storage">microSD</a><a href="#can1">CAN 1</a><a href="#can2">CAN 2</a><a href="#can3">CAN 3</a><a href="#lin">LIN</a><a href="#usbpower">USB power</a></nav><figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 655" role="img" aria-label="Rev G bus logger">
+<div class="tb"><span class="no">00</span><h3>Rev H bus logger</h3><span class="refs">Select a circuit</span></div>
+<nav class="jump" aria-label="Jump to circuit"><a href="#input">12 V</a><a href="#rails">Rails</a><a href="#startup">Reset</a><a href="#usb">USB</a><a href="#controls">Controls</a><a href="#can1">CAN 1</a><a href="#can2">CAN 2</a><a href="#can3">CAN 3</a><a href="#lin">LIN</a><a href="#usbpower">USB power</a><a href="#watchdog">Watchdog</a></nav><figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 655" role="img" aria-label="Rev H bus logger">
 <polyline class="w r" points="161,142 161,213" marker-end="url(#power)"/>
 <polyline class="w r" points="298,264 474,264" marker-end="url(#power)"/>
 <polyline class="w" points="298,389 474,389" marker-start="url(#flow)" marker-end="url(#flow)"/>
 <polyline class="w r" points="161,467 161,490" marker-end="url(#power)"/>
 <polyline class="w r" points="24,541 9,541 9,264 24,264" marker-end="url(#power)"/>
-<polyline class="w" points="600,416 600,490" marker-start="url(#flow)" marker-end="url(#flow)"/>
+<polyline class="w" points="600,416 600,490" marker-end="url(#flow)"/>
+<polyline class="w" points="902,565 737,565" marker-end="url(#flow)"/>
 <polyline class="w" points="726,82 818,82 818,82 902,82" marker-start="url(#flow)" marker-end="url(#flow)"/>
 <polyline class="w" points="726,173 818,173 818,206 902,206" marker-start="url(#flow)" marker-end="url(#flow)"/>
 <polyline class="w" points="726,264 818,264 818,330 902,330" marker-start="url(#flow)" marker-end="url(#flow)"/>
@@ -116,10 +117,10 @@ nav { display:flex; gap:18px }
 <text class="note" x="492" y="119" text-anchor="start">U3 · ESPS3-32E-N16R8</text>
 <text class="sub" x="492" y="172" text-anchor="start">Start and reset</text>
 <text class="note" x="492" y="197" text-anchor="start">EN · BOOT · log LED</text>
-<text class="sub" x="492" y="252" text-anchor="start">Capture</text>
+<text class="sub" x="492" y="252" text-anchor="start">Live capture</text>
 <text class="note" x="492" y="277" text-anchor="start">16 MB flash · 8 MB PSRAM</text>
 <text class="sub" x="492" y="332" text-anchor="start">Transmit control</text>
-<text class="note" x="492" y="357" text-anchor="start">TX enables default low</text>
+<text class="note" x="492" y="357" text-anchor="start">TX requests default low</text>
 <text class="note" x="492" y="380" text-anchor="start">GPIO4 enables LIN RX</text>
 </a>
 <a class="ovlink" href="#usb">
@@ -131,20 +132,27 @@ nav { display:flex; gap:18px }
 <a class="ovlink" href="#usbpower">
 <rect class="b ovbox" rx="8" x="24" y="490" width="274" height="102"/>
 <text class="net" x="42" y="515" text-anchor="start">10</text>
-<text class="ovt" x="42" y="544" text-anchor="start">Power from USB</text>
-<text class="note" x="42" y="569" text-anchor="start">U15 · isolated, one way</text>
+<text class="ovt" x="42" y="544" text-anchor="start">Bench power from USB</text>
+<text class="note" x="42" y="569" text-anchor="start">JP5 · open for data only</text>
 </a>
-<a class="ovlink" href="#storage">
+<a class="ovlink" href="#controls">
 <rect class="b ovbox" rx="8" x="463" y="490" width="274" height="102"/>
 <text class="net" x="481" y="515" text-anchor="start">05</text>
-<text class="ovt" x="481" y="544" text-anchor="start">Write to microSD</text>
-<text class="note" x="481" y="569" text-anchor="start">J7 · clock, data and detect</text>
+<text class="ovt" x="481" y="544" text-anchor="start">Gate the requests</text>
+<text class="note" x="481" y="569" text-anchor="start">U17 · TX     U19 · SPI CS</text>
+</a>
+<a class="ovlink" href="#watchdog">
+<rect class="b ovbox" rx="8" x="902" y="527" width="274" height="102"/>
+<text class="net" x="920" y="552" text-anchor="start">11</text>
+<text class="ovt" x="920" y="581" text-anchor="start">Authorize transmission</text>
+<text class="note" x="920" y="606" text-anchor="start">U16 · sense   U18 · timing</text>
 </a>
 <text class="rail" x="175" y="181" text-anchor="start">VIN_PROTECTED</text>
 <text class="rail" x="386" y="254" text-anchor="middle">3.3 V</text>
 <text class="net" x="386" y="379" text-anchor="middle">D+ / D−</text>
 <text class="rail" x="175" y="482" text-anchor="start"></text>
-<text class="net" x="614" y="457" text-anchor="start">SDMMC</text>
+<text class="net" x="613" y="456" text-anchor="start">Requests</text>
+<text class="net" x="818" y="553" text-anchor="middle">TX_PERMIT</text>
 <a class="ovlink" href="#can1">
 <rect class="b ovbox" rx="8" x="902" y="31" width="274" height="102"/>
 <text class="net" x="920" y="56" text-anchor="start">06</text>
@@ -176,14 +184,13 @@ nav { display:flex; gap:18px }
 <text class="rail" x="29" y="613" text-anchor="start">Power rails</text>
 <text class="net" x="150" y="613" text-anchor="start">Signal paths</text>
 <text class="note" x="29" y="637" text-anchor="start">J1 is the sole vehicle return. USB floats.</text>
-<text class="note" x="902" y="552" text-anchor="start">Use J2 or J4 for CAN FD.</text>
-<text class="note" x="902" y="576" text-anchor="start">LIN uses the protected input.</text>
+<text class="note" x="463" y="637" text-anchor="start">Use J2 or J4 for CAN FD.</text>
 </svg></div>
 <figcaption>Select a block to open its circuit. Each drawing shows only the pins used for that function. A repeated designator refers to the same part. Dots join wires, bridges cross them, crosses mark unused pins and matching flags connect separated lines.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 00</span><nav><a href="#input">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 00</span><nav><a href="#input">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="input">
-<div class="tb"><span class="no">01</span><h3>Protect the 12 V input</h3><span class="refs">C12–C15 · D1 · D2 · D10 · F1 · J1 · R19–R22 · U13</span></div>
+<div class="tb"><span class="no">01</span><h3>Protect the 12 V input</h3><span class="refs">C12–C15 · D1 · D2 · D10 · D12 · F1 · J1 · R19–R22 · R29 · R30 · U13</span></div>
 <figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 610" role="img" aria-label="Protect the 12 V input">
 <polyline class="w r" data-net="VBAT_IN" points="150,135 175,135"/>
 <polyline class="w r" data-net="VBAT_FUSED" points="235,135 546,135"/>
@@ -193,18 +200,21 @@ nav { display:flex; gap:18px }
 <polyline class="w" data-net="GND" points="365,245 365,302"/>
 <polyline class="w" data-net="GND" points="150,240 175,240 175,302 365,302"/>
 <polyline class="w" data-net="GND" points="267,302 267,320"/>
-<polyline class="w r" data-net="VIN_PROTECTED" points="792,135 1110,135"/>
+<polyline class="w r" data-net="VEH_OUT" points="792,135 1022,135"/>
+<polyline class="w r" data-net="VEH_OUT" points="904,135 904,80"/>
+<polyline class="w r" data-net="VIN_PROTECTED" points="1082,135 1110,135"/>
 <polyline class="w r" data-net="VIN_PROTECTED" points="1110,135 1110,80"/>
-<polyline class="w r" data-net="VIN_PROTECTED" points="838,135 838,171"/>
-<polyline class="w" data-net="GND" points="838,231 838,266"/>
-<polyline class="w r" data-net="VIN_PROTECTED" points="917,135 917,171"/>
-<polyline class="w" data-net="GND" points="917,231 917,266"/>
-<polyline class="w r" data-net="VIN_PROTECTED" points="1019,135 1019,171"/>
-<polyline class="w" data-net="GND" points="1019,231 1019,266"/>
+<polyline class="w r" data-net="VEH_OUT" points="824,135 824,171"/>
+<polyline class="w" data-net="GND" points="824,231 824,266"/>
+<polyline class="w r" data-net="VEH_OUT" points="904,135 904,171"/>
+<polyline class="w" data-net="GND" points="904,231 904,266"/>
+<polyline class="w r" data-net="VEH_OUT" points="994,135 994,171"/>
+<polyline class="w" data-net="GND" points="994,231 994,266"/>
 <polyline class="w r" data-net="VIN_PROTECTED" points="1110,135 1110,171"/>
 <polyline class="w" data-net="GND" points="1110,231 1110,266"/>
-<polyline class="w" data-net="GND" points="838,266 1110,266"/>
-<polyline class="w" data-net="GND" points="964,266 964,280"/>
+<polyline class="w" data-net="GND" points="824,266 1110,266"/>
+<polyline class="w" data-net="GND" points="954,266 954,280"/>
+<polyline class="w" data-net="BLEED_MID" points="1128,421 1128,464"/>
 <polyline class="w r" data-net="VBAT_FUSED" points="448,135 448,178"/>
 <polyline class="w" data-net="EF_UV" points="448,238 448,310"/>
 <polyline class="w" data-net="EF_OV" points="448,370 448,435"/>
@@ -315,8 +325,8 @@ nav { display:flex; gap:18px }
 <circle data-pin="6" data-net="EF_RTN" cx="610" cy="482" r="0"/>
 <circle data-pin="8" data-net="EF_RTN" cx="669" cy="482" r="0"/>
 <circle data-pin="17" data-net="EF_RTN" cx="726" cy="482" r="0"/>
-<circle data-pin="15" data-net="VIN_PROTECTED" cx="792" cy="135" r="0"/>
-<circle data-pin="16" data-net="VIN_PROTECTED" cx="792" cy="135" r="0"/>
+<circle data-pin="15" data-net="VEH_OUT" cx="792" cy="135" r="0"/>
+<circle data-pin="16" data-net="VEH_OUT" cx="792" cy="135" r="0"/>
 <circle data-pin="10" data-net="" cx="792" cy="179" r="0"/>
 <circle data-pin="14" data-net="" cx="792" cy="211" r="0"/>
 <circle data-pin="11" data-net="EF_ILIM" cx="792" cy="330" r="0"/>
@@ -347,41 +357,53 @@ nav { display:flex; gap:18px }
 <circle class="dot r" data-net="VBAT_FUSED" cx="365" cy="135" r="3.5"/>
 <circle class="dot" data-net="GND" cx="267" cy="302" r="3.5"/>
 <g data-port="GND" data-x="267" data-y="320"><path class="s" d="M267 320v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<circle class="dot r" data-net="VEH_OUT" cx="904" cy="135" r="3.5"/>
+<g data-port="VEH_OUT" data-x="904" data-y="80"><path class="w r" d="M904 80v-11m-8 0h16"/><text class="rail" x="904" y="62" text-anchor="middle">VEH_OUT</text></g>
+<g data-ref="D12" data-value="S2M">
+<g transform="translate(1052 135) rotate(180)">
+<path class="s" d="M-30 0H-7M7 0H30"/>
+<path class="f" d="M7 -9V9L-7 0Z"/>
+<path class="s" d="M-7 -10V10"/>
+</g>
+<text class="ref" x="1052" y="103" text-anchor="middle">D12</text>
+<text class="val" x="1052" y="119" text-anchor="middle">S2M</text>
+<circle data-pin="1" data-net="VIN_PROTECTED" cx="1082" cy="135" r="0"/>
+<circle data-pin="2" data-net="VEH_OUT" cx="1022" cy="135" r="0"/>
+</g>
 <g data-port="VIN_PROTECTED" data-x="1110" data-y="80"><path class="w r" d="M1110 80v-11m-8 0h16"/><text class="rail" x="1110" y="62" text-anchor="middle">VIN_PROTECTED</text></g>
 <g data-ref="D1" data-value="SS36">
-<g transform="translate(838 201) rotate(90)">
+<g transform="translate(824 201) rotate(90)">
 <path class="s" d="M-30 0H-7M7 0H30"/>
 <path class="f" d="M7 -9V9L-7 0Z"/>
 <path class="s" d="M-11 -6v-4h4v20h4v-4"/>
 </g>
-<text class="ref" x="854" y="198" text-anchor="start">D1</text>
-<text class="val" x="854" y="214" text-anchor="start">SS36</text>
-<circle data-pin="1" data-net="VIN_PROTECTED" cx="838" cy="171" r="0"/>
-<circle data-pin="2" data-net="GND" cx="838" cy="231" r="0"/>
+<text class="ref" x="840" y="198" text-anchor="start">D1</text>
+<text class="val" x="840" y="214" text-anchor="start">SS36</text>
+<circle data-pin="1" data-net="VEH_OUT" cx="824" cy="171" r="0"/>
+<circle data-pin="2" data-net="GND" cx="824" cy="231" r="0"/>
 </g>
-<circle class="dot r" data-net="VIN_PROTECTED" cx="838" cy="135" r="3.5"/>
+<circle class="dot r" data-net="VEH_OUT" cx="824" cy="135" r="3.5"/>
 <g data-ref="D10" data-value="SMBJ18A">
-<g transform="translate(917 201) rotate(90)">
+<g transform="translate(904 201) rotate(90)">
 <path class="s" d="M-30 0H-7M7 0H30"/>
 <path class="f" d="M7 -9V9L-7 0Z"/>
 <path class="s" d="M-11 -10h4v20h4"/>
 </g>
-<text class="ref" x="933" y="198" text-anchor="start">D10</text>
-<text class="val" x="933" y="214" text-anchor="start">SMBJ18A</text>
-<circle data-pin="1" data-net="VIN_PROTECTED" cx="917" cy="171" r="0"/>
-<circle data-pin="2" data-net="GND" cx="917" cy="231" r="0"/>
+<text class="ref" x="920" y="198" text-anchor="start">D10</text>
+<text class="val" x="920" y="214" text-anchor="start">SMBJ18A</text>
+<circle data-pin="1" data-net="VEH_OUT" cx="904" cy="171" r="0"/>
+<circle data-pin="2" data-net="GND" cx="904" cy="231" r="0"/>
 </g>
-<circle class="dot r" data-net="VIN_PROTECTED" cx="917" cy="135" r="3.5"/>
 <g data-ref="C14" data-value="1uF">
-<g transform="translate(1019 201) rotate(90)">
+<g transform="translate(994 201) rotate(90)">
 <path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
 </g>
-<text class="ref" x="1035" y="198" text-anchor="start">C14</text>
-<text class="val" x="1035" y="214" text-anchor="start">1 µF</text>
-<circle data-pin="1" data-net="VIN_PROTECTED" cx="1019" cy="171" r="0"/>
-<circle data-pin="2" data-net="GND" cx="1019" cy="231" r="0"/>
+<text class="ref" x="1010" y="198" text-anchor="start">C14</text>
+<text class="val" x="1010" y="214" text-anchor="start">1 µF</text>
+<circle data-pin="1" data-net="VEH_OUT" cx="994" cy="171" r="0"/>
+<circle data-pin="2" data-net="GND" cx="994" cy="231" r="0"/>
 </g>
-<circle class="dot r" data-net="VIN_PROTECTED" cx="1019" cy="135" r="3.5"/>
+<circle class="dot r" data-net="VEH_OUT" cx="994" cy="135" r="3.5"/>
 <g data-ref="C15" data-value="22uF">
 <g transform="translate(1110 201) rotate(90)">
 <path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
@@ -393,10 +415,30 @@ nav { display:flex; gap:18px }
 <circle data-pin="2" data-net="GND" cx="1110" cy="231" r="0"/>
 </g>
 <circle class="dot r" data-net="VIN_PROTECTED" cx="1110" cy="135" r="3.5"/>
-<circle class="dot" data-net="GND" cx="917" cy="266" r="3.5"/>
-<circle class="dot" data-net="GND" cx="964" cy="266" r="3.5"/>
-<circle class="dot" data-net="GND" cx="1019" cy="266" r="3.5"/>
-<g data-port="GND" data-x="964" data-y="280"><path class="s" d="M964 280v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<circle class="dot" data-net="GND" cx="904" cy="266" r="3.5"/>
+<circle class="dot" data-net="GND" cx="954" cy="266" r="3.5"/>
+<circle class="dot" data-net="GND" cx="994" cy="266" r="3.5"/>
+<g data-port="GND" data-x="954" data-y="280"><path class="s" d="M954 280v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="VEH_OUT" data-x="1128" data-y="361"><path class="w r" d="M1128 361v-11m-8 0h16"/><text class="rail" x="1128" y="343" text-anchor="middle">VEH_OUT</text></g>
+<g data-ref="R29" data-value="1k">
+<g transform="translate(1128 391) rotate(90)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="1144" y="388" text-anchor="start">R29</text>
+<text class="val" x="1144" y="404" text-anchor="start">1kΩ</text>
+<circle data-pin="1" data-net="VEH_OUT" cx="1128" cy="361" r="0"/>
+<circle data-pin="2" data-net="BLEED_MID" cx="1128" cy="421" r="0"/>
+</g>
+<g data-ref="R30" data-value="1k">
+<g transform="translate(1128 494) rotate(90)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="1144" y="491" text-anchor="start">R30</text>
+<text class="val" x="1144" y="507" text-anchor="start">1kΩ</text>
+<circle data-pin="1" data-net="BLEED_MID" cx="1128" cy="464" r="0"/>
+<circle data-pin="2" data-net="GND" cx="1128" cy="524" r="0"/>
+</g>
+<g data-port="GND" data-x="1128" data-y="524"><path class="s" d="M1128 524v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 <g data-ref="R19" data-value="130k">
 <g transform="translate(448 208) rotate(90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
@@ -461,8 +503,8 @@ nav { display:flex; gap:18px }
 <text class="net" x="493" y="526" text-anchor="middle">EF_RTN</text>
 <text class="note" x="744" y="568" text-anchor="middle">Keep this local return separate from system ground.</text>
 </svg></div>
-<figcaption>Feed J1 from a fused, surge-suppressed 9–16 V accessory circuit and leave pins 2 and 3 empty. U13 disconnects the load outside its voltage window, with R22 setting the current limit and C13 controlling the startup ramp.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 01</span><nav><a href="#overview">↑ Overview</a><a href="#rails">Next →</a></nav></footer>
+<figcaption>Feed J1 from a fused, surge-suppressed 9–16 V accessory circuit and leave pins 2 and 3 empty. U13 protects VEH_OUT. D12 isolates that node from USB power at TP2. R29 and R30 discharge the vehicle sense rail.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 01</span><nav><a href="#overview">↑ Overview</a><a href="#rails">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="rails">
 <div class="tb"><span class="no">02</span><h3>Generate 5 V and 3.3 V</h3><span class="refs">C1–C4 · D3 · R1 · TP1–TP4 · U1 · U2</span></div>
@@ -599,7 +641,7 @@ nav { display:flex; gap:18px }
 <text class="sub" x="805" y="164" text-anchor="start">5 V  ·  1 A converter</text>
 <text class="note" x="805" y="190" text-anchor="start">CAN transceiver supplies on U5, U6 and U7</text>
 <text class="sub" x="805" y="444" text-anchor="start">3.3 V  ·  2 A converter</text>
-<text class="note" x="805" y="470" text-anchor="start">ESP32, microSD, CAN and LIN logic</text>
+<text class="note" x="805" y="470" text-anchor="start">ESP32, interlock and bus logic</text>
 <g data-ref="R1" data-value="220">
 <g transform="translate(1080 442) rotate(90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
@@ -624,8 +666,8 @@ nav { display:flex; gap:18px }
 <circle class="dot r" data-net="V3V3" cx="1080" cy="390" r="3.5"/>
 <g data-port="GND" data-x="1080" data-y="573"><path class="s" d="M1080 573v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 </svg></div>
-<figcaption>Both converters draw from the same protected input at TP2, so the input current limit applies to their combined load. Use TP1 as the ground reference when checking TP2, TP3 and TP4.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 02</span><nav><a href="#overview">↑ Overview</a><a href="#input">← Previous</a><a href="#startup">Next →</a></nav></footer>
+<figcaption>Both converters draw from the protected rail at TP2. D12 feeds it from J1 and D11 feeds it from U15 when JP5 is fitted. Use TP1 as the ground reference when checking TP2, TP3 and TP4.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 02</span><nav><a href="#overview">↑ Overview</a><a href="#input">← Previous</a><a href="#startup">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="startup">
 <div class="tb"><span class="no">03</span><h3>Reset, boot selection and log indicator</h3><span class="refs">C5–C7 · D4 · R2–R4 · R25 · SW1 · SW2 · U3</span></div>
@@ -636,6 +678,7 @@ nav { display:flex; gap:18px }
 <polyline class="w r" data-net="V3V3" points="490,75 490,86"/>
 <polyline class="w" data-net="EN" points="106,228 106,305"/>
 <polyline class="w" data-net="EN" points="106,271 426,271"/>
+<polyline class="w" data-net="EN" points="319,271 319,239"/>
 <polyline class="w" data-net="BOOT_N" points="275,398 275,475"/>
 <polyline class="w" data-net="BOOT_N" points="275,441 426,441"/>
 <polyline class="w" data-net="EN" points="204,271 204,305"/>
@@ -663,8 +706,8 @@ nav { display:flex; gap:18px }
 <text class="pnm" x="765" y="275" text-anchor="end">IO5</text>
 <text class="pn" x="778" y="265" text-anchor="start">5</text>
 <path class="s" d="M774 331L794 331"/>
-<text class="pnm" x="765" y="335" text-anchor="end">IO18</text>
-<text class="pn" x="778" y="322" text-anchor="start">11</text>
+<text class="pnm" x="765" y="335" text-anchor="end">IO18, 47, 48</text>
+<text class="pn" x="778" y="322" text-anchor="start">11,24,25</text>
 <path class="nc" d="M790 327l8 8m0 -8l-8 8"/>
 <path class="s" d="M774 358L794 358"/>
 <text class="pnm" x="765" y="362" text-anchor="end">IO3</text>
@@ -693,6 +736,8 @@ nav { display:flex; gap:18px }
 <circle data-pin="41" data-net="GND" cx="592" cy="532" r="0"/>
 <circle data-pin="5" data-net="ACT_N" cx="794" cy="271" r="0"/>
 <circle data-pin="11" data-net="" cx="794" cy="331" r="0"/>
+<circle data-pin="24" data-net="" cx="794" cy="331" r="0"/>
+<circle data-pin="25" data-net="" cx="794" cy="331" r="0"/>
 <circle data-pin="15" data-net="JTAG_SEL" cx="794" cy="358" r="0"/>
 <circle data-pin="16" data-net="" cx="794" cy="385" r="0"/>
 <circle data-pin="26" data-net="" cx="794" cy="412" r="0"/>
@@ -750,7 +795,8 @@ nav { display:flex; gap:18px }
 <circle data-pin="2" data-net="GND" cx="106" cy="365" r="0"/>
 </g>
 <circle class="dot" data-net="EN" cx="106" cy="271" r="3.5"/>
-<text class="net" x="346" y="261" text-anchor="start">EN</text>
+<circle class="dot" data-net="EN" cx="319" cy="271" r="3.5"/>
+<g data-port="EN" data-x="319" data-y="239"><path class="tag" d="M319 239l10 -12h29v24h-29Z"/><text class="tagt" x="343" y="243" text-anchor="middle">EN</text></g>
 <g data-port="GND" data-x="106" data-y="365"><path class="s" d="M106 365v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 <g data-port="V3V3" data-x="275" data-y="338"><path class="w r" d="M275 338v-11m-8 0h16"/><text class="rail" x="275" y="320" text-anchor="middle">3.3 V</text></g>
 <g data-ref="R3" data-value="10k">
@@ -825,11 +871,11 @@ nav { display:flex; gap:18px }
 <text class="sub" x="881" y="413" text-anchor="start">Pins left open</text>
 <text class="note" x="881" y="442" text-anchor="start">IO35–37 are reserved for PSRAM.</text>
 <text class="note" x="881" y="465" text-anchor="start">The UART0 pads are unused.</text>
-<text class="note" x="881" y="488" text-anchor="start">Other GPIOs appear with their</text>
-<text class="note" x="881" y="511" text-anchor="start">individual bus circuits.</text>
+<text class="note" x="881" y="488" text-anchor="start">IO47 and IO48 have no pull-ups.</text>
+<text class="note" x="881" y="511" text-anchor="start">See sheet 5 for chip selects.</text>
 </svg></div>
 <figcaption>Press RESET to pull EN low. Hold BOOT while releasing RESET to select the ROM loader. GPIO5 sinks current through D4 when the firmware asserts ACT_N. The power LED is on sheet 2.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 03</span><nav><a href="#overview">↑ Overview</a><a href="#rails">← Previous</a><a href="#usb">Next →</a></nav></footer>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 03</span><nav><a href="#overview">↑ Overview</a><a href="#rails">← Previous</a><a href="#usb">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="usb">
 <div class="tb"><span class="no">04</span><h3>Isolate the full-speed USB-C port</h3><span class="refs">C16–C19 · J6 · R5–R10 · U3 · U4 · U14</span></div>
@@ -1125,308 +1171,291 @@ nav { display:flex; gap:18px }
 <text class="note" x="598" y="618" text-anchor="start">The shield, CC resistors and U4 return to USB_GND.</text>
 <text class="note" x="598" y="640" text-anchor="start">SPU and SPD select 12 Mbit/s. PIN enables the host-side pull-up.</text>
 </svg></div>
-<figcaption>The host powers the cable side of U14. Sheet 10 shows how VBUS can also run the logger. PIN stays high on reset. Replug J6 after reset or entering download mode if the host misses the device.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 04</span><nav><a href="#overview">↑ Overview</a><a href="#startup">← Previous</a><a href="#storage">Next →</a></nav></footer>
+<figcaption>The host powers the cable side of U14. Leave JP5 open for data only. See sheet 10 for bench power. PIN stays high on reset. Replug J6 after reset or entering download mode if the host misses the device.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 04</span><nav><a href="#overview">↑ Overview</a><a href="#startup">← Previous</a><a href="#controls">Next →</a></nav></footer>
 </section>
-<section class="sheet" id="storage">
-<div class="tb"><span class="no">05</span><h3>Write captures to microSD</h3><span class="refs">C8 · C9 · J7 · R11–R16 · R24 · U3</span></div>
-<figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 625" role="img" aria-label="Write captures to microSD">
-<polyline class="w" data-net="SD_CLK_SRC" points="216,206 318,206"/>
-<polyline class="w" data-net="SD_CLK" points="378,206 986,206"/>
-<polyline class="w r" data-net="V3V3" points="397,64 1085,64 1085,118"/>
-<polyline class="w r" data-net="V3V3" points="612,47 612,64"/>
-<polyline class="w r" data-net="V3V3" points="900,64 900,85"/>
-<polyline class="w r" data-net="V3V3" points="991,64 991,85"/>
-<polyline class="w r" data-net="V3V3" points="397,64 397,91"/>
-<polyline class="w" data-net="SD_CMD" points="216,252 986,252"/>
-<polyline class="w" data-net="SD_CMD" points="397,151 397,252"/>
-<polyline class="w r" data-net="V3V3" points="479,64 479,91"/>
-<polyline class="w" data-net="SD_D0" points="216,298 986,298"/>
-<polyline class="w" data-net="SD_D0" points="479,151 479,298"/>
-<polyline class="w r" data-net="V3V3" points="561,64 561,91"/>
-<polyline class="w" data-net="SD_DETECT" points="216,344 986,344"/>
-<polyline class="w" data-net="SD_DETECT" points="561,151 561,344"/>
-<polyline class="w r" data-net="V3V3" points="643,64 643,91"/>
-<polyline class="w" data-net="SD_D1" points="643,151 643,397 986,397"/>
-<polyline class="w r" data-net="V3V3" points="725,64 725,91"/>
-<polyline class="w" data-net="SD_D2" points="725,151 725,443 986,443"/>
-<polyline class="w r" data-net="V3V3" points="807,64 807,91"/>
-<polyline class="w" data-net="SD_D3" points="807,151 807,489 986,489"/>
+<section class="sheet" id="controls">
+<div class="tb"><span class="no">05</span><h3>Select CAN controllers and gate transmission</h3><span class="refs">C24 · C27 · R34–R37 · R40 · R41 · U3 · U17 · U19</span></div>
+<figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 644" role="img" aria-label="Select CAN controllers and gate transmission">
+<polyline class="w" data-net="TX_PERMIT" points="691,527 778,527"/>
+<polyline class="w" data-net="CS1_REQ" points="212,135 778,135"/>
+<polyline class="w" data-net="CS1_REQ" points="437,135 437,203"/>
+<polyline class="w" data-net="CS1_N" points="1064,135 1084,135"/>
+<polyline class="w" data-net="CS3_REQ" points="212,185 778,185"/>
+<polyline class="w" data-net="CS3_REQ" points="553,185 553,203"/>
+<polyline class="w" data-net="CS3_N" points="1064,185 1084,185"/>
+<polyline class="w" data-net="REQ1" points="212,349 778,349"/>
+<polyline class="w" data-net="REQ1" points="328,349 328,526"/>
+<polyline class="w" data-net="TX_EN1" points="1064,349 1084,349"/>
+<polyline class="w" data-net="REQ2" points="212,394 778,394"/>
+<polyline class="w" data-net="REQ2" points="402,394 402,526"/>
+<polyline class="w" data-net="TX_EN2" points="1064,394 1084,394"/>
+<polyline class="w" data-net="REQ3" points="212,439 778,439"/>
+<polyline class="w" data-net="REQ3" points="476,439 476,526"/>
+<polyline class="w" data-net="TX_EN3" points="1064,439 1084,439"/>
+<polyline class="w" data-net="REQ_LIN" points="212,484 778,484"/>
+<polyline class="w" data-net="REQ_LIN" points="550,484 550,526"/>
+<polyline class="w" data-net="TX_EN_LIN" points="1064,484 1084,484"/>
+<text class="sub" x="32" y="37" text-anchor="start">Active-high requests from the ESP32</text>
+<text class="note" x="32" y="60" text-anchor="start">R34–R37, R40 and R41 hold the requests low if U3 releases its pins.</text>
 <g data-ref="U3" data-value="ESPS3-32E-N16R8">
-<rect class="b ic" x="42" y="138" width="154" height="240" rx="5"/>
-<text class="ref" x="119" y="161" text-anchor="middle">U3</text>
-<text class="icname" x="119" y="179" text-anchor="middle">ESP32-S3</text>
-<path class="s" d="M196 206L216 206"/>
-<text class="pnm" x="187" y="210" text-anchor="end">IO10</text>
-<text class="pn" x="200" y="200" text-anchor="start">18</text>
-<path class="s" d="M196 252L216 252"/>
-<text class="pnm" x="187" y="256" text-anchor="end">IO11</text>
-<text class="pn" x="200" y="246" text-anchor="start">19</text>
-<path class="s" d="M196 298L216 298"/>
-<text class="pnm" x="187" y="302" text-anchor="end">IO9</text>
-<text class="pn" x="200" y="292" text-anchor="start">17</text>
-<path class="s" d="M196 344L216 344"/>
-<text class="pnm" x="187" y="348" text-anchor="end">IO8</text>
-<text class="pn" x="200" y="338" text-anchor="start">12</text>
-<circle data-pin="18" data-net="SD_CLK_SRC" cx="216" cy="206" r="0"/>
-<circle data-pin="19" data-net="SD_CMD" cx="216" cy="252" r="0"/>
-<circle data-pin="17" data-net="SD_D0" cx="216" cy="298" r="0"/>
-<circle data-pin="12" data-net="SD_DETECT" cx="216" cy="344" r="0"/>
+<rect class="b ic" x="32" y="77" width="160" height="429" rx="5"/>
+<text class="ref" x="112" y="273" text-anchor="middle">U3</text>
+<text class="icname" x="112" y="291" text-anchor="middle">ESP32-S3</text>
+<path class="s" d="M192 135L212 135"/>
+<text class="pnm" x="183" y="139" text-anchor="end">IO10</text>
+<text class="pn" x="196" y="129" text-anchor="start">18</text>
+<path class="s" d="M192 185L212 185"/>
+<text class="pnm" x="183" y="189" text-anchor="end">IO11</text>
+<text class="pn" x="196" y="179" text-anchor="start">19</text>
+<path class="s" d="M192 349L212 349"/>
+<text class="pnm" x="183" y="353" text-anchor="end">IO12</text>
+<text class="pn" x="196" y="343" text-anchor="start">20</text>
+<path class="s" d="M192 394L212 394"/>
+<text class="pnm" x="183" y="398" text-anchor="end">IO13</text>
+<text class="pn" x="196" y="388" text-anchor="start">21</text>
+<path class="s" d="M192 439L212 439"/>
+<text class="pnm" x="183" y="443" text-anchor="end">IO14</text>
+<text class="pn" x="196" y="433" text-anchor="start">22</text>
+<path class="s" d="M192 484L212 484"/>
+<text class="pnm" x="183" y="488" text-anchor="end">IO2</text>
+<text class="pn" x="196" y="478" text-anchor="start">38</text>
+<circle data-pin="18" data-net="CS1_REQ" cx="212" cy="135" r="0"/>
+<circle data-pin="19" data-net="CS3_REQ" cx="212" cy="185" r="0"/>
+<circle data-pin="20" data-net="REQ1" cx="212" cy="349" r="0"/>
+<circle data-pin="21" data-net="REQ2" cx="212" cy="394" r="0"/>
+<circle data-pin="22" data-net="REQ3" cx="212" cy="439" r="0"/>
+<circle data-pin="38" data-net="REQ_LIN" cx="212" cy="484" r="0"/>
 </g>
-<g data-ref="J7" data-value="microSD">
-<rect class="b ic" x="1006" y="138" width="155" height="397" rx="5"/>
-<text class="ref" x="1110" y="228" text-anchor="middle">J7</text>
-<text class="icname" x="1110" y="246" text-anchor="middle">microSD</text>
-<path class="s" d="M1085 138L1085 118"/>
-<text class="pnm" x="1085" y="157" text-anchor="middle">VDD</text>
-<text class="pn" x="1090" y="132" text-anchor="start">4</text>
-<path class="s" d="M1006 206L986 206"/>
-<text class="pnm" x="1015" y="210" text-anchor="start">CLK</text>
-<text class="pn" x="1002" y="200" text-anchor="end">5</text>
-<path class="s" d="M1006 252L986 252"/>
-<text class="pnm" x="1015" y="256" text-anchor="start">CMD</text>
-<text class="pn" x="1002" y="246" text-anchor="end">3</text>
-<path class="s" d="M1006 298L986 298"/>
-<text class="pnm" x="1015" y="302" text-anchor="start">DAT0</text>
-<text class="pn" x="1002" y="292" text-anchor="end">7</text>
-<path class="s" d="M1006 344L986 344"/>
-<text class="pnm" x="1015" y="348" text-anchor="start">CD</text>
-<text class="pn" x="1002" y="338" text-anchor="end">9</text>
-<path class="s" d="M1006 397L986 397"/>
-<text class="pnm" x="1015" y="401" text-anchor="start">DAT1</text>
-<text class="pn" x="1002" y="391" text-anchor="end">8</text>
-<path class="s" d="M1006 443L986 443"/>
-<text class="pnm" x="1015" y="447" text-anchor="start">DAT2</text>
-<text class="pn" x="1002" y="437" text-anchor="end">1</text>
-<path class="s" d="M1006 489L986 489"/>
-<text class="pnm" x="1015" y="493" text-anchor="start">DAT3</text>
-<text class="pn" x="1002" y="483" text-anchor="end">2</text>
-<path class="s" d="M1047 535L1047 555"/>
-<text class="pnm" x="1047" y="524" text-anchor="middle">GND</text>
-<text class="pn" x="1052" y="549" text-anchor="start">6,SH</text>
-<path class="s" d="M1120 535L1120 555"/>
-<text class="pnm" x="1120" y="524" text-anchor="middle">COMMON</text>
-<text class="pn" x="1125" y="549" text-anchor="start">10</text>
-<circle data-pin="4" data-net="V3V3" cx="1085" cy="118" r="0"/>
-<circle data-pin="5" data-net="SD_CLK" cx="986" cy="206" r="0"/>
-<circle data-pin="3" data-net="SD_CMD" cx="986" cy="252" r="0"/>
-<circle data-pin="7" data-net="SD_D0" cx="986" cy="298" r="0"/>
-<circle data-pin="9" data-net="SD_DETECT" cx="986" cy="344" r="0"/>
-<circle data-pin="8" data-net="SD_D1" cx="986" cy="397" r="0"/>
-<circle data-pin="1" data-net="SD_D2" cx="986" cy="443" r="0"/>
-<circle data-pin="2" data-net="SD_D3" cx="986" cy="489" r="0"/>
-<circle data-pin="6" data-net="GND" cx="1047" cy="555" r="0"/>
-<circle data-pin="SH" data-net="GND" cx="1047" cy="555" r="0"/>
-<circle data-pin="10" data-net="GND" cx="1120" cy="555" r="0"/>
+<g data-ref="U19" data-value="74LVC2G04">
+<rect class="b ic" x="798" y="56" width="246" height="148" rx="5"/>
+<text class="ref" x="948" y="79" text-anchor="middle">U19</text>
+<text class="icname" x="948" y="97" text-anchor="middle">74LVC2G04</text>
+<path class="s" d="M850 56L850 36"/>
+<text class="pnm" x="850" y="75" text-anchor="middle">VCC</text>
+<text class="pn" x="855" y="50" text-anchor="start">5</text>
+<path class="s" d="M968 204L968 224"/>
+<text class="pnm" x="968" y="193" text-anchor="middle">GND</text>
+<text class="pn" x="973" y="218" text-anchor="start">2</text>
+<path class="s" d="M798 135L778 135"/>
+<text class="pnm" x="807" y="139" text-anchor="start">1A</text>
+<text class="pn" x="794" y="129" text-anchor="end">1</text>
+<path class="s" d="M1044 135L1064 135"/>
+<text class="pnm" x="1035" y="139" text-anchor="end">1Y</text>
+<text class="pn" x="1048" y="129" text-anchor="start">6</text>
+<path class="s" d="M798 185L778 185"/>
+<text class="pnm" x="807" y="189" text-anchor="start">2A</text>
+<text class="pn" x="794" y="179" text-anchor="end">3</text>
+<path class="s" d="M1044 185L1064 185"/>
+<text class="pnm" x="1035" y="189" text-anchor="end">2Y</text>
+<text class="pn" x="1048" y="179" text-anchor="start">4</text>
+<circle data-pin="5" data-net="V3V3" cx="850" cy="36" r="0"/>
+<circle data-pin="2" data-net="GND" cx="968" cy="224" r="0"/>
+<circle data-pin="1" data-net="CS1_REQ" cx="778" cy="135" r="0"/>
+<circle data-pin="6" data-net="CS1_N" cx="1064" cy="135" r="0"/>
+<circle data-pin="3" data-net="CS3_REQ" cx="778" cy="185" r="0"/>
+<circle data-pin="4" data-net="CS3_N" cx="1064" cy="185" r="0"/>
 </g>
-<g data-port="GND" data-x="1047" data-y="555"><path class="s" d="M1047 555v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<g data-port="GND" data-x="1120" data-y="555"><path class="s" d="M1120 555v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<g data-ref="R24" data-value="33">
-<g transform="translate(348 206) rotate(0)">
-<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
-</g>
-<text class="ref" x="348" y="174" text-anchor="middle">R24</text>
-<text class="val" x="348" y="190" text-anchor="middle">33Ω</text>
-<circle data-pin="1" data-net="SD_CLK_SRC" cx="318" cy="206" r="0"/>
-<circle data-pin="2" data-net="SD_CLK" cx="378" cy="206" r="0"/>
-</g>
-<text class="net" x="230" y="196" text-anchor="start">SD_CLK_SRC</text>
-<text class="net" x="869" y="196" text-anchor="start">SD_CLK →</text>
-<g data-port="V3V3" data-x="612" data-y="47"><path class="w r" d="M612 47v-11m-8 0h16"/><text class="rail" x="612" y="29" text-anchor="middle">3.3 V</text></g>
-<circle class="dot r" data-net="V3V3" cx="612" cy="64" r="3.5"/>
-<g data-ref="C8" data-value="100nF">
-<g transform="translate(900 115) rotate(90)">
+<g data-port="V3V3" data-x="850" data-y="36"><path class="w r" d="M850 36v-11m-8 0h16"/><text class="rail" x="850" y="18" text-anchor="middle">3.3 V</text></g>
+<g data-port="GND" data-x="968" data-y="224"><path class="s" d="M968 224v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="V3V3" data-x="688" data-y="35"><path class="w r" d="M688 35v-11m-8 0h16"/><text class="rail" x="688" y="17" text-anchor="middle">3.3 V</text></g>
+<g data-ref="C27" data-value="100nF">
+<g transform="translate(688 65) rotate(90)">
 <path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
 </g>
-<text class="ref" x="916" y="112" text-anchor="start">C8</text>
-<text class="val" x="916" y="128" text-anchor="start">100 nF</text>
-<circle data-pin="1" data-net="V3V3" cx="900" cy="85" r="0"/>
-<circle data-pin="2" data-net="GND" cx="900" cy="145" r="0"/>
+<text class="ref" x="704" y="62" text-anchor="start">C27</text>
+<text class="val" x="704" y="78" text-anchor="start">100 nF</text>
+<circle data-pin="1" data-net="V3V3" cx="688" cy="35" r="0"/>
+<circle data-pin="2" data-net="GND" cx="688" cy="95" r="0"/>
 </g>
-<circle class="dot r" data-net="V3V3" cx="900" cy="64" r="3.5"/>
-<g data-port="GND" data-x="900" data-y="145"><path class="s" d="M900 145v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<g data-ref="C9" data-value="10uF">
-<g transform="translate(991 115) rotate(90)">
+<g data-port="GND" data-x="688" data-y="95"><path class="s" d="M688 95v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-ref="U17" data-value="74HC08">
+<rect class="b ic" x="798" y="275" width="246" height="274" rx="5"/>
+<text class="ref" x="948" y="298" text-anchor="middle">U17</text>
+<text class="icname" x="948" y="316" text-anchor="middle">74HC08</text>
+<path class="s" d="M850 275L850 255"/>
+<text class="pnm" x="850" y="294" text-anchor="middle">VCC</text>
+<text class="pn" x="855" y="269" text-anchor="start">14</text>
+<path class="s" d="M978 549L978 569"/>
+<text class="pnm" x="978" y="538" text-anchor="middle">GND</text>
+<text class="pn" x="983" y="563" text-anchor="start">7</text>
+<path class="s" d="M798 349L778 349"/>
+<text class="pnm" x="807" y="353" text-anchor="start">1A</text>
+<text class="pn" x="794" y="343" text-anchor="end">1</text>
+<path class="s" d="M1044 349L1064 349"/>
+<text class="pnm" x="1035" y="353" text-anchor="end">1Y</text>
+<text class="pn" x="1048" y="343" text-anchor="start">3</text>
+<path class="s" d="M798 394L778 394"/>
+<text class="pnm" x="807" y="398" text-anchor="start">2A</text>
+<text class="pn" x="794" y="388" text-anchor="end">4</text>
+<path class="s" d="M1044 394L1064 394"/>
+<text class="pnm" x="1035" y="398" text-anchor="end">2Y</text>
+<text class="pn" x="1048" y="388" text-anchor="start">6</text>
+<path class="s" d="M798 439L778 439"/>
+<text class="pnm" x="807" y="443" text-anchor="start">3A</text>
+<text class="pn" x="794" y="433" text-anchor="end">9</text>
+<path class="s" d="M1044 439L1064 439"/>
+<text class="pnm" x="1035" y="443" text-anchor="end">3Y</text>
+<text class="pn" x="1048" y="433" text-anchor="start">8</text>
+<path class="s" d="M798 484L778 484"/>
+<text class="pnm" x="807" y="488" text-anchor="start">4A</text>
+<text class="pn" x="794" y="478" text-anchor="end">12</text>
+<path class="s" d="M1044 484L1064 484"/>
+<text class="pnm" x="1035" y="488" text-anchor="end">4Y</text>
+<text class="pn" x="1048" y="478" text-anchor="start">11</text>
+<path class="s" d="M798 527L778 527"/>
+<text class="pnm" x="807" y="531" text-anchor="start">1B, 2B, 3B, 4B</text>
+<text class="pn" x="794" y="521" text-anchor="end">2,5,10,13</text>
+<circle data-pin="14" data-net="V3V3" cx="850" cy="255" r="0"/>
+<circle data-pin="7" data-net="GND" cx="978" cy="569" r="0"/>
+<circle data-pin="1" data-net="REQ1" cx="778" cy="349" r="0"/>
+<circle data-pin="3" data-net="TX_EN1" cx="1064" cy="349" r="0"/>
+<circle data-pin="4" data-net="REQ2" cx="778" cy="394" r="0"/>
+<circle data-pin="6" data-net="TX_EN2" cx="1064" cy="394" r="0"/>
+<circle data-pin="9" data-net="REQ3" cx="778" cy="439" r="0"/>
+<circle data-pin="8" data-net="TX_EN3" cx="1064" cy="439" r="0"/>
+<circle data-pin="12" data-net="REQ_LIN" cx="778" cy="484" r="0"/>
+<circle data-pin="11" data-net="TX_EN_LIN" cx="1064" cy="484" r="0"/>
+<circle data-pin="2" data-net="TX_PERMIT" cx="778" cy="527" r="0"/>
+<circle data-pin="5" data-net="TX_PERMIT" cx="778" cy="527" r="0"/>
+<circle data-pin="10" data-net="TX_PERMIT" cx="778" cy="527" r="0"/>
+<circle data-pin="13" data-net="TX_PERMIT" cx="778" cy="527" r="0"/>
+</g>
+<g data-port="V3V3" data-x="850" data-y="255"><path class="w r" d="M850 255v-11m-8 0h16"/><text class="rail" x="850" y="237" text-anchor="middle">3.3 V</text></g>
+<g data-port="GND" data-x="978" data-y="569"><path class="s" d="M978 569v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="V3V3" data-x="1101" data-y="240"><path class="w r" d="M1101 240v-11m-8 0h16"/><text class="rail" x="1101" y="222" text-anchor="middle">3.3 V</text></g>
+<g data-ref="C24" data-value="100nF">
+<g transform="translate(1101 270) rotate(90)">
 <path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
 </g>
-<text class="ref" x="1007" y="112" text-anchor="start">C9</text>
-<text class="val" x="1007" y="128" text-anchor="start">10 µF</text>
-<circle data-pin="1" data-net="V3V3" cx="991" cy="85" r="0"/>
-<circle data-pin="2" data-net="GND" cx="991" cy="145" r="0"/>
+<text class="ref" x="1117" y="267" text-anchor="start">C24</text>
+<text class="val" x="1117" y="283" text-anchor="start">100 nF</text>
+<circle data-pin="1" data-net="V3V3" cx="1101" cy="240" r="0"/>
+<circle data-pin="2" data-net="GND" cx="1101" cy="300" r="0"/>
 </g>
-<circle class="dot r" data-net="V3V3" cx="991" cy="64" r="3.5"/>
-<g data-port="GND" data-x="991" data-y="145"><path class="s" d="M991 145v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<g data-ref="R13" data-value="10k">
-<g transform="translate(397 121) rotate(-90)">
+<g data-port="GND" data-x="1101" data-y="300"><path class="s" d="M1101 300v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<text class="sub" x="232" y="306" text-anchor="start">One hardware permission line for all four buses</text>
+<g data-port="TX_PERMIT" data-x="691" data-y="527"><path class="tag" d="M691 527l-10 -12h-85v24h85Z"/><text class="tagt" x="639" y="531" text-anchor="middle">TX_PERMIT</text></g>
+<text class="net" x="241" y="125" text-anchor="start">CS1_REQ</text>
+<circle class="dot" data-net="CS1_REQ" cx="437" cy="135" r="3.5"/>
+<g data-ref="R40" data-value="10k">
+<g transform="translate(437 233) rotate(90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="413" y="118" text-anchor="start">R13</text>
-<text class="val" x="413" y="134" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="SD_CMD" cx="397" cy="151" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="397" cy="91" r="0"/>
+<text class="ref" x="453" y="230" text-anchor="start">R40</text>
+<text class="val" x="453" y="246" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="CS1_REQ" cx="437" cy="203" r="0"/>
+<circle data-pin="2" data-net="GND" cx="437" cy="263" r="0"/>
 </g>
-<path class="clear" d="M397 200v12"/>
-<path class="w" d="M393 206h8"/>
-<path class="clear bridge" d="M397 200a6 6 0 0 1 0 12"/>
-<path class="w" d="M397 200a6 6 0 0 1 0 12"/>
-<circle class="dot" data-net="SD_CMD" cx="397" cy="252" r="3.5"/>
-<text class="net" x="869" y="242" text-anchor="start">SD_CMD</text>
-<g data-ref="R14" data-value="10k">
-<g transform="translate(479 121) rotate(-90)">
+<g data-port="GND" data-x="437" data-y="263"><path class="s" d="M437 263v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<path class="clear" d="M437 179v12"/>
+<path class="w" d="M433 185h8"/>
+<path class="clear bridge" d="M437 179a6 6 0 0 1 0 12"/>
+<path class="w" d="M437 179a6 6 0 0 1 0 12"/>
+<g data-port="CS1_N" data-x="1084" data-y="135"><path class="tag" d="M1084 135l10 -12h53v24h-53Z"/><text class="tagt" x="1120" y="139" text-anchor="middle">CS1_N</text></g>
+<text class="net" x="241" y="175" text-anchor="start">CS3_REQ</text>
+<circle class="dot" data-net="CS3_REQ" cx="553" cy="185" r="3.5"/>
+<g data-ref="R41" data-value="10k">
+<g transform="translate(553 233) rotate(90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="495" y="118" text-anchor="start">R14</text>
-<text class="val" x="495" y="134" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="SD_D0" cx="479" cy="151" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="479" cy="91" r="0"/>
+<text class="ref" x="569" y="230" text-anchor="start">R41</text>
+<text class="val" x="569" y="246" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="CS3_REQ" cx="553" cy="203" r="0"/>
+<circle data-pin="2" data-net="GND" cx="553" cy="263" r="0"/>
 </g>
-<circle class="dot r" data-net="V3V3" cx="479" cy="64" r="3.5"/>
-<path class="clear" d="M479 200v12"/>
-<path class="w" d="M475 206h8"/>
-<path class="clear bridge" d="M479 200a6 6 0 0 1 0 12"/>
-<path class="w" d="M479 200a6 6 0 0 1 0 12"/>
-<path class="clear" d="M479 246v12"/>
-<path class="w" d="M475 252h8"/>
-<path class="clear bridge" d="M479 246a6 6 0 0 1 0 12"/>
-<path class="w" d="M479 246a6 6 0 0 1 0 12"/>
-<circle class="dot" data-net="SD_D0" cx="479" cy="298" r="3.5"/>
-<text class="net" x="869" y="288" text-anchor="start">SD_D0</text>
-<g data-ref="R16" data-value="10k">
-<g transform="translate(561 121) rotate(-90)">
+<g data-port="GND" data-x="553" data-y="263"><path class="s" d="M553 263v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="CS3_N" data-x="1084" data-y="185"><path class="tag" d="M1084 185l10 -12h53v24h-53Z"/><text class="tagt" x="1120" y="189" text-anchor="middle">CS3_N</text></g>
+<text class="net" x="241" y="339" text-anchor="start">REQ1</text>
+<circle class="dot" data-net="REQ1" cx="328" cy="349" r="3.5"/>
+<g data-ref="R34" data-value="10k">
+<g transform="translate(328 556) rotate(90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="577" y="118" text-anchor="start">R16</text>
-<text class="val" x="577" y="134" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="SD_DETECT" cx="561" cy="151" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="561" cy="91" r="0"/>
+<text class="ref" x="344" y="553" text-anchor="start">R34</text>
+<text class="val" x="344" y="569" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="REQ1" cx="328" cy="526" r="0"/>
+<circle data-pin="2" data-net="GND" cx="328" cy="586" r="0"/>
 </g>
-<circle class="dot r" data-net="V3V3" cx="561" cy="64" r="3.5"/>
-<path class="clear" d="M561 200v12"/>
-<path class="w" d="M557 206h8"/>
-<path class="clear bridge" d="M561 200a6 6 0 0 1 0 12"/>
-<path class="w" d="M561 200a6 6 0 0 1 0 12"/>
-<path class="clear" d="M561 246v12"/>
-<path class="w" d="M557 252h8"/>
-<path class="clear bridge" d="M561 246a6 6 0 0 1 0 12"/>
-<path class="w" d="M561 246a6 6 0 0 1 0 12"/>
-<path class="clear" d="M561 292v12"/>
-<path class="w" d="M557 298h8"/>
-<path class="clear bridge" d="M561 292a6 6 0 0 1 0 12"/>
-<path class="w" d="M561 292a6 6 0 0 1 0 12"/>
-<circle class="dot" data-net="SD_DETECT" cx="561" cy="344" r="3.5"/>
-<text class="net" x="869" y="334" text-anchor="start">SD_DETECT</text>
-<g data-ref="R15" data-value="10k">
-<g transform="translate(643 121) rotate(-90)">
+<g data-port="GND" data-x="328" data-y="586"><path class="s" d="M328 586v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<path class="clear" d="M328 388v12"/>
+<path class="w" d="M324 394h8"/>
+<path class="clear bridge" d="M328 388a6 6 0 0 1 0 12"/>
+<path class="w" d="M328 388a6 6 0 0 1 0 12"/>
+<path class="clear" d="M328 433v12"/>
+<path class="w" d="M324 439h8"/>
+<path class="clear bridge" d="M328 433a6 6 0 0 1 0 12"/>
+<path class="w" d="M328 433a6 6 0 0 1 0 12"/>
+<path class="clear" d="M328 478v12"/>
+<path class="w" d="M324 484h8"/>
+<path class="clear bridge" d="M328 478a6 6 0 0 1 0 12"/>
+<path class="w" d="M328 478a6 6 0 0 1 0 12"/>
+<g data-port="TX_EN1" data-x="1084" data-y="349"><path class="tag" d="M1084 349l10 -12h61v24h-61Z"/><text class="tagt" x="1124" y="353" text-anchor="middle">TX_EN1</text></g>
+<text class="net" x="241" y="384" text-anchor="start">REQ2</text>
+<circle class="dot" data-net="REQ2" cx="402" cy="394" r="3.5"/>
+<g data-ref="R35" data-value="10k">
+<g transform="translate(402 556) rotate(90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="659" y="118" text-anchor="start">R15</text>
-<text class="val" x="659" y="134" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="SD_D1" cx="643" cy="151" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="643" cy="91" r="0"/>
+<text class="ref" x="418" y="553" text-anchor="start">R35</text>
+<text class="val" x="418" y="569" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="REQ2" cx="402" cy="526" r="0"/>
+<circle data-pin="2" data-net="GND" cx="402" cy="586" r="0"/>
 </g>
-<circle class="dot r" data-net="V3V3" cx="643" cy="64" r="3.5"/>
-<path class="clear" d="M643 200v12"/>
-<path class="w" d="M639 206h8"/>
-<path class="clear bridge" d="M643 200a6 6 0 0 1 0 12"/>
-<path class="w" d="M643 200a6 6 0 0 1 0 12"/>
-<path class="clear" d="M643 246v12"/>
-<path class="w" d="M639 252h8"/>
-<path class="clear bridge" d="M643 246a6 6 0 0 1 0 12"/>
-<path class="w" d="M643 246a6 6 0 0 1 0 12"/>
-<path class="clear" d="M643 292v12"/>
-<path class="w" d="M639 298h8"/>
-<path class="clear bridge" d="M643 292a6 6 0 0 1 0 12"/>
-<path class="w" d="M643 292a6 6 0 0 1 0 12"/>
-<path class="clear" d="M643 338v12"/>
-<path class="w" d="M639 344h8"/>
-<path class="clear bridge" d="M643 338a6 6 0 0 1 0 12"/>
-<path class="w" d="M643 338a6 6 0 0 1 0 12"/>
-<text class="net" x="869" y="387" text-anchor="start">SD_D1</text>
-<g data-ref="R11" data-value="10k">
-<g transform="translate(725 121) rotate(-90)">
+<g data-port="GND" data-x="402" data-y="586"><path class="s" d="M402 586v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<path class="clear" d="M402 433v12"/>
+<path class="w" d="M398 439h8"/>
+<path class="clear bridge" d="M402 433a6 6 0 0 1 0 12"/>
+<path class="w" d="M402 433a6 6 0 0 1 0 12"/>
+<path class="clear" d="M402 478v12"/>
+<path class="w" d="M398 484h8"/>
+<path class="clear bridge" d="M402 478a6 6 0 0 1 0 12"/>
+<path class="w" d="M402 478a6 6 0 0 1 0 12"/>
+<g data-port="TX_EN2" data-x="1084" data-y="394"><path class="tag" d="M1084 394l10 -12h61v24h-61Z"/><text class="tagt" x="1124" y="398" text-anchor="middle">TX_EN2</text></g>
+<text class="net" x="241" y="429" text-anchor="start">REQ3</text>
+<circle class="dot" data-net="REQ3" cx="476" cy="439" r="3.5"/>
+<g data-ref="R36" data-value="10k">
+<g transform="translate(476 556) rotate(90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="741" y="118" text-anchor="start">R11</text>
-<text class="val" x="741" y="134" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="SD_D2" cx="725" cy="151" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="725" cy="91" r="0"/>
+<text class="ref" x="492" y="553" text-anchor="start">R36</text>
+<text class="val" x="492" y="569" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="REQ3" cx="476" cy="526" r="0"/>
+<circle data-pin="2" data-net="GND" cx="476" cy="586" r="0"/>
 </g>
-<circle class="dot r" data-net="V3V3" cx="725" cy="64" r="3.5"/>
-<path class="clear" d="M725 200v12"/>
-<path class="w" d="M721 206h8"/>
-<path class="clear bridge" d="M725 200a6 6 0 0 1 0 12"/>
-<path class="w" d="M725 200a6 6 0 0 1 0 12"/>
-<path class="clear" d="M725 246v12"/>
-<path class="w" d="M721 252h8"/>
-<path class="clear bridge" d="M725 246a6 6 0 0 1 0 12"/>
-<path class="w" d="M725 246a6 6 0 0 1 0 12"/>
-<path class="clear" d="M725 292v12"/>
-<path class="w" d="M721 298h8"/>
-<path class="clear bridge" d="M725 292a6 6 0 0 1 0 12"/>
-<path class="w" d="M725 292a6 6 0 0 1 0 12"/>
-<path class="clear" d="M725 338v12"/>
-<path class="w" d="M721 344h8"/>
-<path class="clear bridge" d="M725 338a6 6 0 0 1 0 12"/>
-<path class="w" d="M725 338a6 6 0 0 1 0 12"/>
-<path class="clear" d="M725 391v12"/>
-<path class="w" d="M721 397h8"/>
-<path class="clear bridge" d="M725 391a6 6 0 0 1 0 12"/>
-<path class="w" d="M725 391a6 6 0 0 1 0 12"/>
-<text class="net" x="869" y="433" text-anchor="start">SD_D2</text>
-<g data-ref="R12" data-value="10k">
-<g transform="translate(807 121) rotate(-90)">
+<g data-port="GND" data-x="476" data-y="586"><path class="s" d="M476 586v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<path class="clear" d="M476 478v12"/>
+<path class="w" d="M472 484h8"/>
+<path class="clear bridge" d="M476 478a6 6 0 0 1 0 12"/>
+<path class="w" d="M476 478a6 6 0 0 1 0 12"/>
+<g data-port="TX_EN3" data-x="1084" data-y="439"><path class="tag" d="M1084 439l10 -12h61v24h-61Z"/><text class="tagt" x="1124" y="443" text-anchor="middle">TX_EN3</text></g>
+<text class="net" x="241" y="474" text-anchor="start">REQ_LIN</text>
+<circle class="dot" data-net="REQ_LIN" cx="550" cy="484" r="3.5"/>
+<g data-ref="R37" data-value="10k">
+<g transform="translate(550 556) rotate(90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="823" y="118" text-anchor="start">R12</text>
-<text class="val" x="823" y="134" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="SD_D3" cx="807" cy="151" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="807" cy="91" r="0"/>
+<text class="ref" x="566" y="553" text-anchor="start">R37</text>
+<text class="val" x="566" y="569" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="REQ_LIN" cx="550" cy="526" r="0"/>
+<circle data-pin="2" data-net="GND" cx="550" cy="586" r="0"/>
 </g>
-<circle class="dot r" data-net="V3V3" cx="807" cy="64" r="3.5"/>
-<path class="clear" d="M807 200v12"/>
-<path class="w" d="M803 206h8"/>
-<path class="clear bridge" d="M807 200a6 6 0 0 1 0 12"/>
-<path class="w" d="M807 200a6 6 0 0 1 0 12"/>
-<path class="clear" d="M807 246v12"/>
-<path class="w" d="M803 252h8"/>
-<path class="clear bridge" d="M807 246a6 6 0 0 1 0 12"/>
-<path class="w" d="M807 246a6 6 0 0 1 0 12"/>
-<path class="clear" d="M807 292v12"/>
-<path class="w" d="M803 298h8"/>
-<path class="clear bridge" d="M807 292a6 6 0 0 1 0 12"/>
-<path class="w" d="M807 292a6 6 0 0 1 0 12"/>
-<path class="clear" d="M807 338v12"/>
-<path class="w" d="M803 344h8"/>
-<path class="clear bridge" d="M807 338a6 6 0 0 1 0 12"/>
-<path class="w" d="M807 338a6 6 0 0 1 0 12"/>
-<path class="clear" d="M807 391v12"/>
-<path class="w" d="M803 397h8"/>
-<path class="clear bridge" d="M807 391a6 6 0 0 1 0 12"/>
-<path class="w" d="M807 391a6 6 0 0 1 0 12"/>
-<path class="clear" d="M807 437v12"/>
-<path class="w" d="M803 443h8"/>
-<path class="clear bridge" d="M807 437a6 6 0 0 1 0 12"/>
-<path class="w" d="M807 437a6 6 0 0 1 0 12"/>
-<text class="net" x="869" y="479" text-anchor="start">SD_D3</text>
-<text class="sub" x="80" y="469" text-anchor="start">Clock and card detect</text>
-<text class="note" x="80" y="497" text-anchor="start">R24 sits at the clock source to damp fast edges.</text>
-<text class="note" x="80" y="522" text-anchor="start">R16 pulls the detect input high with no card inserted.</text>
-<text class="note" x="80" y="547" text-anchor="start">The socket shield and switch common share ground.</text>
+<g data-port="GND" data-x="550" data-y="586"><path class="s" d="M550 586v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="TX_EN_LIN" data-x="1084" data-y="484"><path class="tag" d="M1084 484l10 -12h85v24h-85Z"/><text class="tagt" x="1136" y="488" text-anchor="middle">TX_EN_LIN</text></g>
 </svg></div>
-<figcaption>The card runs in one-bit SDMMC mode. Only DAT0 carries payload data. R11, R12 and R15 hold the unused data lines high. Closing the card switch connects CD to COMMON and pulls GPIO8 low.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 05</span><nav><a href="#overview">↑ Overview</a><a href="#usb">← Previous</a><a href="#can1">Next →</a></nav></footer>
+<figcaption>A high chip select request pulls the corresponding SPI select low. U17 passes a transmit request only while TX_PERMIT is high. See sheet 11 for the interlock and sheets 6–9 for the individual drivers.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 05</span><nav><a href="#overview">↑ Overview</a><a href="#usb">← Previous</a><a href="#can1">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="can1">
 <div class="tb"><span class="no">06</span><h3>CAN 1  ·  CAN FD via SPI A</h3><span class="refs">C101–C106 · D5 · J2 · Q2 · R101–R104 · R107 · U3 · U5 · U9 · Y1</span></div>
 <figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 650" role="img" aria-label="CAN 1  ·  CAN FD via SPI A">
-<polyline class="w" data-net="CS1_N" points="168,121 406,121"/>
-<polyline class="w" data-net="CS1_N" points="190,98 190,121"/>
+<polyline class="w" data-net="CS1_N" points="237,121 406,121"/>
+<polyline class="w" data-net="CS1_N" points="348,98 348,121"/>
 <polyline class="w" data-net="IRQ1_N" points="168,155 406,155"/>
-<polyline class="w" data-net="IRQ1_N" points="275,98 275,155"/>
+<polyline class="w" data-net="IRQ1_N" points="268,98 268,155"/>
 <polyline class="w" data-net="A_SCK" points="168,189 406,189"/>
 <polyline class="w" data-net="A_MOSI" points="168,223 406,223"/>
 <polyline class="w" data-net="A_MISO" points="168,257 406,257"/>
-<polyline class="w" data-net="TX_EN1" points="168,286 186,286"/>
 <polyline class="w" data-net="OSC1_IN" points="596,148 734,148"/>
 <polyline class="w" data-net="OSC1_IN" points="676,148 676,163"/>
 <polyline class="w" data-net="OSC1_OUT" points="596,238 734,238"/>
@@ -1435,8 +1464,10 @@ nav { display:flex; gap:18px }
 <polyline class="w" data-net="TXCAN1" points="330,399 330,414"/>
 <polyline class="w" data-net="TX_EN1" points="275,493 325,493"/>
 <polyline class="w" data-net="TX_EN1" points="303,493 303,530 289,530"/>
+<polyline class="w" data-net="GND" points="229,530 204,530"/>
 <polyline class="w" data-net="SILENT1" points="495,493 584,493"/>
-<polyline class="w" data-net="SILENT1" points="530,493 530,483"/>
+<polyline class="w" data-net="SILENT1" points="549,493 549,481"/>
+<polyline class="w r" data-net="V3V3" points="549,421 549,381"/>
 <polyline class="w" data-net="RXCAN1" points="165,572 584,572"/>
 <polyline class="w" data-net="CAN1_L" points="779,414 1036,414"/>
 <polyline class="w" data-net="CAN1_H" points="779,560 1036,560"/>
@@ -1444,12 +1475,9 @@ nav { display:flex; gap:18px }
 <polyline class="w" data-net="CAN1_H" points="950,543 950,560"/>
 <polyline class="w" data-net="GND" points="1009,487 1020,487"/>
 <g data-ref="U3" data-value="ESPS3-32E-N16R8">
-<rect class="b ic" x="18" y="54" width="130" height="252" rx="5"/>
+<rect class="b ic" x="18" y="54" width="130" height="232" rx="5"/>
 <text class="ref" x="83" y="77" text-anchor="middle">U3</text>
 <text class="icname" x="83" y="95" text-anchor="middle">ESP32-S3</text>
-<path class="s" d="M148 121L168 121"/>
-<text class="pnm" x="139" y="125" text-anchor="end">IO47</text>
-<text class="pn" x="152" y="115" text-anchor="start">24</text>
 <path class="s" d="M148 155L168 155"/>
 <text class="pnm" x="139" y="159" text-anchor="end">IO21</text>
 <text class="pn" x="152" y="149" text-anchor="start">23</text>
@@ -1462,15 +1490,10 @@ nav { display:flex; gap:18px }
 <path class="s" d="M148 257L168 257"/>
 <text class="pnm" x="139" y="261" text-anchor="end">IO39</text>
 <text class="pn" x="152" y="251" text-anchor="start">32</text>
-<path class="s" d="M148 286L168 286"/>
-<text class="pnm" x="139" y="290" text-anchor="end">IO12</text>
-<text class="pn" x="152" y="280" text-anchor="start">20</text>
-<circle data-pin="24" data-net="CS1_N" cx="168" cy="121" r="0"/>
 <circle data-pin="23" data-net="IRQ1_N" cx="168" cy="155" r="0"/>
 <circle data-pin="31" data-net="A_SCK" cx="168" cy="189" r="0"/>
 <circle data-pin="10" data-net="A_MOSI" cx="168" cy="223" r="0"/>
 <circle data-pin="32" data-net="A_MISO" cx="168" cy="257" r="0"/>
-<circle data-pin="20" data-net="TX_EN1" cx="168" cy="286" r="0"/>
 </g>
 <g data-ref="U9" data-value="MCP2518FD">
 <rect class="b ic" x="426" y="54" width="150" height="234" rx="5"/>
@@ -1515,38 +1538,37 @@ nav { display:flex; gap:18px }
 </g>
 <g data-port="V3V3" data-x="465" data-y="34"><path class="w r" d="M465 34v-11m-8 0h16"/><text class="rail" x="465" y="16" text-anchor="middle">3.3 V</text></g>
 <g data-port="GND" data-x="510" data-y="308"><path class="s" d="M510 308v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<text class="net" x="361" y="113" text-anchor="middle">CS1_N</text>
+<g data-port="CS1_N" data-x="237" data-y="121"><path class="tag" d="M237 121l-10 -12h-53v24h53Z"/><text class="tagt" x="201" y="125" text-anchor="middle">CS1_N</text></g>
 <g data-ref="R101" data-value="10k">
-<g transform="translate(190 68) rotate(-90)">
+<g transform="translate(348 68) rotate(-90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="206" y="65" text-anchor="start">R101</text>
-<text class="val" x="206" y="81" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="CS1_N" cx="190" cy="98" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="190" cy="38" r="0"/>
+<text class="ref" x="364" y="65" text-anchor="start">R101</text>
+<text class="val" x="364" y="81" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="CS1_N" cx="348" cy="98" r="0"/>
+<circle data-pin="2" data-net="V3V3" cx="348" cy="38" r="0"/>
 </g>
-<g data-port="V3V3" data-x="190" data-y="38"><path class="w r" d="M190 38v-11m-8 0h16"/><text class="rail" x="190" y="20" text-anchor="middle">3.3 V</text></g>
-<circle class="dot" data-net="CS1_N" cx="190" cy="121" r="3.5"/>
+<g data-port="V3V3" data-x="348" data-y="38"><path class="w r" d="M348 38v-11m-8 0h16"/><text class="rail" x="348" y="20" text-anchor="middle">3.3 V</text></g>
+<circle class="dot" data-net="CS1_N" cx="348" cy="121" r="3.5"/>
 <text class="net" x="361" y="147" text-anchor="middle">IRQ1_N</text>
 <g data-ref="R102" data-value="10k">
-<g transform="translate(275 68) rotate(-90)">
+<g transform="translate(268 68) rotate(-90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="291" y="65" text-anchor="start">R102</text>
-<text class="val" x="291" y="81" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="IRQ1_N" cx="275" cy="98" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="275" cy="38" r="0"/>
+<text class="ref" x="284" y="65" text-anchor="start">R102</text>
+<text class="val" x="284" y="81" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="IRQ1_N" cx="268" cy="98" r="0"/>
+<circle data-pin="2" data-net="V3V3" cx="268" cy="38" r="0"/>
 </g>
-<g data-port="V3V3" data-x="275" data-y="38"><path class="w r" d="M275 38v-11m-8 0h16"/><text class="rail" x="275" y="20" text-anchor="middle">3.3 V</text></g>
-<circle class="dot" data-net="IRQ1_N" cx="275" cy="155" r="3.5"/>
+<g data-port="V3V3" data-x="268" data-y="38"><path class="w r" d="M268 38v-11m-8 0h16"/><text class="rail" x="268" y="20" text-anchor="middle">3.3 V</text></g>
+<circle class="dot" data-net="IRQ1_N" cx="268" cy="155" r="3.5"/>
 <text class="net" x="361" y="181" text-anchor="middle">A_SCK</text>
 <text class="net" x="361" y="215" text-anchor="middle">A_MOSI</text>
 <text class="net" x="361" y="249" text-anchor="middle">A_MISO</text>
-<path class="clear" d="M275 115v12"/>
-<path class="w" d="M271 121h8"/>
-<path class="clear bridge" d="M275 115a6 6 0 0 1 0 12"/>
-<path class="w" d="M275 115a6 6 0 0 1 0 12"/>
-<g data-port="TX_EN1" data-x="186" data-y="286"><path class="tag" d="M186 286l10 -12h61v24h-61Z"/><text class="tagt" x="226" y="290" text-anchor="middle">TX_EN1</text></g>
+<path class="clear" d="M268 115v12"/>
+<path class="w" d="M264 121h8"/>
+<path class="clear bridge" d="M268 115a6 6 0 0 1 0 12"/>
+<path class="w" d="M268 115a6 6 0 0 1 0 12"/>
 <text class="sub" x="634" y="54" text-anchor="start">40 MHz clock</text>
 <g data-ref="Y1" data-value="40MHz">
 <path class="s" d="M676 163V181M664 181H688M664 205H688M676 205V223M661 186H691V200H661ZM640 193H653M653 178V208"/>
@@ -1696,23 +1718,27 @@ nav { display:flex; gap:18px }
 <g transform="translate(259 530) rotate(180)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="249" y="552" text-anchor="middle">R107</text>
-<text class="val" x="249" y="568" text-anchor="middle">5.1kΩ</text>
+<text class="ref" x="267" y="550" text-anchor="middle">R107</text>
+<text class="val" x="267" y="566" text-anchor="middle">5.1kΩ</text>
 <circle data-pin="1" data-net="TX_EN1" cx="289" cy="530" r="0"/>
 <circle data-pin="2" data-net="GND" cx="229" cy="530" r="0"/>
 </g>
-<g data-port="GND" data-x="229" data-y="530"><path class="s" d="M229 530v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<circle class="dot" data-net="SILENT1" cx="530" cy="493" r="3.5"/>
+<g data-port="GND" data-x="204" data-y="530"><path class="s" d="M204 530v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<circle class="dot" data-net="SILENT1" cx="549" cy="493" r="3.5"/>
 <g data-ref="R103" data-value="5.1k">
-<g transform="translate(530 453) rotate(-90)">
+<g transform="translate(549 451) rotate(-90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="511" y="450" text-anchor="end">R103</text>
-<text class="val" x="511" y="466" text-anchor="end">5.1kΩ</text>
-<circle data-pin="1" data-net="SILENT1" cx="530" cy="483" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="530" cy="423" r="0"/>
+<text class="ref" x="533" y="448" text-anchor="end">R103</text>
+<text class="val" x="533" y="464" text-anchor="end">5.1kΩ</text>
+<circle data-pin="1" data-net="SILENT1" cx="549" cy="481" r="0"/>
+<circle data-pin="2" data-net="V3V3" cx="549" cy="421" r="0"/>
 </g>
-<g data-port="V3V3" data-x="530" data-y="423"><path class="w r" d="M530 423v-11m-8 0h16"/><text class="rail" x="530" y="405" text-anchor="middle">3.3 V</text></g>
+<path class="clear" d="M549 408v12"/>
+<path class="w" d="M545 414h8"/>
+<path class="clear bridge" d="M549 408a6 6 0 0 1 0 12"/>
+<path class="w" d="M549 408a6 6 0 0 1 0 12"/>
+<g data-port="V3V3" data-x="549" data-y="381"><path class="w r" d="M549 381v-11m-8 0h16"/><text class="rail" x="549" y="363" text-anchor="middle">3.3 V</text></g>
 <text class="net" x="221" y="405" text-anchor="start">TXCAN1</text>
 <g data-ref="U5" data-value="TJA1051T/3">
 <rect class="b ic" x="604" y="350" width="155" height="259" rx="5"/>
@@ -1797,19 +1823,20 @@ nav { display:flex; gap:18px }
 <circle class="dot" data-net="CAN1_H" cx="950" cy="560" r="3.5"/>
 <g data-port="GND" data-x="1020" data-y="487"><path class="s" d="M1020 487v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 </svg></div>
-<figcaption>GPIO12 high enables Q2 and drives S low. With the GPIO low or floating, U5 only listens. Leave J2.3 empty. Terminate only at the two ends of the cable.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 06</span><nav><a href="#overview">↑ Overview</a><a href="#storage">← Previous</a><a href="#can2">Next →</a></nav></footer>
+<figcaption>U17 on sheet 5 requires REQ1 and TX_PERMIT high to turn on Q2 and pull S low. U19 inverts the chip select request. Leave J2.3 empty. Terminate only at the two ends of the cable.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 06</span><nav><a href="#overview">↑ Overview</a><a href="#controls">← Previous</a><a href="#can2">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="can2">
 <div class="tb"><span class="no">07</span><h3>CAN 2  ·  Classical CAN via TWAI</h3><span class="refs">C201 · C203 · C204 · D6 · J3 · Q3 · R203 · R204 · R207 · U3 · U6</span></div>
 <figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 650" role="img" aria-label="CAN 2  ·  Classical CAN via TWAI">
 <polyline class="w" data-net="TWAI_TX" points="165,289 584,289"/>
 <polyline class="w" data-net="TWAI_TX" points="330,274 330,289"/>
-<polyline class="w" data-net="TX_EN2" points="165,368 275,368"/>
 <polyline class="w" data-net="TX_EN2" points="275,368 325,368"/>
 <polyline class="w" data-net="TX_EN2" points="303,368 303,405 289,405"/>
+<polyline class="w" data-net="GND" points="229,405 204,405"/>
 <polyline class="w" data-net="SILENT2" points="495,368 584,368"/>
-<polyline class="w" data-net="SILENT2" points="530,368 530,358"/>
+<polyline class="w" data-net="SILENT2" points="549,368 549,356"/>
+<polyline class="w r" data-net="V3V3" points="549,296 549,256"/>
 <polyline class="w" data-net="TWAI_RX" points="165,447 584,447"/>
 <polyline class="w" data-net="CAN2_L" points="779,289 1036,289"/>
 <polyline class="w" data-net="CAN2_H" points="779,435 1036,435"/>
@@ -1823,18 +1850,14 @@ nav { display:flex; gap:18px }
 <path class="s" d="M145 289L165 289"/>
 <text class="pnm" x="136" y="293" text-anchor="end">IO40</text>
 <text class="pn" x="149" y="283" text-anchor="start">33</text>
-<path class="s" d="M145 368L165 368"/>
-<text class="pnm" x="136" y="372" text-anchor="end">IO13</text>
-<text class="pn" x="149" y="362" text-anchor="start">21</text>
 <path class="s" d="M145 447L165 447"/>
 <text class="pnm" x="136" y="451" text-anchor="end">IO41</text>
 <text class="pn" x="149" y="441" text-anchor="start">34</text>
 <circle data-pin="33" data-net="TWAI_TX" cx="165" cy="289" r="0"/>
-<circle data-pin="21" data-net="TX_EN2" cx="165" cy="368" r="0"/>
 <circle data-pin="34" data-net="TWAI_RX" cx="165" cy="447" r="0"/>
 </g>
-<text class="sub" x="40" y="71" text-anchor="start">Silent until told otherwise</text>
-<text class="note" x="40" y="99" text-anchor="start">R203 holds S high while GPIO13 floats.</text>
+<text class="sub" x="40" y="71" text-anchor="start">Silent at startup</text>
+<text class="note" x="40" y="99" text-anchor="start">R203 holds S high when Q3 is off.</text>
 <text class="note" x="40" y="121" text-anchor="start">R204 holds TXD high while GPIO40 floats.</text>
 <text class="sub" x="604" y="71" text-anchor="start">Logic and bus supplies</text>
 <text class="note" x="604" y="99" text-anchor="start">U6 uses 3.3 V on VIO and 5 V on VCC.</text>
@@ -1902,29 +1925,33 @@ nav { display:flex; gap:18px }
 <circle data-pin="3" data-net="SILENT2" cx="495" cy="368" r="0"/>
 </g>
 <g data-port="GND" data-x="410" data-y="422"><path class="s" d="M410 422v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<text class="net" x="214" y="359" text-anchor="start">TX_EN2</text>
+<g data-port="TX_EN2" data-x="275" data-y="368"><path class="tag" d="M275 368l-10 -12h-61v24h61Z"/><text class="tagt" x="235" y="372" text-anchor="middle">TX_EN2</text></g>
 <circle class="dot" data-net="TX_EN2" cx="303" cy="368" r="3.5"/>
 <g data-ref="R207" data-value="5.1k">
 <g transform="translate(259 405) rotate(180)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="249" y="427" text-anchor="middle">R207</text>
-<text class="val" x="249" y="443" text-anchor="middle">5.1kΩ</text>
+<text class="ref" x="267" y="425" text-anchor="middle">R207</text>
+<text class="val" x="267" y="441" text-anchor="middle">5.1kΩ</text>
 <circle data-pin="1" data-net="TX_EN2" cx="289" cy="405" r="0"/>
 <circle data-pin="2" data-net="GND" cx="229" cy="405" r="0"/>
 </g>
-<g data-port="GND" data-x="229" data-y="405"><path class="s" d="M229 405v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<circle class="dot" data-net="SILENT2" cx="530" cy="368" r="3.5"/>
+<g data-port="GND" data-x="204" data-y="405"><path class="s" d="M204 405v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<circle class="dot" data-net="SILENT2" cx="549" cy="368" r="3.5"/>
 <g data-ref="R203" data-value="5.1k">
-<g transform="translate(530 328) rotate(-90)">
+<g transform="translate(549 326) rotate(-90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="511" y="325" text-anchor="end">R203</text>
-<text class="val" x="511" y="341" text-anchor="end">5.1kΩ</text>
-<circle data-pin="1" data-net="SILENT2" cx="530" cy="358" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="530" cy="298" r="0"/>
+<text class="ref" x="533" y="323" text-anchor="end">R203</text>
+<text class="val" x="533" y="339" text-anchor="end">5.1kΩ</text>
+<circle data-pin="1" data-net="SILENT2" cx="549" cy="356" r="0"/>
+<circle data-pin="2" data-net="V3V3" cx="549" cy="296" r="0"/>
 </g>
-<g data-port="V3V3" data-x="530" data-y="298"><path class="w r" d="M530 298v-11m-8 0h16"/><text class="rail" x="530" y="280" text-anchor="middle">3.3 V</text></g>
+<path class="clear" d="M549 283v12"/>
+<path class="w" d="M545 289h8"/>
+<path class="clear bridge" d="M549 283a6 6 0 0 1 0 12"/>
+<path class="w" d="M549 283a6 6 0 0 1 0 12"/>
+<g data-port="V3V3" data-x="549" data-y="256"><path class="w r" d="M549 256v-11m-8 0h16"/><text class="rail" x="549" y="238" text-anchor="middle">3.3 V</text></g>
 <text class="net" x="221" y="280" text-anchor="start">TWAI_TX</text>
 <g data-ref="U6" data-value="TJA1051T/3">
 <rect class="b ic" x="604" y="225" width="155" height="259" rx="5"/>
@@ -2009,21 +2036,20 @@ nav { display:flex; gap:18px }
 <circle class="dot" data-net="CAN2_H" cx="950" cy="435" r="3.5"/>
 <g data-port="GND" data-x="1020" data-y="362"><path class="s" d="M1020 362v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 </svg></div>
-<figcaption>GPIO13 high enables Q3 and drives S low. With the GPIO low or floating, U6 only listens. Leave J3.3 empty. Terminate only at the two ends of the cable.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 07</span><nav><a href="#overview">↑ Overview</a><a href="#can1">← Previous</a><a href="#can3">Next →</a></nav></footer>
+<figcaption>U17 on sheet 5 requires REQ2 and TX_PERMIT high to turn on Q3 and pull S low. A two-node link needs one receiver that can acknowledge frames. Leave J3.3 empty. Terminate only at the two ends of the cable.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 07</span><nav><a href="#overview">↑ Overview</a><a href="#can1">← Previous</a><a href="#can3">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="can3">
 <div class="tb"><span class="no">08</span><h3>CAN 3  ·  CAN FD via SPI B</h3><span class="refs">C301–C306 · D7 · J4 · Q4 · R23 · R301–R304 · R307 · U3 · U7 · U11 · Y3</span></div>
 <figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 650" role="img" aria-label="CAN 3  ·  CAN FD via SPI B">
-<polyline class="w" data-net="CS3_N" points="168,121 406,121"/>
-<polyline class="w" data-net="CS3_N" points="190,98 190,121"/>
+<polyline class="w" data-net="CS3_N" points="237,121 406,121"/>
+<polyline class="w" data-net="CS3_N" points="348,98 348,121"/>
 <polyline class="w" data-net="IRQ3_N" points="168,155 406,155"/>
-<polyline class="w" data-net="IRQ3_N" points="275,98 275,155"/>
+<polyline class="w" data-net="IRQ3_N" points="268,98 268,155"/>
 <polyline class="w" data-net="B_SCK" points="168,189 406,189"/>
 <polyline class="w" data-net="B_MOSI" points="168,223 406,223"/>
 <polyline class="w" data-net="B_MISO_CPU" points="168,257 256,257"/>
 <polyline class="w" data-net="B_MISO" points="316,257 406,257"/>
-<polyline class="w" data-net="TX_EN3" points="168,286 186,286"/>
 <polyline class="w" data-net="OSC3_IN" points="596,148 734,148"/>
 <polyline class="w" data-net="OSC3_IN" points="676,148 676,163"/>
 <polyline class="w" data-net="OSC3_OUT" points="596,238 734,238"/>
@@ -2032,8 +2058,10 @@ nav { display:flex; gap:18px }
 <polyline class="w" data-net="TXCAN3" points="330,399 330,414"/>
 <polyline class="w" data-net="TX_EN3" points="275,493 325,493"/>
 <polyline class="w" data-net="TX_EN3" points="303,493 303,530 289,530"/>
+<polyline class="w" data-net="GND" points="229,530 204,530"/>
 <polyline class="w" data-net="SILENT3" points="495,493 584,493"/>
-<polyline class="w" data-net="SILENT3" points="530,493 530,483"/>
+<polyline class="w" data-net="SILENT3" points="549,493 549,481"/>
+<polyline class="w r" data-net="V3V3" points="549,421 549,381"/>
 <polyline class="w" data-net="RXCAN3" points="165,572 584,572"/>
 <polyline class="w" data-net="CAN3_L" points="779,414 1036,414"/>
 <polyline class="w" data-net="CAN3_H" points="779,560 1036,560"/>
@@ -2041,12 +2069,9 @@ nav { display:flex; gap:18px }
 <polyline class="w" data-net="CAN3_H" points="950,543 950,560"/>
 <polyline class="w" data-net="GND" points="1009,487 1020,487"/>
 <g data-ref="U3" data-value="ESPS3-32E-N16R8">
-<rect class="b ic" x="18" y="54" width="130" height="252" rx="5"/>
+<rect class="b ic" x="18" y="54" width="130" height="232" rx="5"/>
 <text class="ref" x="83" y="77" text-anchor="middle">U3</text>
 <text class="icname" x="83" y="95" text-anchor="middle">ESP32-S3</text>
-<path class="s" d="M148 121L168 121"/>
-<text class="pnm" x="139" y="125" text-anchor="end">IO48</text>
-<text class="pn" x="152" y="115" text-anchor="start">25</text>
 <path class="s" d="M148 155L168 155"/>
 <text class="pnm" x="139" y="159" text-anchor="end">IO42</text>
 <text class="pn" x="152" y="149" text-anchor="start">35</text>
@@ -2059,15 +2084,10 @@ nav { display:flex; gap:18px }
 <path class="s" d="M148 257L168 257"/>
 <text class="pnm" x="139" y="261" text-anchor="end">IO7</text>
 <text class="pn" x="152" y="251" text-anchor="start">7</text>
-<path class="s" d="M148 286L168 286"/>
-<text class="pnm" x="139" y="290" text-anchor="end">IO14</text>
-<text class="pn" x="152" y="280" text-anchor="start">22</text>
-<circle data-pin="25" data-net="CS3_N" cx="168" cy="121" r="0"/>
 <circle data-pin="35" data-net="IRQ3_N" cx="168" cy="155" r="0"/>
 <circle data-pin="9" data-net="B_SCK" cx="168" cy="189" r="0"/>
 <circle data-pin="8" data-net="B_MOSI" cx="168" cy="223" r="0"/>
 <circle data-pin="7" data-net="B_MISO_CPU" cx="168" cy="257" r="0"/>
-<circle data-pin="22" data-net="TX_EN3" cx="168" cy="286" r="0"/>
 </g>
 <g data-ref="U11" data-value="MCP2518FD">
 <rect class="b ic" x="426" y="54" width="150" height="234" rx="5"/>
@@ -2112,30 +2132,30 @@ nav { display:flex; gap:18px }
 </g>
 <g data-port="V3V3" data-x="465" data-y="34"><path class="w r" d="M465 34v-11m-8 0h16"/><text class="rail" x="465" y="16" text-anchor="middle">3.3 V</text></g>
 <g data-port="GND" data-x="510" data-y="308"><path class="s" d="M510 308v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<text class="net" x="361" y="113" text-anchor="middle">CS3_N</text>
+<g data-port="CS3_N" data-x="237" data-y="121"><path class="tag" d="M237 121l-10 -12h-53v24h53Z"/><text class="tagt" x="201" y="125" text-anchor="middle">CS3_N</text></g>
 <g data-ref="R301" data-value="10k">
-<g transform="translate(190 68) rotate(-90)">
+<g transform="translate(348 68) rotate(-90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="206" y="65" text-anchor="start">R301</text>
-<text class="val" x="206" y="81" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="CS3_N" cx="190" cy="98" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="190" cy="38" r="0"/>
+<text class="ref" x="364" y="65" text-anchor="start">R301</text>
+<text class="val" x="364" y="81" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="CS3_N" cx="348" cy="98" r="0"/>
+<circle data-pin="2" data-net="V3V3" cx="348" cy="38" r="0"/>
 </g>
-<g data-port="V3V3" data-x="190" data-y="38"><path class="w r" d="M190 38v-11m-8 0h16"/><text class="rail" x="190" y="20" text-anchor="middle">3.3 V</text></g>
-<circle class="dot" data-net="CS3_N" cx="190" cy="121" r="3.5"/>
+<g data-port="V3V3" data-x="348" data-y="38"><path class="w r" d="M348 38v-11m-8 0h16"/><text class="rail" x="348" y="20" text-anchor="middle">3.3 V</text></g>
+<circle class="dot" data-net="CS3_N" cx="348" cy="121" r="3.5"/>
 <text class="net" x="361" y="147" text-anchor="middle">IRQ3_N</text>
 <g data-ref="R302" data-value="10k">
-<g transform="translate(275 68) rotate(-90)">
+<g transform="translate(268 68) rotate(-90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="291" y="65" text-anchor="start">R302</text>
-<text class="val" x="291" y="81" text-anchor="start">10kΩ</text>
-<circle data-pin="1" data-net="IRQ3_N" cx="275" cy="98" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="275" cy="38" r="0"/>
+<text class="ref" x="284" y="65" text-anchor="start">R302</text>
+<text class="val" x="284" y="81" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="IRQ3_N" cx="268" cy="98" r="0"/>
+<circle data-pin="2" data-net="V3V3" cx="268" cy="38" r="0"/>
 </g>
-<g data-port="V3V3" data-x="275" data-y="38"><path class="w r" d="M275 38v-11m-8 0h16"/><text class="rail" x="275" y="20" text-anchor="middle">3.3 V</text></g>
-<circle class="dot" data-net="IRQ3_N" cx="275" cy="155" r="3.5"/>
+<g data-port="V3V3" data-x="268" data-y="38"><path class="w r" d="M268 38v-11m-8 0h16"/><text class="rail" x="268" y="20" text-anchor="middle">3.3 V</text></g>
+<circle class="dot" data-net="IRQ3_N" cx="268" cy="155" r="3.5"/>
 <text class="net" x="361" y="181" text-anchor="middle">B_SCK</text>
 <text class="net" x="361" y="215" text-anchor="middle">B_MOSI</text>
 <g data-ref="R23" data-value="220">
@@ -2149,11 +2169,10 @@ nav { display:flex; gap:18px }
 </g>
 <text class="net" x="175" y="250" text-anchor="start">B_MISO_CPU</text>
 <text class="net" x="361" y="249" text-anchor="middle">B_MISO</text>
-<path class="clear" d="M275 115v12"/>
-<path class="w" d="M271 121h8"/>
-<path class="clear bridge" d="M275 115a6 6 0 0 1 0 12"/>
-<path class="w" d="M275 115a6 6 0 0 1 0 12"/>
-<g data-port="TX_EN3" data-x="186" data-y="286"><path class="tag" d="M186 286l10 -12h61v24h-61Z"/><text class="tagt" x="226" y="290" text-anchor="middle">TX_EN3</text></g>
+<path class="clear" d="M268 115v12"/>
+<path class="w" d="M264 121h8"/>
+<path class="clear bridge" d="M268 115a6 6 0 0 1 0 12"/>
+<path class="w" d="M268 115a6 6 0 0 1 0 12"/>
 <text class="sub" x="634" y="54" text-anchor="start">40 MHz clock</text>
 <g data-ref="Y3" data-value="40MHz">
 <path class="s" d="M676 163V181M664 181H688M664 205H688M676 205V223M661 186H691V200H661ZM640 193H653M653 178V208"/>
@@ -2303,23 +2322,27 @@ nav { display:flex; gap:18px }
 <g transform="translate(259 530) rotate(180)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="249" y="552" text-anchor="middle">R307</text>
-<text class="val" x="249" y="568" text-anchor="middle">5.1kΩ</text>
+<text class="ref" x="267" y="550" text-anchor="middle">R307</text>
+<text class="val" x="267" y="566" text-anchor="middle">5.1kΩ</text>
 <circle data-pin="1" data-net="TX_EN3" cx="289" cy="530" r="0"/>
 <circle data-pin="2" data-net="GND" cx="229" cy="530" r="0"/>
 </g>
-<g data-port="GND" data-x="229" data-y="530"><path class="s" d="M229 530v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<circle class="dot" data-net="SILENT3" cx="530" cy="493" r="3.5"/>
+<g data-port="GND" data-x="204" data-y="530"><path class="s" d="M204 530v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<circle class="dot" data-net="SILENT3" cx="549" cy="493" r="3.5"/>
 <g data-ref="R303" data-value="5.1k">
-<g transform="translate(530 453) rotate(-90)">
+<g transform="translate(549 451) rotate(-90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="511" y="450" text-anchor="end">R303</text>
-<text class="val" x="511" y="466" text-anchor="end">5.1kΩ</text>
-<circle data-pin="1" data-net="SILENT3" cx="530" cy="483" r="0"/>
-<circle data-pin="2" data-net="V3V3" cx="530" cy="423" r="0"/>
+<text class="ref" x="533" y="448" text-anchor="end">R303</text>
+<text class="val" x="533" y="464" text-anchor="end">5.1kΩ</text>
+<circle data-pin="1" data-net="SILENT3" cx="549" cy="481" r="0"/>
+<circle data-pin="2" data-net="V3V3" cx="549" cy="421" r="0"/>
 </g>
-<g data-port="V3V3" data-x="530" data-y="423"><path class="w r" d="M530 423v-11m-8 0h16"/><text class="rail" x="530" y="405" text-anchor="middle">3.3 V</text></g>
+<path class="clear" d="M549 408v12"/>
+<path class="w" d="M545 414h8"/>
+<path class="clear bridge" d="M549 408a6 6 0 0 1 0 12"/>
+<path class="w" d="M549 408a6 6 0 0 1 0 12"/>
+<g data-port="V3V3" data-x="549" data-y="381"><path class="w r" d="M549 381v-11m-8 0h16"/><text class="rail" x="549" y="363" text-anchor="middle">3.3 V</text></g>
 <text class="net" x="221" y="405" text-anchor="start">TXCAN3</text>
 <g data-ref="U7" data-value="TJA1051T/3">
 <rect class="b ic" x="604" y="350" width="155" height="259" rx="5"/>
@@ -2404,8 +2427,8 @@ nav { display:flex; gap:18px }
 <circle class="dot" data-net="CAN3_H" cx="950" cy="560" r="3.5"/>
 <g data-port="GND" data-x="1020" data-y="487"><path class="s" d="M1020 487v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 </svg></div>
-<figcaption>GPIO14 high enables Q4 and drives S low. With the GPIO low or floating, U7 only listens. Leave J4.3 empty. Terminate only at the two ends of the cable.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 08</span><nav><a href="#overview">↑ Overview</a><a href="#can2">← Previous</a><a href="#lin">Next →</a></nav></footer>
+<figcaption>U17 on sheet 5 requires REQ3 and TX_PERMIT high to turn on Q4 and pull S low. U19 inverts the chip select request. Leave J4.3 empty. Terminate only at the two ends of the cable.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 08</span><nav><a href="#overview">↑ Overview</a><a href="#can2">← Previous</a><a href="#lin">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="lin">
 <div class="tb"><span class="no">09</span><h3>Receive and drive LIN</h3><span class="refs">C10 · C11 · D8 · D9 · J5 · JP4 · Q1 · R17 · R18 · R403 · R404 · R406 · U3 · U8</span></div>
@@ -2414,15 +2437,15 @@ nav { display:flex; gap:18px }
 <polyline class="w" data-net="LIN_TXD" points="496,330 584,330"/>
 <polyline class="w" data-net="LIN_TXD" points="557,315 557,330"/>
 <polyline class="w" data-net="TX_EN_LIN" points="252,390 252,399"/>
-<polyline class="w" data-net="TX_EN_LIN" points="165,390 314,390"/>
+<polyline class="w" data-net="TX_EN_LIN" points="245,390 314,390"/>
 <polyline class="w" data-net="LIN_EN" points="165,276 202,276 202,149 644,149 644,242"/>
-<polyline class="w" data-net="LIN_EN" points="552,149 552,161"/>
-<polyline class="w r" data-net="VIN_PROTECTED" points="732,116 732,242"/>
-<polyline class="w r" data-net="VIN_PROTECTED" points="732,137 784,137 784,156"/>
+<polyline class="w" data-net="LIN_EN" points="455,149 455,161"/>
+<polyline class="w r" data-net="VEH_OUT" points="732,116 732,242"/>
+<polyline class="w r" data-net="VEH_OUT" points="732,137 784,137 784,156"/>
 <polyline class="w" data-net="LIN_RX" points="513,466 513,505"/>
 <polyline class="w" data-net="LIN_RX" points="165,505 584,505"/>
 <polyline class="w" data-net="LIN" points="807,330 1040,330"/>
-<polyline class="w r" data-net="VIN_PROTECTED" points="941,47 941,59"/>
+<polyline class="w r" data-net="VEH_OUT" points="941,47 941,59"/>
 <polyline class="w" data-net="LIN_D" points="941,119 941,147"/>
 <polyline class="w" data-net="LIN_BIAS" points="941,207 941,236"/>
 <polyline class="w" data-net="LIN" points="941,296 941,330"/>
@@ -2438,15 +2461,11 @@ nav { display:flex; gap:18px }
 <path class="s" d="M145 330L165 330"/>
 <text class="pnm" x="136" y="334" text-anchor="end">IO1</text>
 <text class="pn" x="149" y="324" text-anchor="start">39</text>
-<path class="s" d="M145 390L165 390"/>
-<text class="pnm" x="136" y="394" text-anchor="end">IO2</text>
-<text class="pn" x="149" y="384" text-anchor="start">38</text>
 <path class="s" d="M145 505L165 505"/>
 <text class="pnm" x="136" y="509" text-anchor="end">IO6</text>
 <text class="pn" x="149" y="499" text-anchor="start">6</text>
 <circle data-pin="4" data-net="LIN_EN" cx="165" cy="276" r="0"/>
 <circle data-pin="39" data-net="LIN_TX" cx="165" cy="330" r="0"/>
-<circle data-pin="38" data-net="TX_EN_LIN" cx="165" cy="390" r="0"/>
 <circle data-pin="6" data-net="LIN_RX" cx="165" cy="505" r="0"/>
 </g>
 <g data-ref="Q1" data-value="AO3400A">
@@ -2489,7 +2508,7 @@ nav { display:flex; gap:18px }
 </g>
 <circle class="dot" data-net="TX_EN_LIN" cx="252" cy="390" r="3.5"/>
 <g data-port="GND" data-x="252" data-y="459"><path class="s" d="M252 459v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<text class="net" x="181" y="381" text-anchor="start">TX_EN_LIN</text>
+<g data-port="TX_EN_LIN" data-x="245" data-y="390"><path class="tag" d="M245 390l-10 -12h-85v24h85Z"/><text class="tagt" x="193" y="394" text-anchor="middle">TX_EN_LIN</text></g>
 <text class="net" x="228" y="321" text-anchor="start">LIN_TX</text>
 <g data-ref="U8" data-value="TLIN1029A-Q1">
 <rect class="b ic" x="604" y="262" width="183" height="287" rx="5"/>
@@ -2520,7 +2539,7 @@ nav { display:flex; gap:18px }
 <circle data-pin="4" data-net="LIN_TXD" cx="584" cy="330" r="0"/>
 <circle data-pin="1" data-net="LIN_RX" cx="584" cy="505" r="0"/>
 <circle data-pin="2" data-net="LIN_EN" cx="644" cy="242" r="0"/>
-<circle data-pin="7" data-net="VIN_PROTECTED" cx="732" cy="242" r="0"/>
+<circle data-pin="7" data-net="VEH_OUT" cx="732" cy="242" r="0"/>
 <circle data-pin="6" data-net="LIN" cx="807" cy="330" r="0"/>
 <circle data-pin="3" data-net="" cx="807" cy="453" r="0"/>
 <circle data-pin="8" data-net="" cx="807" cy="453" r="0"/>
@@ -2528,26 +2547,26 @@ nav { display:flex; gap:18px }
 </g>
 <g data-port="GND" data-x="694" data-y="569"><path class="s" d="M694 569v9m-10 0h20m-16 5h12m-9 5h6"/></g>
 <text class="net" x="395" y="139" text-anchor="start">LIN_EN</text>
-<circle class="dot" data-net="LIN_EN" cx="552" cy="149" r="3.5"/>
+<circle class="dot" data-net="LIN_EN" cx="455" cy="149" r="3.5"/>
 <g data-ref="R18" data-value="5.1k">
-<g transform="translate(552 191) rotate(90)">
+<g transform="translate(455 191) rotate(90)">
 <path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
 </g>
-<text class="ref" x="568" y="188" text-anchor="start">R18</text>
-<text class="val" x="568" y="204" text-anchor="start">5.1kΩ</text>
-<circle data-pin="1" data-net="LIN_EN" cx="552" cy="161" r="0"/>
-<circle data-pin="2" data-net="GND" cx="552" cy="221" r="0"/>
+<text class="ref" x="471" y="188" text-anchor="start">R18</text>
+<text class="val" x="471" y="204" text-anchor="start">5.1kΩ</text>
+<circle data-pin="1" data-net="LIN_EN" cx="455" cy="161" r="0"/>
+<circle data-pin="2" data-net="GND" cx="455" cy="221" r="0"/>
 </g>
-<g data-port="GND" data-x="552" data-y="221"><path class="s" d="M552 221v9m-10 0h20m-16 5h12m-9 5h6"/></g>
-<g data-port="VIN_PROTECTED" data-x="732" data-y="116"><path class="w r" d="M732 116v-11m-8 0h16"/><text class="rail" x="732" y="98" text-anchor="middle">VIN_PROTECTED</text></g>
-<circle class="dot r" data-net="VIN_PROTECTED" cx="732" cy="137" r="3.5"/>
+<g data-port="GND" data-x="455" data-y="221"><path class="s" d="M455 221v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="VEH_OUT" data-x="732" data-y="116"><path class="w r" d="M732 116v-11m-8 0h16"/><text class="rail" x="732" y="98" text-anchor="middle">VEH_OUT</text></g>
+<circle class="dot r" data-net="VEH_OUT" cx="732" cy="137" r="3.5"/>
 <g data-ref="C10" data-value="100nF">
 <g transform="translate(784 186) rotate(90)">
 <path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
 </g>
 <text class="ref" x="800" y="183" text-anchor="start">C10</text>
 <text class="val" x="800" y="199" text-anchor="start">100 nF</text>
-<circle data-pin="1" data-net="VIN_PROTECTED" cx="784" cy="156" r="0"/>
+<circle data-pin="1" data-net="VEH_OUT" cx="784" cy="156" r="0"/>
 <circle data-pin="2" data-net="GND" cx="784" cy="216" r="0"/>
 </g>
 <g data-port="GND" data-x="784" data-y="216"><path class="s" d="M784 216v9m-10 0h20m-16 5h12m-9 5h6"/></g>
@@ -2582,7 +2601,7 @@ nav { display:flex; gap:18px }
 <circle data-pin="2" data-net="" cx="1040" cy="426" r="0"/>
 </g>
 <text class="net" x="857" y="321" text-anchor="start">LIN</text>
-<g data-port="VIN_PROTECTED" data-x="941" data-y="47"><path class="w r" d="M941 47v-11m-8 0h16"/><text class="rail" x="941" y="29" text-anchor="middle">VIN_PROTECTED</text></g>
+<g data-port="VEH_OUT" data-x="941" data-y="47"><path class="w r" d="M941 47v-11m-8 0h16"/><text class="rail" x="941" y="29" text-anchor="middle">VEH_OUT</text></g>
 <g data-ref="D9" data-value="BAV70">
 <g transform="translate(941 89) rotate(90)">
 <g transform="rotate(180)">
@@ -2597,7 +2616,7 @@ nav { display:flex; gap:18px }
 <text class="pn" x="933" y="70" text-anchor="end">1</text>
 <text class="pn" x="933" y="115" text-anchor="end">3</text>
 <text class="pn" x="964" y="79" text-anchor="middle">2</text>
-<circle data-pin="1" data-net="VIN_PROTECTED" cx="941" cy="59" r="0"/>
+<circle data-pin="1" data-net="VEH_OUT" cx="941" cy="59" r="0"/>
 <circle data-pin="3" data-net="LIN_D" cx="941" cy="119" r="0"/>
 <circle data-pin="2" data-net="" cx="964" cy="89" r="0"/>
 </g>
@@ -2653,14 +2672,15 @@ nav { display:flex; gap:18px }
 <text class="note" x="843" y="538" text-anchor="start">D8 is one half of a PESD2CANFD24V.</text>
 <text class="note" x="843" y="561" text-anchor="start">D8 pin 2 and D9 pin 2 are unused.</text>
 </svg></div>
-<figcaption>GPIO4 wakes U8. GPIO2 turns Q1 on for transmission. GPIO6 reads the bus. Leave JP4 open on a vehicle bus. Fit it only when this board supplies the commander pull-up.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 09</span><nav><a href="#overview">↑ Overview</a><a href="#can3">← Previous</a><a href="#usbpower">Next →</a></nav></footer>
+<figcaption>GPIO4 wakes U8 when VEH_OUT is live. U17 gates the GPIO2 request with TX_PERMIT on sheet 5. Keep JP4 open on a vehicle. Fit it only for bench commander bias.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 09</span><nav><a href="#overview">↑ Overview</a><a href="#can3">← Previous</a><a href="#usbpower">Next →</a></nav></footer>
 </section>
 <section class="sheet" id="usbpower">
-<div class="tb"><span class="no">10</span><h3>Power the logger from USB</h3><span class="refs">C20–C22 · D11 · Q5 · R26–R28 · U15</span></div>
-<figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 520" role="img" aria-label="Power the logger from USB">
-<polyline class="w r" data-net="USB_VBUS" points="90,115 90,150 310,150"/>
-<polyline class="w r" data-net="USB_VBUS" points="230,150 230,170"/>
+<div class="tb"><span class="no">10</span><h3>Select isolated bench power</h3><span class="refs">C20–C22 · D11 · JP5 · Q5 · R26–R28 · U15</span></div>
+<figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 520" role="img" aria-label="Select isolated bench power">
+<polyline class="w r" data-net="USB_VBUS" points="65,115 65,150 108,150"/>
+<polyline class="w r" data-net="USB_FEED" points="168,150 310,150"/>
+<polyline class="w r" data-net="USB_FEED" points="230,150 230,170"/>
 <polyline class="w" data-net="USB_GATE" points="395,210 395,270"/>
 <polyline class="w" data-net="USB_GATE" points="230,230 230,255 395,255"/>
 <polyline class="w r" data-net="USB_SW" points="480,150 620,150"/>
@@ -2673,7 +2693,18 @@ nav { display:flex; gap:18px }
 <polyline class="w r" data-net="VIN_PROTECTED" points="1110,150 1135,150 1135,95"/>
 <text class="sub" x="48" y="45" text-anchor="start">Host · USB cable side</text>
 <text class="sub" x="868" y="45" text-anchor="start">Logger · protected rail</text>
-<g data-port="USB_VBUS" data-x="90" data-y="115"><path class="w r" d="M90 115v-11m-8 0h16"/><text class="rail" x="90" y="97" text-anchor="middle">USB_VBUS</text></g>
+<g data-port="USB_VBUS" data-x="65" data-y="115"><path class="w r" d="M65 115v-11m-8 0h16"/><text class="rail" x="65" y="97" text-anchor="middle">USB_VBUS</text></g>
+<g data-ref="JP5" data-value="USB BENCH">
+<g transform="translate(138 150) rotate(0)">
+<path class="s" d="M-30 0H-12M12 0H30M-12 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M6 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>
+<path class="s" d="M-7 -2L8 -13"/>
+</g>
+<text class="ref" x="138" y="118" text-anchor="middle">JP5</text>
+<text class="val" x="138" y="134" text-anchor="middle">open</text>
+<circle data-pin="1" data-net="USB_VBUS" cx="108" cy="150" r="0"/>
+<circle data-pin="2" data-net="USB_FEED" cx="168" cy="150" r="0"/>
+</g>
+<text class="rail" x="208" y="137" text-anchor="start">USB_FEED</text>
 <g data-ref="C21" data-value="1uF">
 <g transform="translate(230 200) rotate(-90)">
 <path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
@@ -2681,9 +2712,9 @@ nav { display:flex; gap:18px }
 <text class="ref" x="246" y="197" text-anchor="start">C21</text>
 <text class="val" x="246" y="213" text-anchor="start">1 µF</text>
 <circle data-pin="1" data-net="USB_GATE" cx="230" cy="230" r="0"/>
-<circle data-pin="2" data-net="USB_VBUS" cx="230" cy="170" r="0"/>
+<circle data-pin="2" data-net="USB_FEED" cx="230" cy="170" r="0"/>
 </g>
-<circle class="dot r" data-net="USB_VBUS" cx="230" cy="150" r="3.5"/>
+<circle class="dot r" data-net="USB_FEED" cx="230" cy="150" r="3.5"/>
 <g data-ref="Q5" data-value="AO3401A">
 <rect class="b ic" x="330" y="110" width="130" height="80" rx="5"/>
 <text class="ref" x="395" y="133" text-anchor="middle">Q5</text>
@@ -2697,7 +2728,7 @@ nav { display:flex; gap:18px }
 <path class="s" d="M395 190L395 210"/>
 <text class="pnm" x="395" y="179" text-anchor="middle">G</text>
 <text class="pn" x="400" y="204" text-anchor="start">1</text>
-<circle data-pin="2" data-net="USB_VBUS" cx="310" cy="150" r="0"/>
+<circle data-pin="2" data-net="USB_FEED" cx="310" cy="150" r="0"/>
 <circle data-pin="3" data-net="USB_SW" cx="480" cy="150" r="0"/>
 <circle data-pin="1" data-net="USB_GATE" cx="395" cy="210" r="0"/>
 </g>
@@ -2795,14 +2826,304 @@ nav { display:flex; gap:18px }
 <circle data-pin="2" data-net="VUSB_ISO" cx="1050" cy="150" r="0"/>
 </g>
 <g data-port="VIN_PROTECTED" data-x="1135" data-y="95"><path class="w r" d="M1135 95v-11m-8 0h16"/><text class="rail" x="1135" y="77" text-anchor="middle">VIN_PROTECTED</text></g>
-<text class="sub" x="48" y="415" text-anchor="start">Nothing flows back to the host</text>
-<text class="note" x="48" y="442" text-anchor="start">Power crosses U15&#x27;s transformer one way. The grounds stay separate.</text>
-<text class="note" x="48" y="465" text-anchor="start">D11 blocks the vehicle rail. U13 on sheet 1 keeps USB power off J1.</text>
-<text class="sub" x="660" y="415" text-anchor="start">3 W limit</text>
-<text class="note" x="660" y="442" text-anchor="start">Logging draws about 0.4 A. Hold back Wi-Fi and card bursts.</text>
-<text class="note" x="660" y="465" text-anchor="start">R27 and R28 give U15 its minimum load.</text>
+<text class="sub" x="48" y="415" text-anchor="start">Separate grounds and two supply paths</text>
+<text class="note" x="48" y="442" text-anchor="start">U15 isolates the grounds. D11 blocks current from TP2 into U15.</text>
+<text class="note" x="48" y="465" text-anchor="start">D12 on sheet 1 opposes reverse current from TP2 toward J1.</text>
+<text class="sub" x="660" y="415" text-anchor="start">3 W converter limit</text>
+<text class="note" x="660" y="442" text-anchor="start">R27 and R28 preload U15. Budget for radio startup.</text>
+<text class="note" x="660" y="465" text-anchor="start">USB alone cannot enable transmission or supply LIN bias.</text>
 </svg></div>
-<figcaption>Q5 ramps the USB supply into U15, an isolated 5 V to 9 V converter. D11 joins its output to the protected rail at TP2. When J1 is live its rail sits above U15&#x27;s output, so D11 turns off and the vehicle carries the load.</figcaption></figure>
-<footer><span>BUS LOGGER / REV G &nbsp; · &nbsp; SHEET 10</span><nav><a href="#overview">↑ Overview</a><a href="#lin">← Previous</a></nav></footer>
+<figcaption>Leave JP5 open for normal vehicle use. Change the shunt only with power disconnected. Close it for a high-current 5 V bench supply. The converter cannot read a port’s available current.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 10</span><nav><a href="#overview">↑ Overview</a><a href="#lin">← Previous</a><a href="#watchdog">Next →</a></nav></footer>
+</section>
+<section class="sheet" id="watchdog">
+<div class="tb"><span class="no">11</span><h3>Monitor vehicle power and time the heartbeat</h3><span class="refs">C23 · C25 · C26 · C28 · R31–R33 · R38 · R39 · R42 · R43 · U3 · U16 · U18</span></div>
+<figure class="sch"><div class="scroll"><svg viewBox="0 0 1200 652" role="img" aria-label="Monitor vehicle power and time the heartbeat">
+<polyline class="w" data-net="VEH_SENSE" points="60,141 60,196"/>
+<polyline class="w" data-net="VEH_SENSE" points="60,166 180,166"/>
+<polyline class="w" data-net="EN" points="160,213 180,213"/>
+<polyline class="w" data-net="VEH_OK" points="458,130 458,166"/>
+<polyline class="w" data-net="VEH_OK" points="416,166 492,166"/>
+<polyline class="w" data-net="VEH_MON" points="230,404 342,404"/>
+<polyline class="w" data-net="VEH_OK" points="402,404 433,404"/>
+<polyline class="w" data-net="TX_HEART" points="230,457 371,457"/>
+<polyline class="w" data-net="TX_HEART" points="295,457 295,474"/>
+<polyline class="w" data-net="GND" points="724,261 696,261"/>
+<polyline class="w" data-net="TX_HEART" points="685,301 724,301"/>
+<polyline class="w" data-net="VEH_OK" points="685,341 724,341"/>
+<polyline class="w" data-net="TX_HEART" points="685,385 724,385"/>
+<polyline class="w" data-net="WD_ARM" points="685,425 724,425"/>
+<polyline class="w" data-net="VEH_OK" points="685,465 724,465"/>
+<polyline class="w" data-net="WD_ARM" points="1021,261 1062,261"/>
+<polyline class="w" data-net="TX_PERMIT" points="1021,385 1062,385"/>
+<polyline class="w" data-net="GND" points="846,151 846,99"/>
+<polyline class="w" data-net="GND" points="822,99 863,99"/>
+<polyline class="w" data-net="WD_RC1" points="923,99 974,99"/>
+<polyline class="w" data-net="WD_RC1" points="940,151 940,99"/>
+<polyline class="w r" data-net="V3V3" points="1034,99 1080,99 1080,72"/>
+<polyline class="w" data-net="GND" points="846,533 846,593"/>
+<polyline class="w" data-net="GND" points="822,593 863,593"/>
+<polyline class="w" data-net="WD_RC2" points="923,593 974,593"/>
+<polyline class="w" data-net="WD_RC2" points="940,533 940,593"/>
+<polyline class="w r" data-net="V3V3" points="1034,593 1080,593 1080,566"/>
+<text class="sub" x="34" y="35" text-anchor="start">Vehicle supply and reset</text>
+<g data-ref="U16" data-value="TPS3808G01">
+<rect class="b ic" x="200" y="96" width="196" height="154" rx="5"/>
+<text class="ref" x="331" y="116" text-anchor="middle">U16</text>
+<text class="icname" x="331" y="134" text-anchor="middle">TPS3808G01</text>
+<path class="s" d="M249 96L249 76"/>
+<text class="pnm" x="249" y="115" text-anchor="middle">VDD</text>
+<text class="pn" x="254" y="90" text-anchor="start">6</text>
+<path class="s" d="M298 250L298 270"/>
+<text class="pnm" x="298" y="239" text-anchor="middle">GND</text>
+<text class="pn" x="303" y="264" text-anchor="start">2</text>
+<path class="s" d="M200 166L180 166"/>
+<text class="pnm" x="209" y="170" text-anchor="start">SENSE</text>
+<text class="pn" x="196" y="160" text-anchor="end">5</text>
+<path class="s" d="M200 213L180 213"/>
+<text class="pnm" x="209" y="217" text-anchor="start">MR_N</text>
+<text class="pn" x="196" y="207" text-anchor="end">3</text>
+<path class="s" d="M396 166L416 166"/>
+<text class="pnm" x="387" y="170" text-anchor="end">RESET_N</text>
+<text class="pn" x="400" y="160" text-anchor="start">1</text>
+<path class="s" d="M396 213L416 213"/>
+<text class="pnm" x="387" y="217" text-anchor="end">CT</text>
+<text class="pn" x="400" y="204" text-anchor="start">4</text>
+<path class="nc" d="M412 209l8 8m0 -8l-8 8"/>
+<circle data-pin="6" data-net="V3V3" cx="249" cy="76" r="0"/>
+<circle data-pin="2" data-net="GND" cx="298" cy="270" r="0"/>
+<circle data-pin="5" data-net="VEH_SENSE" cx="180" cy="166" r="0"/>
+<circle data-pin="3" data-net="EN" cx="180" cy="213" r="0"/>
+<circle data-pin="1" data-net="VEH_OK" cx="416" cy="166" r="0"/>
+<circle data-pin="4" data-net="" cx="416" cy="213" r="0"/>
+</g>
+<g data-port="V3V3" data-x="249" data-y="76"><path class="w r" d="M249 76v-11m-8 0h16"/><text class="rail" x="249" y="58" text-anchor="middle">3.3 V</text></g>
+<g data-port="GND" data-x="298" data-y="270"><path class="s" d="M298 270v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="VEH_OUT" data-x="60" data-y="81"><path class="w r" d="M60 81v-11m-8 0h16"/><text class="rail" x="60" y="63" text-anchor="middle">VEH_OUT</text></g>
+<g data-ref="R31" data-value="180k">
+<g transform="translate(60 111) rotate(90)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="76" y="108" text-anchor="start">R31</text>
+<text class="val" x="76" y="124" text-anchor="start">180kΩ</text>
+<circle data-pin="1" data-net="VEH_OUT" cx="60" cy="81" r="0"/>
+<circle data-pin="2" data-net="VEH_SENSE" cx="60" cy="141" r="0"/>
+</g>
+<text class="net" x="80" y="157" text-anchor="start">VEH_SENSE</text>
+<circle class="dot" data-net="VEH_SENSE" cx="60" cy="166" r="3.5"/>
+<g data-ref="R32" data-value="10k">
+<g transform="translate(60 226) rotate(90)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="76" y="223" text-anchor="start">R32</text>
+<text class="val" x="76" y="239" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="VEH_SENSE" cx="60" cy="196" r="0"/>
+<circle data-pin="2" data-net="GND" cx="60" cy="256" r="0"/>
+</g>
+<g data-port="GND" data-x="60" data-y="256"><path class="s" d="M60 256v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="EN" data-x="160" data-y="213"><path class="tag" d="M160 213l-10 -12h-29v24h29Z"/><text class="tagt" x="136" y="217" text-anchor="middle">EN</text></g>
+<g data-port="V3V3" data-x="158" data-y="69"><path class="w r" d="M158 69v-11m-8 0h16"/><text class="rail" x="158" y="51" text-anchor="middle">3.3 V</text></g>
+<g data-ref="C23" data-value="100nF">
+<g transform="translate(158 99) rotate(90)">
+<path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
+</g>
+<text class="ref" x="173" y="69" text-anchor="start">C23</text>
+<text class="val" x="173" y="85" text-anchor="start">100 nF</text>
+<circle data-pin="1" data-net="V3V3" cx="158" cy="69" r="0"/>
+<circle data-pin="2" data-net="GND" cx="158" cy="129" r="0"/>
+</g>
+<g data-port="GND" data-x="158" data-y="129"><path class="s" d="M158 129v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="V3V3" data-x="458" data-y="70"><path class="w r" d="M458 70v-11m-8 0h16"/><text class="rail" x="458" y="52" text-anchor="middle">3.3 V</text></g>
+<g data-ref="R33" data-value="10k">
+<g transform="translate(458 100) rotate(-90)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="474" y="97" text-anchor="start">R33</text>
+<text class="val" x="474" y="113" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="VEH_OK" cx="458" cy="130" r="0"/>
+<circle data-pin="2" data-net="V3V3" cx="458" cy="70" r="0"/>
+</g>
+<circle class="dot" data-net="VEH_OK" cx="458" cy="166" r="3.5"/>
+<g data-port="VEH_OK" data-x="492" data-y="166"><path class="tag" d="M492 166l10 -12h61v24h-61Z"/><text class="tagt" x="532" y="170" text-anchor="middle">VEH_OK</text></g>
+<text class="note" x="434" y="218" text-anchor="start">CT stays open.</text>
+<g data-ref="U3" data-value="ESPS3-32E-N16R8">
+<rect class="b ic" x="40" y="335" width="170" height="161" rx="5"/>
+<text class="ref" x="125" y="358" text-anchor="middle">U3</text>
+<text class="icname" x="125" y="376" text-anchor="middle">ESP32-S3</text>
+<path class="s" d="M210 404L230 404"/>
+<text class="pnm" x="201" y="408" text-anchor="end">IO9</text>
+<text class="pn" x="214" y="398" text-anchor="start">17</text>
+<path class="s" d="M210 457L230 457"/>
+<text class="pnm" x="201" y="461" text-anchor="end">IO8</text>
+<text class="pn" x="214" y="451" text-anchor="start">12</text>
+<circle data-pin="17" data-net="VEH_MON" cx="230" cy="404" r="0"/>
+<circle data-pin="12" data-net="TX_HEART" cx="230" cy="457" r="0"/>
+</g>
+<text class="net" x="245" y="395" text-anchor="start">VEH_MON</text>
+<g data-ref="R43" data-value="10k">
+<g transform="translate(372 404) rotate(180)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="372" y="372" text-anchor="middle">R43</text>
+<text class="val" x="372" y="388" text-anchor="middle">10kΩ</text>
+<circle data-pin="1" data-net="VEH_OK" cx="402" cy="404" r="0"/>
+<circle data-pin="2" data-net="VEH_MON" cx="342" cy="404" r="0"/>
+</g>
+<g data-port="VEH_OK" data-x="433" data-y="404"><path class="tag" d="M433 404l10 -12h61v24h-61Z"/><text class="tagt" x="473" y="408" text-anchor="middle">VEH_OK</text></g>
+<g data-port="TX_HEART" data-x="371" data-y="457"><path class="tag" d="M371 457l10 -12h77v24h-77Z"/><text class="tagt" x="419" y="461" text-anchor="middle">TX_HEART</text></g>
+<circle class="dot" data-net="TX_HEART" cx="295" cy="457" r="3.5"/>
+<g data-ref="R38" data-value="10k">
+<g transform="translate(295 504) rotate(90)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="311" y="501" text-anchor="start">R38</text>
+<text class="val" x="311" y="517" text-anchor="start">10kΩ</text>
+<circle data-pin="1" data-net="TX_HEART" cx="295" cy="474" r="0"/>
+<circle data-pin="2" data-net="GND" cx="295" cy="534" r="0"/>
+</g>
+<g data-port="GND" data-x="295" data-y="534"><path class="s" d="M295 534v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<text class="sub" x="40" y="580" text-anchor="start">Sense before D12</text>
+<text class="note" x="40" y="605" text-anchor="start">Keep GPIO9 as an input. Allow for the supervisor release delay.</text>
+<text class="note" x="40" y="627" text-anchor="start">Toggle GPIO8 only under live control. Bench-check the timeout.</text>
+<text class="sub" x="635" y="35" text-anchor="start">Two retriggerable timers</text>
+<g data-ref="U18" data-value="74HC123">
+<rect class="b ic" x="744" y="171" width="257" height="342" rx="5"/>
+<text class="ref" x="876" y="209" text-anchor="middle">U18</text>
+<text class="icname" x="876" y="227" text-anchor="middle">74HC123</text>
+<path class="s" d="M785 171L785 151"/>
+<text class="pnm" x="785" y="190" text-anchor="middle">VCC</text>
+<text class="pn" x="790" y="165" text-anchor="start">16</text>
+<path class="s" d="M785 513L785 533"/>
+<text class="pnm" x="785" y="502" text-anchor="middle">GND</text>
+<text class="pn" x="790" y="527" text-anchor="start">8</text>
+<path class="s" d="M846 171L846 151"/>
+<text class="pnm" x="846" y="190" text-anchor="middle">1C</text>
+<text class="pn" x="851" y="165" text-anchor="start">14</text>
+<path class="s" d="M940 171L940 151"/>
+<text class="pnm" x="940" y="190" text-anchor="middle">1RC</text>
+<text class="pn" x="945" y="165" text-anchor="start">15</text>
+<path class="s" d="M744 261L724 261"/>
+<text class="pnm" x="753" y="265" text-anchor="start">1A</text>
+<text class="pn" x="740" y="255" text-anchor="end">1</text>
+<path class="s" d="M744 301L724 301"/>
+<text class="pnm" x="753" y="305" text-anchor="start">1B</text>
+<text class="pn" x="740" y="295" text-anchor="end">2</text>
+<path class="s" d="M744 341L724 341"/>
+<text class="pnm" x="753" y="345" text-anchor="start">1RD</text>
+<text class="pn" x="740" y="335" text-anchor="end">3</text>
+<path class="s" d="M1001 261L1021 261"/>
+<text class="pnm" x="992" y="265" text-anchor="end">1Q</text>
+<text class="pn" x="1005" y="255" text-anchor="start">13</text>
+<path class="s" d="M1001 301L1021 301"/>
+<text class="pnm" x="992" y="305" text-anchor="end">1QN</text>
+<text class="pn" x="1005" y="292" text-anchor="start">4</text>
+<path class="nc" d="M1017 297l8 8m0 -8l-8 8"/>
+<path class="s" d="M744 385L724 385"/>
+<text class="pnm" x="753" y="389" text-anchor="start">2A</text>
+<text class="pn" x="740" y="379" text-anchor="end">9</text>
+<path class="s" d="M744 425L724 425"/>
+<text class="pnm" x="753" y="429" text-anchor="start">2B</text>
+<text class="pn" x="740" y="419" text-anchor="end">10</text>
+<path class="s" d="M744 465L724 465"/>
+<text class="pnm" x="753" y="469" text-anchor="start">2RD</text>
+<text class="pn" x="740" y="459" text-anchor="end">11</text>
+<path class="s" d="M1001 385L1021 385"/>
+<text class="pnm" x="992" y="389" text-anchor="end">2Q</text>
+<text class="pn" x="1005" y="379" text-anchor="start">5</text>
+<path class="s" d="M1001 425L1021 425"/>
+<text class="pnm" x="992" y="429" text-anchor="end">2QN</text>
+<text class="pn" x="1005" y="416" text-anchor="start">12</text>
+<path class="nc" d="M1017 421l8 8m0 -8l-8 8"/>
+<path class="s" d="M846 513L846 533"/>
+<text class="pnm" x="846" y="502" text-anchor="middle">2C</text>
+<text class="pn" x="851" y="527" text-anchor="start">6</text>
+<path class="s" d="M940 513L940 533"/>
+<text class="pnm" x="940" y="502" text-anchor="middle">2RC</text>
+<text class="pn" x="945" y="527" text-anchor="start">7</text>
+<circle data-pin="16" data-net="V3V3" cx="785" cy="151" r="0"/>
+<circle data-pin="8" data-net="GND" cx="785" cy="533" r="0"/>
+<circle data-pin="14" data-net="GND" cx="846" cy="151" r="0"/>
+<circle data-pin="15" data-net="WD_RC1" cx="940" cy="151" r="0"/>
+<circle data-pin="1" data-net="GND" cx="724" cy="261" r="0"/>
+<circle data-pin="2" data-net="TX_HEART" cx="724" cy="301" r="0"/>
+<circle data-pin="3" data-net="VEH_OK" cx="724" cy="341" r="0"/>
+<circle data-pin="13" data-net="WD_ARM" cx="1021" cy="261" r="0"/>
+<circle data-pin="4" data-net="" cx="1021" cy="301" r="0"/>
+<circle data-pin="9" data-net="TX_HEART" cx="724" cy="385" r="0"/>
+<circle data-pin="10" data-net="WD_ARM" cx="724" cy="425" r="0"/>
+<circle data-pin="11" data-net="VEH_OK" cx="724" cy="465" r="0"/>
+<circle data-pin="5" data-net="TX_PERMIT" cx="1021" cy="385" r="0"/>
+<circle data-pin="12" data-net="" cx="1021" cy="425" r="0"/>
+<circle data-pin="6" data-net="GND" cx="846" cy="533" r="0"/>
+<circle data-pin="7" data-net="WD_RC2" cx="940" cy="533" r="0"/>
+</g>
+<g data-port="V3V3" data-x="785" data-y="151"><path class="w r" d="M785 151v-11m-8 0h16"/><text class="rail" x="785" y="133" text-anchor="middle">3.3 V</text></g>
+<g data-port="GND" data-x="785" data-y="533"><path class="s" d="M785 533v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="V3V3" data-x="659" data-y="91"><path class="w r" d="M659 91v-11m-8 0h16"/><text class="rail" x="659" y="73" text-anchor="middle">3.3 V</text></g>
+<g data-ref="C25" data-value="100nF">
+<g transform="translate(659 121) rotate(90)">
+<path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
+</g>
+<text class="ref" x="675" y="118" text-anchor="start">C25</text>
+<text class="val" x="675" y="134" text-anchor="start">100 nF</text>
+<circle data-pin="1" data-net="V3V3" cx="659" cy="91" r="0"/>
+<circle data-pin="2" data-net="GND" cx="659" cy="151" r="0"/>
+</g>
+<g data-port="GND" data-x="659" data-y="151"><path class="s" d="M659 151v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="GND" data-x="696" data-y="261"><path class="s" d="M696 261v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<g data-port="TX_HEART" data-x="685" data-y="301"><path class="tag" d="M685 301l-10 -12h-77v24h77Z"/><text class="tagt" x="637" y="305" text-anchor="middle">TX_HEART</text></g>
+<g data-port="VEH_OK" data-x="685" data-y="341"><path class="tag" d="M685 341l-10 -12h-61v24h61Z"/><text class="tagt" x="645" y="345" text-anchor="middle">VEH_OK</text></g>
+<g data-port="TX_HEART" data-x="685" data-y="385"><path class="tag" d="M685 385l-10 -12h-77v24h77Z"/><text class="tagt" x="637" y="389" text-anchor="middle">TX_HEART</text></g>
+<g data-port="WD_ARM" data-x="685" data-y="425"><path class="tag" d="M685 425l-10 -12h-61v24h61Z"/><text class="tagt" x="645" y="429" text-anchor="middle">WD_ARM</text></g>
+<g data-port="VEH_OK" data-x="685" data-y="465"><path class="tag" d="M685 465l-10 -12h-61v24h61Z"/><text class="tagt" x="645" y="469" text-anchor="middle">VEH_OK</text></g>
+<g data-port="WD_ARM" data-x="1062" data-y="261"><path class="tag" d="M1062 261l10 -12h61v24h-61Z"/><text class="tagt" x="1102" y="265" text-anchor="middle">WD_ARM</text></g>
+<g data-port="TX_PERMIT" data-x="1062" data-y="385"><path class="tag" d="M1062 385l10 -12h85v24h-85Z"/><text class="tagt" x="1114" y="389" text-anchor="middle">TX_PERMIT</text></g>
+<g data-ref="C26" data-value="100nF">
+<g transform="translate(893 99) rotate(180)">
+<path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
+</g>
+<text class="ref" x="893" y="67" text-anchor="middle">C26</text>
+<text class="val" x="893" y="83" text-anchor="middle">100 nF</text>
+<circle data-pin="1" data-net="WD_RC1" cx="923" cy="99" r="0"/>
+<circle data-pin="2" data-net="GND" cx="863" cy="99" r="0"/>
+</g>
+<circle class="dot" data-net="GND" cx="846" cy="99" r="3.5"/>
+<g data-port="GND" data-x="822" data-y="99"><path class="s" d="M822 99v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<circle class="dot" data-net="WD_RC1" cx="940" cy="99" r="3.5"/>
+<g data-ref="R39" data-value="180k">
+<g transform="translate(1004 99) rotate(180)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="1004" y="67" text-anchor="middle">R39</text>
+<text class="val" x="1004" y="83" text-anchor="middle">180kΩ</text>
+<circle data-pin="1" data-net="V3V3" cx="1034" cy="99" r="0"/>
+<circle data-pin="2" data-net="WD_RC1" cx="974" cy="99" r="0"/>
+</g>
+<g data-port="V3V3" data-x="1080" data-y="72"><path class="w r" d="M1080 72v-11m-8 0h16"/><text class="rail" x="1080" y="54" text-anchor="middle">3.3 V</text></g>
+<g data-ref="C28" data-value="100nF">
+<g transform="translate(893 593) rotate(180)">
+<path class="s" d="M-30 0H-4m0 -11v22M4 -11v22M4 0H30"/>
+</g>
+<text class="ref" x="893" y="561" text-anchor="middle">C28</text>
+<text class="val" x="893" y="577" text-anchor="middle">100 nF</text>
+<circle data-pin="1" data-net="WD_RC2" cx="923" cy="593" r="0"/>
+<circle data-pin="2" data-net="GND" cx="863" cy="593" r="0"/>
+</g>
+<circle class="dot" data-net="GND" cx="846" cy="593" r="3.5"/>
+<g data-port="GND" data-x="822" data-y="593"><path class="s" d="M822 593v9m-10 0h20m-16 5h12m-9 5h6"/></g>
+<circle class="dot" data-net="WD_RC2" cx="940" cy="593" r="3.5"/>
+<g data-ref="R42" data-value="180k">
+<g transform="translate(1004 593) rotate(180)">
+<path class="s" d="M-30 0H-16l3 -6 5 12 5 -12 6 12 5 -12 5 12 3 -6H30"/>
+</g>
+<text class="ref" x="1004" y="561" text-anchor="middle">R42</text>
+<text class="val" x="1004" y="577" text-anchor="middle">180kΩ</text>
+<circle data-pin="1" data-net="V3V3" cx="1034" cy="593" r="0"/>
+<circle data-pin="2" data-net="WD_RC2" cx="974" cy="593" r="0"/>
+</g>
+<g data-port="V3V3" data-x="1080" data-y="566"><path class="w r" d="M1080 566v-11m-8 0h16"/><text class="rail" x="1080" y="548" text-anchor="middle">3.3 V</text></g>
+</svg></div>
+<figcaption>U16 clears both timers when EN or the vehicle sense input is low. A rising heartbeat arms the first timer. A falling edge while WD_ARM is high starts the second. TX_PERMIT expires if the heartbeat stops.</figcaption></figure>
+<footer><span>BUS LOGGER / REV H &nbsp; · &nbsp; SHEET 11</span><nav><a href="#overview">↑ Overview</a><a href="#usbpower">← Previous</a></nav></footer>
 </section>
 </main></body></html>

@@ -1,62 +1,57 @@
-# Rev G power and heat screening
+# Rev H electrical demand and heat screening
 
-**Do not qualify a hot or sealed enclosure from this model.** At 12 V, modeled logging raises the board peak 14–34 °C above local air. Sustained simultaneous stress raises it 37–93 °C. Even the logging case needs measurements inside the intended enclosure. The model predicts board surface rise, which does not establish junction temperature or allowable ambient.
+**Use J1 for live capture. Leave JP5 open when using USB for data.** The no-card version removes storage demand and uses that space for hardware transmit supervision. Converter losses, the power diode and radio activity still require thermal tests in the actual enclosure. Estimates below are model outputs. No safe cabin temperature or immunity rating has been established.
 
 ## DC demand
 
-| 12 V case | 3.3 V load | 5 V load | J1 current | J1 power | Nominal 3.3 V margin |
+| 12 V allocation | 3.3 V load | 5 V load | J1 current | J1 power | D12 heat |
 |---|---:|---:|---:|---:|---:|
-| Logging | 334.0 mA | 30 mA | 128 mA | 1.54 W | 1.666 A |
-| Sustained stress | 779.7 mA | 210 mA | 368 mA | 4.42 W | 1.220 A |
-| Stress with 450 mA card | 1,029.7 mA | 210 mA | 451 mA | 5.41 W | 0.970 A |
-| 700 mA RF calibration and 450 mA card | 1,229.7 mA | 210 mA | 518 mA | 6.21 W | 0.770 A |
+| Live capture | 279.0 mA | 30 mA | 124 mA | 1.483 W | 93 mW |
+| Sustained stress | 584.7 mA | 210 mA | 331 mA | 3.974 W | 256 mW |
+| RF peak sensitivity | 784.7 mA | 210 mA | 402 mA | 4.826 W | 312 mW |
 
-The [DC sweep](load-screen.json) solves at 9, 12, 14.4 and 16 V. The highest requested input is 692 mA at 9 V with RF and card coincident. The 7 V and 20 V cases are outside the nominal cold-start window. [Startup sensitivity](INPUT.md) separately identifies a current-limit risk as the converters start. The last two rows estimate current only because the event durations are unknown.
+The [sweep](load-screen.json) checks 9, 12, 14.4 and 16 V at J1. It flags 7 and 20 V outside the nominal cold-start window. At 9 V the RF peak case draws 546 mA and dissipates 428 mW in D12. Only live and stress are used as continuous vehicle loads. See [input startup](INPUT.md) for charging current and load steps.
 
-- The [DOIT ESPS3-32E-N16R8 manual](https://www.lcsc.com/datasheet/C49164661.pdf) states that startup RF calibration can exceed 500 mA. It gives no guaranteed peak. The 700 mA scenario is a test point. Other ESP allocations are 200 mA logging and 500 mA stress, including the TWAI controller. Card allocations are 60 or 200 mA outside bursts. LEDs, other pull-ups and miscellaneous loads receive 20 or 25 mA.
-- The [ADuM3160, Table 1](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf#page=3) contributes up to 8 mA per side at full speed in the stated test. U14 adds 8 mA to the logger’s 3.3 V rail. The host separately supplies 40 mW at 5 V plus a conservative 4.95 mW for one energized CC resistor. This heat is included on the host island and excluded from J1 demand.
-- All three CAN enables and both LIN controls are high in the budget. The three S pull-ups, three gate pull-downs, R18 and R403 together add 5.23 mA at 3.3 V using 5.1 kΩ minus 1%. Q2–Q4 conduct the S pull-up current. R25 is a pull-up on a strap input. No CAN terminator is installed on the board.
-- U9 and U11 each draw an assumed 20 mA from 3.3 V. The three [TJA1051T/3 transceivers, Table 7](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf#page=8) draw up to 0.25 or 0.50 mA on VIO and 10 or 70 mA on VCC, recessive or dominant, with 60 Ω external bus loading. Sustained dominant current is a budget assumption. TXD timeout, bus shorts and remote dissipation are not simulated.
-- The [TLIN1029A-Q1](https://www.ti.com/lit/ds/symlink/tlin1029a-q1.pdf) is allocated 0.65 or 5 mA on protected input. JP4 is open. See the [LIN bias fault calculation](INPUT.md) before fitting it.
-- F1 is modeled at 32.5 mΩ cold and [U13](https://www.ti.com/lit/ds/symlink/tps2660.pdf) at 150 mΩ. The eFuse and divider receive a 550 µA allowance. D1 is off in normal operation.
+- The [DOIT ESPS3-32E-N16R8 manual](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661#page=11) warns that RF calibration may exceed 500 mA. The model uses 200 mA live, 500 mA sustained stress and 700 mA as a peak probe. Measured duration and maximum current are unknown. The ESP budget includes TWAI. Each MCP2518FD has a 20 mA allowance.
+- U16–U19 and their additional pulls receive 5 mA together. Eight 10 kΩ resistors at 3.3 V and −1% would consume 2.67 mA if all conducting. The balance covers logic and timing currents by assumption. Status LEDs and other small loads receive 20 or 25 mA. Check high SPI activity and TX heartbeat on hardware.
+- All three CAN enables and both LIN controls are budgeted high. The three S pull-ups, three CAN gate pulldowns, R18 and R403 add 5.23 mA. [TJA1051T/3 Table 7](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf#page=8) supplies 0.25/0.50 mA per VIO and 10/70 mA per VCC for recessive/dominant budgeting. Stress uses continuous dominant demand into 60 Ω. The model deposits even remote load power as heat on the board. There are no local terminators.
+- [U8](https://www.ti.com/lit/ds/symlink/tlin1029a-q1.pdf#page=6) draws 0.65 mA recessive or 5 mA dominant from VEH_OUT. JP4 is open. R29/R30 draw about 6 mA at 12 V. R31/R32 add about 63 µA. F1 uses 32.5 mΩ, [U13](https://www.ti.com/lit/ds/symlink/tps2660.pdf) uses 150 mΩ plus 550 µA for itself and the input divider, and D12 drops an assumed 0.8 V.
+- [U14](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf#page=3) contributes 8 mA on each side. An active USB host adds 40 mW plus a separate upper allowance of 4.95 mW for CC. That heat is placed at the isolated end of U14, excluded from the J1 current. Vehicle results use JP5 open. Fitting JP5 while on vehicle power adds U15 losses and R27/R28 demand, about 162 mW of preload alone at 9 V, even if D11 stays off.
 
 ## Running from USB alone
 
-With J1 dead, U15 supplies 9 V through D11 and the protected rail sits near 8.6 V. U15 is rated for 3 W. The table uses its 84% minimum full-load efficiency and the same demand cases as above.
+This is an **opt-in bench mode**, with JP5 fitted before applying power and J1 absent. U8 has no intended supply, the CAN drivers are held silent and the three 5 V CAN loads use 2.5 mA each. The estimates retain the full gate pull allowance as a guard band. They assume 9 V out of U15, 0.4 V across D11, R27 and R28 present and 84% conversion. VBUS power below excludes CC. The thermal model includes CC separately.
 
-| Case | U15 output | Port power | Port current at 5 V | Within U15's 3 W |
-|---|---:|---:|---:|---|
-| Logging | 1.75 W | 2.13 W | 0.43 A | Yes |
-| Sustained stress | 4.73 W | 5.67 W | 1.13 A | **No** |
-| Stress with 450 mA card | 5.76 W | 6.90 W | 1.38 A | **No** |
-| 700 mA RF calibration and 450 mA card | 6.58 W | 7.88 W | 1.58 A | **No** |
+| ESP allocation | U15 output | VBUS power | At 5 V | U15 3 W margin |
+|---|---:|---:|---:|---:|
+| 200 mA | 1.378 W | 1.680 W | 336 mA | +1.622 W |
+| 500 mA | 2.635 W | 3.177 W | 635 mA | +0.365 W |
+| 700 mA RF peak | 3.457 W | 4.155 W | 831 mA | −0.457 W |
 
-**Firmware has to hold the load below 3 W on USB alone.** Keep CAN transmit off, defer Wi-Fi or run it at reduced power, and don't overlap radio and card writes. Nothing on the board measures the USB supply or tells the ESP32 which source is live. Logging fits a 500 mA port with about 75 mA spare. Startup RF calibration can briefly ask for more, so check that the 3.3 V rail holds during a cold start from a USB 2.0 port. U15 is unregulated. At 4.5 V in and its low output tolerance the protected rail falls to about 7.1 V, just above U1's 6.8 V minimum.
+Do not initialize the radio or enable transmitting in bench mode. A high-current port cannot raise U15's 3 W capacity. The [B0509S-3WR2](https://atta.szlcsc.com/upload/public/pdf/source/20230831/A5AD935DE9A614A425F1B858D17F8F4B.pdf) specifies 4.5–5.5 V input and 34–333 mA output. A 4.5 V connector supply loses further voltage in Q5, the shunt and copper. Its 84% minimum is a full-load figure. Check light-load output, RF startup, cable drop, repeated connection, and the lowest 3.3 V and 5 V values. U15 derates from 71 °C toward 1.5 W at 85 °C, just 0.12 W above the live estimate.
 
-Putting all of U15's loss into its pins, with no credit for air over its case, gives a 28–57 °C rise at the host-side pins while logging. The [routed copper model](THERMAL-AUDIT.md) gives 40 °C. Both are pessimistic for a tall plastic module. U15 derates from 71 °C ambient to half power at 85 °C, which is below the logging load. Don't log from USB in a cabin near that temperature.
+With JP5 open, U14's maximum upstream idle budget is 2.3 mA. That leaves 0.2 mA for other VBUS leakage within [the 2.5 mA USB suspend budget](https://ww1.microchip.com/downloads/en/AppNotes/AN19.7-Application-Note-DS00002950A.pdf#page=2). Confirm idle and suspend at the actual connector. With JP5 closed, U15's fixed preload alone requires at least 32.4 mA from 5 V under ideal conversion at 9 V output. No circuit reads the CC current advertisement or turns off U15 for suspend. Use an explicitly suitable continuously powered bench source. Keep JP5 open on a standard USB data port.
 
-## Regulator limits
+## Regulator and diode margins
 
-The [EVISUN K7805-1000R3](https://www.lcsc.com/datasheet/C42163271.pdf) is specified for 6.8–36 V in and 1 A out. The [EVISUN K7803-2000R3](https://www.lcsc.com/datasheet/C46641459.pdf) is specified for 6–36 V in and 2 A out. Page 2 gives **typical full-load** efficiency at minimum and maximum input. The values are 93/85% and 89/85% respectively. The solver assumes 85% and 84% plus the two no-load maximum currents of 1.5 and 1 mA as extra allowances. Actual light-load efficiency is unknown.
+[U1](https://www.lcsc.com/datasheet/C42163271.pdf) specifies 6.8–36 V in and 5 V at 1 A. [U2](https://www.lcsc.com/datasheet/C46641459.pdf) specifies 6–36 V in and 3.3 V at 2 A. The manufacturer's typical full-load efficiency at minimum and maximum input is 93/85% for U1 and 89/85% for U2. Assumed operating efficiencies are 85/84% plus the separate maximum no-load currents of 1.5/1 mA. Real efficiencies, especially at low demand, need measurement.
 
-The page 3 curves for the intended input range start reducing U1 output at 80 °C and U2 at 71 °C. U2 has separate still-air and airflow curves. In still air it falls to 40%, or 0.8 A, at 85 °C. That barely covers the 0.780 A stress case. With 0.6 m/s it reaches 60%, or 1.2 A, still below the 1.230 A combined RF and card demand. Check both converter case temperatures and local air.
+At 9 V and the RF allocation, assume 65 mΩ for F1 and 250 mΩ for U13. A 1.10 V drop across [D12](https://www.microdiode.com/file/products/pdf/MDD-S2A%20THRU%20S2M%20SMA%20250415.pdf) leaves 7.72 V at TP2 and 8.82 V on VEH_OUT. A 1.30 V cold sensitivity leaves 7.52 V at TP2, 0.72 V over U1's minimum before downstream copper losses. D12 then sees 0.577 A and 0.750 W. The 1.10 V value is specified at 2 A and 25 °C. The higher drop and combined resistances are hypothetical. The 2 A diode rating requires the specified lead temperature and the manufacturer's 65 °C/W figure assumes 50 × 50 mm copper pad areas. Use actual board temperatures for derating.
 
-Capture 3.3 V at U3, U14 and the socket. A 4% low U2 output is 3.168 V before ripple and load steps. A further 150 mV negative transient would cross the 3.1 V lower bound used in U14’s electrical characteristics. This combination is a sensitivity example. The manufacturer tests steady output accuracy and transients under different conditions. Review the 5 V rail similarly at all three transceivers.
+For the intended input range U1 starts derating around 80 °C, U2 around 71 °C. U2's still-air curve falls to 40% or 0.8 A at 85 °C, only 15 mA above the modeled 700 mA RF case after other loads. At 0.6 m/s the curve reaches 60% or 1.2 A. Measure local air, case temperatures and RF burst timing. U2 at −4% gives 3.168 V before ripple and distribution losses. A further 150 mV negative transient could cross U14's 3.1 V lower electrical test limit. Those are separate test conditions, combined here for sensitivity only.
 
 ## Thermal sensitivity
 
-Peak top PCB rise in °C above local air at 12 V. The columns vary the effective outer copper coverage. The heat transfer coefficient is a boundary condition on each face.
+Peak modeled top-board rise in °C above local air at 12 V. The heat-transfer coefficient applies to each face. The 0% and 25% columns vary effective outer copper fill.
 
-| Cooling per face, W/(m²·K) | Logging, no outer credit | Logging, 25% | Stress, no outer credit | Stress, 25% |
+| W/(m²·K) | Live, 0% | Live, 25% | Stress, 0% | Stress, 25% |
 |---:|---:|---:|---:|---:|
-| 6 | 34.2 | 30.9 | 92.7 | 84.5 |
-| 12 | 21.8 | 19.1 | 58.3 | 51.4 |
-| 20 | 16.1 | 13.9 | 42.9 | 37.2 |
+| 6 | 32.4 | 29.4 | 85.1 | 77.2 |
+| 12 | 20.7 | 18.1 | 54.4 | 47.6 |
+| 20 | 15.5 | 13.2 | 40.6 | 34.8 |
 
-The [solver](../gen/load_screen.py) deposits the combined vehicle and USB input power on a 92 × 64 mm board. It uses component placement, EVISUN case offsets and separate U14 lead rows. Two finite-volume sheets each include 15.2 µm inner copper per the [2116 section](https://jlcpcb.com/impedance) and either zero or 25% of 35 µm outer copper. The USB island has two separate inner pours. Its 1 mm gap conducts through FR-4 only. No heat path through the USB cable or isolator package is credited. The model omits other detailed copper cuts, individual traces, enclosure contacts and package junctions.
+The [solver](../gen/load_screen.py) uses a 92 × 64 mm, 1.6 mm board with two thermal sheets. Each includes 15.2 µm inner copper per [JLC04161H-2116](https://jlcpcb.com/impedance), plus the assumed contribution from 35 µm outer copper. The model reads the USB island outlines from the generator and uses FR-4 conduction across the gap. U14 deposits its heat at separate rows. U15 in bench mode places all loss at the two pin pairs. The air-cooled case and cable heat paths are omitted. USB-only live rise is 23–47 °C near U15 under the modeled cooling.
 
-The 1.6 mm FR-4 stack and U3 pad 41’s twelve 0.2 mm barrels couple the sheets. Assumed conductivity is 385 W/(m·K) for copper and 0.30 for FR-4, with 20 µm barrel plating. The barrels lower modeled stress peak by 1.5–1.7 °C. Moving the same U3 heat entirely to the perimeter lands gives a board peak rise of 31.4 °C logging and 85.0 °C stress at 25% outer coverage and h = 6. This check cannot establish the effect of an unbonded center pad on module temperature or RF performance. Confirm DOIT assembly requirements.
+Conductivities are 385 W/(m·K) for copper and 0.30 for FR-4. U3 pad 41's twelve 0.2 mm barrels with assumed 20 µm plating lower the 6 W/(m²·K) stress peak about 1.5 °C. Feeding U3 heat through the perimeter only raises the board peak about 77 °C above ambient in the 25% outer-copper, 6 W/(m²·K) case. See the [separate routed-geometry check](THERMAL-AUDIT.md).
 
-Run `OPENBLAS_NUM_THREADS=1 python3 -B gen/load_screen.py` with Python 3 and NumPy. Both sheet equations and power balance are checked. Refining 1 mm cells to 0.5 mm changed the peak by under 0.1 °C with distributed U3 heat and under 0.2 °C with perimeter-only heat. The USB case, with its small pin areas, changed by up to 0.6 °C. This checks numerical convergence. Before vehicle use, measure local air, U1–U3, U13, U14, F1, card and bus-device temperatures at equilibrium with simultaneous radio, storage and bus traffic.
-
-The [routed copper check](THERMAL-AUDIT.md) uses explicit foil and dielectric layers. The original 17.5 µm sensitivity case gave an 89.1 °C worst rise. Using the thinner specified foil here increases that modeled rise to 92.7 °C.
+Run `OPENBLAS_NUM_THREADS=1 python3 -B gen/load_screen.py` with NumPy. Power balance and the sheet equations are checked. Refining 1 mm cells to 0.5 mm changed distributed vehicle peaks by under 0.12 °C, perimeter results by under 0.21 °C and USB-only peak by under 0.49 °C. This bounds mesh sensitivity in the simplified model. Before use, measure all converters, D12, U3, U13, U14, F1 and the bus interfaces in the intended enclosure through sustained traffic, radio use, resets and source changes.

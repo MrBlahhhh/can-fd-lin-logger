@@ -1,10 +1,38 @@
-# Rev G input protection screen · 2026-12-27
+# Rev H input protection and source transfer
 
-Use a fused, transient-suppressed 12 V accessory feed. Target 9–16 V at J1. The [TPS26600](https://www.ti.com/lit/ds/symlink/tps2660.pdf) disconnects on abnormal input and limits startup current. Expect a restart during deep cranking. U13 can hold on down to 7.6 V typical at its input. The EVISUN converters specify minimum inputs of 6.8 V for U1 and 6 V for U2. Check actual voltage after the fuse, switch and harness during cranking. No ride-through, unsuppressed load dump or ISO pulse qualification is claimed.
+**Use a switched, fused, surge-suppressed 9–16 V feed at J1 in a dry, ventilated cabin. Leave JP5 open for ordinary laptop data and JP4 open on existing LIN networks.** No battery-direct, uninterrupted crank, surge compliance or arbitrary wiring-fault claim follows from these calculations. The interlock supervises the vehicle rail and reset. It does not measure the 5 V or 3.3 V outputs.
 
-## Thresholds and startup
+## What changed at the power boundary
 
-The [model](../gen/input_screen.py) checks the saved design manifest. Each threshold uses all 64 combinations of three 1% resistor extremes, two ±100 nA leakage extremes and both comparator limits from TI pp. 7–9. Values refer to U13 IN relative to its local RTN. The isolated RTN copper must stay separate from system ground to preserve reverse protection.
+J1.1 feeds F1 and U13. The eFuse output **VEH_OUT** supplies U8, the optional JP4 bias, two 1 kΩ series bleeders and U16's divider. D12 passes vehicle current from that node to **VIN_PROTECTED**, the converter input at TP2. U15 can feed TP2 through D11 only with JP5 fitted. U14 provides full-speed USB data with JP5 open or closed.
+
+- **Vehicle disconnected, USB connected.** D12 puts a physical rectifier between TP2 and U13's output. The earlier [Rev G failure mechanism](rev-g-validation/README.md) required U13 to detect a few millivolts of reverse drop. D12 opposes that sustained path even with U13 on. No path through D12 requires firmware to switch off.
+- **Laptop side.** U14 and U15 keep the grounds separate. D11 opposes vehicle current into U15's secondary. U15 has a transformer boundary. With JP5 closed, Q5 can still return C20 charge to a falling USB supply. Measure that transient separately. Prevent extra bonds via antenna hardware, test equipment, cable shields or the case. Reversing J1 with a second ground can bypass the input protection altogether.
+- **USB bench power.** Change JP5 only when both supplies are disconnected. Closing JP5 allows Q5, U15 and the preload to run continuously from VBUS. The gate time constant R26 × C21 is 10 ms. This is neither a negotiated power contract nor a guaranteed inrush limit. With D11 off R27 and R28 draw 18 mA at 9 V, below the [converter's characterized 34 mA minimum load](https://atta.szlcsc.com/upload/public/pdf/source/20230831/A5AD935DE9A614A425F1B858D17F8F4B.pdf). The light-load output and crossover are uncertain. At nominal drops the vehicle takes over near 9.4 V. A valid VEH_OK does not prove which source is carrying the load. See the [bench budget](THERMAL.md#running-from-usb-alone).
+- **LIN.** U8 and the JP4 supply sit upstream of D12. USB alone does not intentionally power the LIN interface. Leave LIN_EN low and GPIO1 high impedance with no vehicle rail. R17, R404 and the Q1 body diode can still expose the unpowered device to 3.3 V logic. [TI §7.6](https://www.ti.com/lit/ds/symlink/tlin1029a-q1.pdf#page=7) specifies 5 µA bus leakage with LIN at 18 V and VSUP grounded. This does not bound MCU-side injection into a floating VSUP. Measure VEH_OUT and J1 with all pin states, both cable orders and both JP4 states on isolated fixtures.
+
+## Residual voltage and transmit release
+
+The [MDD SMA S2M](https://www.microdiode.com/file/products/pdf/MDD-S2A%20THRU%20S2M%20SMA%20250415.pdf) specifies reverse leakage at its rated blocking voltage of 5 µA at 25 °C and 100 µA at 125 °C. Applied to 2.02 kΩ (R29 plus R30, +1%), those currents alone produce **10.1 mV and 202 mV** respectively on VEH_OUT after discharge. This excludes other leakage and external sources. Neither value is a universal J1 limit. At 16 V each bleed resistor dissipates up to about 65 mW including tolerance, rising to 91 mW at 19 V.
+
+For comparison with Rev G, the [input model](../gen/input_screen.py) opens a 12 V source and leaves 1 kΩ across the input. It assumes U13 stays on, a continuous 100 µA contribution, 2.02 kΩ bleeders and 6.96 µF from C12, C14 and C10 at +20%. With no external capacitance it predicts 7.83 V after 2 ms, 1.46 V after 10 ms, 86 mV after 30 ms and 67 mV steady. The first milliseconds can still contain charge. If U13 opens, C12 discharges separately through the harness, divider and eFuse. An open cable can retain voltage longer. Check loaded current as well as voltage. The model excludes D12 recovery, cable capacitance, contact bounce and alternate injection.
+
+U16 monitors VEH_OUT through R31 and R32. The [TPS3808G01 §§6.5–6.6](https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=6) has a nominal 405 mV falling trip. Applying ±2%, ±25 nA sense current, 1% divider extremes and 0/1.5/3% hysteresis gives the following estimates. Zero is used where no minimum hysteresis is specified.
+
+| VEH_OUT event | Low | Typical | High |
+|---|---:|---:|---:|
+| Falling trip | 7.395 V | 7.695 V | 8.004 V |
+| Rising threshold | 7.395 V | 7.810 V | 8.244 V |
+
+GPIO9 observes VEH_OK through R43. Keep it input-only without pulls. If it drives high against reset, R43 and R33 together demand at most 0.728 mA at 3.6 V, within the U16 1 mA low-level test above 1.8 V. A forced low with U16 released puts the reset node near mid-rail. Scope the node through startup, slow edges and partial power.
+
+U16 pin 3 (MR) follows U3 EN. Its [internal 90 kΩ typical pull-up](https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=6) is in parallel with R2. With nominal C7, the reset time constant is 9 ms and an ideal 3.3 V step reaches the 0.7 VDD MR high level in 10.84 ms. These exclude rail slew, U3 loading and component tolerance. With CT open, allow a further 12–28 ms for VEH_OK release once MR and VEH_OUT are both valid. The two 180 kΩ / 100 nF timing networks at U18 control the subsequent heartbeat timeout independently.
+
+With just the bleeders, C12 plus C14 and C10 at +20%, U13 held on and 100 µA assumed, decay from 16 V to the lowest falling trip takes about **11.1 ms**. This estimates stored charge only. Harness capacitance can extend it. Measure supervisor delays, watchdog clearing, 3.3 V brownout, 5 V regulation and the individual transmitter enables. A slow fall can take U1 below its 6.8 V input minimum before the lowest vehicle trip. See [startup and interlock checks](STARTUP.md).
+
+## Input thresholds and startup
+
+The [TPS26600 §§7.5–7.6](https://www.ti.com/lit/ds/symlink/tps2660.pdf#page=7) divider analysis covers 64 combinations per threshold of three 1% resistor extremes, two ±100 nA leakages and both comparator limits. Voltages are U13 IN relative to EF_RTN. Preserve its separate copper island and exposed pad.
 
 | Event | Minimum | Typical | Maximum |
 |---|---:|---:|---:|
@@ -13,60 +41,30 @@ The [model](../gen/input_screen.py) checks the saved design manifest. Each thres
 | Disconnect on overvoltage | 17.43 V | 18.09 V | 19.00 V |
 | Recover from overvoltage | 16.16 V | 16.72 V | 17.45 V |
 
-At 12 V, C13 gives an estimated 6.84–15.16 ms ramp excluding enable delay. The nominal ramp takes 10.38 ms using TI Eq. 1. Allowing ±20% capacitance and the data-sheet current and gain ranges gives 68.4 mA worst modeled charge current into 32.5 µF nominal. The 10 kΩ current limit estimate of 1.13–1.27 A interpolates TI's 8 kΩ and 12 kΩ rows with resistor tolerance. Confirm the actual current limit and auto-retry on a current-limited bench supply.
+At 12 V, C13 gives a 6.84–15.16 ms nominal-capacitance ramp sensitivity including ±20% capacitance and slew limits, excluding enable delay. TI Eq. 1 gives 10.38 ms typical. Charging 1.1 µF upstream and 31.4 µF downstream of D12 at +20% and the fastest slope requires up to 68.4 mA in the model. Interpolating the 8 and 12 kΩ rows and applying resistor tolerance gives 1.13–1.27 A for R22. Verify this 10 kΩ point and auto-retry physically.
 
-The [rail demand model](THERMAL.md) includes the USB isolator, three CAN controllers including the ESP peripheral, three transceivers, active-high transmit enables and LIN with JP4 open. The input simulation applies the full loads at 4.75 V and 6.5 V during the ramp, below the 6 V and 6.8 V converter minima. This probes an early start. The efficiency assumptions of 84% and 85% plus 2.5 mA no-load allowance are unverified at these voltages.
-
-| 16 V startup sensitivity | Requested peak | Margin to low trip | Rectangular fuse integral |
+| 16 V startup sensitivity | Peak demand | Margin to low trip | Rectangular fuse integral |
 |---|---:|---:|---:|
-| Logging | 0.348 A | 0.781 A | 0.00246 A²s |
-| Stress | 0.737 A | 0.392 A | 0.01101 A²s |
-| Stress with 450 mA card | 0.928 A | 0.201 A | 0.01742 A²s |
-| 700 mA RF calibration with 450 mA card | 1.093 A | 0.036 A | 0.02419 A²s |
-| Same RF and card with both converters at 70% | 1.296 A | −0.168 A | 0.03402 A²s |
+| Live capture | 0.310 A | 0.818 A | 0.00196 A²s |
+| Stress | 0.627 A | 0.501 A | 0.00798 A²s |
+| 700 mA ESP RF allocation | 0.748 A | 0.380 A | 0.01135 A²s |
+| Same RF allocation at 70% conversion | 0.884 A | 0.245 A | 0.01583 A²s |
 
-**The last case can enter current limiting.** These are demand estimates before limiting. The model excludes module internal capacitance, output charging, switching dynamics and repeated starts. Real RF calibration may start later in the ramp. Neither the overlap nor 700 mA peak is guaranteed. Scope initial charging, radio initialization and card writes separately and together. Check retry behavior at the lowest intended supply and highest intended temperature.
+The model applies full loads at 4.75 V and 6.5 V at the converter pins to probe early starts. These points are below their specified minimums. The screen includes bleeders and divider demand, excludes converter internal capacitance, output charging and control loops, and assumes JP4 open. U14 C16/C17 charge on the host side. C18/C19 charge from 3.3 V. Confirm effective capacitances under bias. [F1](https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_468_datasheet.pdf.pdf) is a 2 A slow fuse with 50 A interrupt rating at 63 V DC. Verify source fusing and fault-current coordination.
 
-The [2 A slow F1](https://www.littelfuse.com/~/media/electronics/datasheets/fuses/littelfuse_fuse_468_datasheet.pdf.pdf) backs up the electronically limited logger. F1 has a 50 A DC interrupt rating at 63 V. Verify upstream fault-current limitation and coordination before use.
+## Control and branch stress
 
-U14 has four nominal 1 µF, 50 V bypass capacitors to keep margin over the manufacturer’s 0.1 µF minimum. C16 and C17 charge from the host. C18 and C19 charge from 3.3 V. Together the two logger capacitors store 10.89 µJ at 3.3 V, an extra 9.80 µJ compared with two 100 nF capacitors. Those secondary-side capacitors are excluded from the 32.5 µF on VIN_PROTECTED and from the ramp current estimate. Verify both ramp waveforms and actual effective capacitance under bias.
+At 3.1 V VIO a 5.1 kΩ +1% S pull-up with [10 µA input current](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf#page=8) and another assumed 10 µA drain leakage gives 2.997 V, 0.827 V above the high threshold. Check boot, reset, leakage and active-low drive at temperature. U14 PIN tied high has 1.1 V margin at 3.1 V to the [2 V high threshold](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf#page=3). The host may stay attached across a processor reset.
 
-## USB supply
-
-USB feeds the same VIN_PROTECTED rail, downstream of U13. Each boundary has its own block.
-
-| Unwanted path | What stops it |
-|---|---|
-| Vehicle 12 V into VBUS | U15's transformer has no return path for power. D11 also blocks the rail from U15's output. |
-| USB power out of J1 | U13 must reach its reverse trip threshold. A [lightly loaded input can remain energized](rev-g-validation/README.md) after unplugging a live feed. |
-| Vehicle ground onto the USB shell or ground | U15 and U14 keep the grounds apart. |
-
-- **Who carries the load.** U15 makes about 9 V, or 8.6 V after D11. A healthy vehicle feed sits above that, so D11 turns off. U13 can hold on down to 7.6 V. With USB connected, D11 may pick up the load near 9 V. Measure crossover and rail minima under load before relying on crank ride-through.
-- **Unloaded output.** With D11 off, U15 only sees R27 and R28, about 5% of its rating. Its data sheet asks for 5–10%. D11's leakage flows through the same resistors and can't lift VUSB_ISO much. C22 is rated 25 V.
-- **D11 margin.** The 26.22 V worst modeled pulse below leaves 14 V on the 40 V diode.
-- **Hot plugging.** The data sheet rules out plugging U15's input live. R26 and C21 ramp Q5 with a 10 ms time constant. VBUS sees about 2 µF at attach, plus C20 once Q5 opens up. A plug bounced faster than C21 discharges gets a harder start. Scope VBUS and USB_SW on repeated fast replugs.
-- **Reversed J1 with USB on.** At −16 V in and up to 9 V out, U13 sees 25 V across it. The 77.1 V corner below already assumes 19 V on the output, so USB doesn't make that worse.
-
-All of this is from the data sheets and the netlist. None of it has been measured.
-
-## Control states and wire faults
-
-- [NXP TJA1051, Table 7](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf#page=8) lists a high threshold of 0.7 VIO and up to 10 µA high input current on S. A 5.1 kΩ pull-up at +1% feeding that current and an assumed extra 10 µA of off-state leakage gives 2.997 V at 3.1 V VIO, 0.827 V above threshold. R107, R207 and R307 hold the AO3400A gates low until firmware requests transmit. Measure hot leakage, GPIO startup and slow rail ramps. This static estimate cannot exclude a transient enable.
-- GPIO4 drives LIN_EN with R18 pulling down. R403 pulls Q1’s gate low and R404 holds TXD high until transmit is enabled. Verify both startup sequences and the transition from listen to transmit on a bench bus. The [TLIN1029A-Q1](https://www.ti.com/lit/ds/symlink/tlin1029a-q1.pdf#page=25) needs EN high for normal reception.
-- JP4 ships open. With it closed, grounding LIN at 16 V causes up to 0.259 W in R406, using 990 Ω and ignoring the diode drop. For LIN forced to −16 V with a +16 V protected rail the same calculation gives 1.034 W. The [FOJAN FRP2512F1001TS](https://www.lcsc.com/datasheet/C52175204.pdf) is rated 2 W at 70 °C and derates to about 1.65 W at 85 °C. A hypothetical +26.22 V rail with LIN at −16 V would demand 1.80 W. A brief event needs pulse data and bench verification. This resistor check does not establish survival of U8, D9, the TVS, remote wiring or a sustained fault.
-- U14 isolates USB data and host return. PIN follows the logger 3.3 V rail, giving 1.1 V static margin to the [ADuM3160 2 V high threshold](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf#page=3) at 3.1 V. R2 and C7 control the MCU reset only. The host can remain attached across reset. Check USB-first and vehicle-first power-up, warm reset, ROM download and cable reconnection. This is functional isolation, without a safety voltage rating for the board.
+With JP4 closed, 990 Ω and zero diode drop, grounding LIN at 16 V puts 0.259 W in R406. At −16 V LIN and +16 V VEH_OUT the branch reaches 1.034 W. Combining the 25.61 V pulse below with −16 V LIN gives 1.75 W, above the [FOJAN resistor](https://www.lcsc.com/datasheet/C52175204.pdf) steady derating of 1.65 W at 85 °C. Verify pulse capacity, actual pad temperature and other circuit limits. This corner is outside intended operation.
 
 ## Short pulse sensitivity
 
-A midpoint integration compares 4 and 2 ns time steps. Peak voltage changes were under 0.004 V. The 1 µH harness model includes F1 at 32.5 mΩ cold, C12 and the protected-side capacitors. Each case runs twice, with nominal capacitance and low breakdown knees, then half effective capacitance and high knees. D2 (SMCJ36CA) and D10 (SMBJ18A) use linear interpolation from breakdown to rated 10/1000 µs clamp points. No parasitic overshoot or self-heating is modeled.
+The midpoint solver compares 4 ns and 2 ns steps. Maximum sampled peak-voltage change was 0.016 V or less. It uses a 1 µH harness, F1 at 32.5 mΩ, C12, the split capacitors, and linearized D2 and D10 knees interpolated to the rated clamps. D1 is a 0.25 V plus 40 mΩ approximation. D12 uses 0.70 V plus 150 mΩ for forward current only. No recovery, parasitic inductance inside the PCB, thermal feedback or converter demand is included. Cases pair nominal capacitance and low breakdown knees, then half capacitance and high knees.
 
-- From zero, a 16 V step through 0.25 Ω into C12 alone peaks at 23.1 A with 0.00213 A²s. U13 remains off during this 30 µs test.
-- From 14.4 V, 100 µs steps to +24 V through 0.5 Ω and +35 V, +40 V, +60 V or −40 V through 2 Ω gave 26.22 V maximum protected voltage and 53.77 V maximum absolute differential across U13. The 4.7 µF C12 reduced the modeled worst reverse falling slew from 103 V/µs for the discarded 470 nF option to 10.5 V/µs. TI specifies 20 V/µs. Verify at least 2.35 µF effective in this scenario under bias and temperature.
-- The model holds an 80 mΩ path until opening, without credit for current limiting or fast trip. It assumes 6 or 12 µs after crossing 19.4 V for positive pulses and 1.5 µs after −115 mV differential on reversal. TI quotes a typical 6 µs to the fault flag. Maximum isolation time remains unverified. Downstream loads are omitted during the pulse. D1 remains reverse-biased. Actual switches, wiring, electrolytic ESR and timing can change both peaks and energy.
-- Across 16 cases the largest fuse integral is 0.0133 A²s against 0.506 A²s nominal melting. Neither this comparison nor TVS pulse ratings establish repeated surge survival. A separate 80 V, 2 Ω, 400 ms example demands about 720 W initially at D2 and 77.54 A²s if intact throughout. The input TVS sits upstream of U13 and can overload even after U13 opens. Exclude such sources.
+- A 16 V step from zero through 0.25 Ω into nominal C12 alone peaks at 23.13 A with 0.00213 A²s. U13 stays off for this 30 µs model.
+- From 14.4 V, 100 µs steps to +24 V through 0.5 Ω and +35 V, +40 V, +60 V or −40 V through 2 Ω give at most 25.61 V on VEH_OUT, 24.09 V on VIN_PROTECTED and 48.77 V absolute differential across U13. D12 peaks at 16.7 A. D1 remains inactive. Worst modeled input fall is 9.54 V/µs against TI's 20 V/µs, compared with 78.9 V/µs for the discarded small-C12 case. Verify ≥2.35 µF effective at C12.
+- The model uses an 80 mΩ pass path without current limiting or fast trip until 6 or 12 µs after crossing 19.4 V, or 1.5 µs after −115 mV reverse differential. The actual isolation timing and D12 pulse stress require measurement. The largest fuse integral is 0.01192 A²s against 0.506 A²s nominal melting.
+- At a [suppressed 35 V plateau](https://www.ti.com/document-viewer/lit/html/SNOAAA1/GUID-A29F6540-095F-4408-8FD4-388A1740884B), D2 remains below standoff. The disconnected raw input estimate is 0.624 mA. A separate 80 V, 2 Ω, 400 ms example demands about 720 W initially at D2 and 77.54 A²s if intact. A 58.1 V negative clamp with 19 V held at VEH_OUT would put 77.1 V across U13. Exclude both extremes.
 
-The final D2 is a 36 V bidirectional part. The earlier 24 V part could conduct for the whole duration of a [centrally suppressed 35 V load dump](https://www.ti.com/document-viewer/lit/html/SNOAAA1/GUID-A29F6540-095F-4408-8FD4-388A1740884B). At 35 V the new TVS is below standoff. The 400 ms plateau calculation assumes U13 has opened after the modeled edge and allows about 0.62 mA total from the divider, eFuse and 25 °C leakage. It does not model a running converter or guarantee survival.
-
-This change trades away some negative transient margin. Limit the reverse claim to the −40 V, 2 Ω simulation. Full rated 58.1 V negative TVS clamp with 19 V held at OUT would put 77.1 V across U13 and exceed its differential rating. Do not connect to a raw battery branch with unknown negative transients. Scope both polarities and IN minus OUT before a vehicle trial.
-
-From the repository root, run `python3 -B gen/input_screen.py`. Expect 16 cases and a reproducible [JSON result](input-screen.json). Scope J1, both sides of U13, both rails and branch current through startup, cranking, shutdown and recovery. Measure peak current, pulse integrals and TVS temperature on protected lab equipment before relying on this design.
+Run `python3 -B gen/input_screen.py` to regenerate [all 16 cases and steady checks](input-screen.json). On an isolated, fused, current-limited fixture, test both supply orders, voltage sweeps, hot removal with J1.4 still referenced, open and lightly loaded J1.1, JP5 both ways, USB idle and host power loss. Record J1 voltage and current, VEH_OUT, TP2, 5 V, 3.3 V, VEH_OK, the interlock and bus levels. Keep the vehicle and laptop disconnected from fault testing.

@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = "bus-logger"
-REV = "G"
+REV = "H"
 GRID = 1.27  # pin and wire endpoints in 50 mil units
 
 
@@ -73,16 +73,25 @@ def role(part, num):
             return "open_collector"
     if value.startswith("K78"):
         return {"IN": "power_in", "OUT": "power_out"}.get(name, "passive")
-    if part["ref"] == "J7" and name == "VDD":
-        return "power_in"
+    if part["ref"] == "D12":
+        return "power_out" if num == "1" else "power_in"
+    if part["ref"] in ("U16","U17","U18","U19"):
+        if name in ("VCC", "VDD"):
+            return "power_in"
+        if name == "RESET_N":
+            return "open_collector"
+        if name.endswith(("Y","Q","QN")):
+            return "output"
+        if name != "GND" and name not in ("CT","1C","2C","1RC","2RC") and net != "GND":
+            return "input"
     if part["ref"] == "U3":
         if name == "VDD3V3":
             return "power_in"
-        if re.fullmatch(r"(A_MISO|B_MISO_CPU|IRQ[123]_N|TWAI_RX|LIN_RX|SD_DETECT|EN)", net):
+        if re.fullmatch(r"(A_MISO|B_MISO_CPU|IRQ[123]_N|TWAI_RX|LIN_RX|VEH_MON|EN)", net):
             return "input"
-        if re.fullmatch(r"([AB]_(SCK|MOSI)|CS[123]_N|SD_CLK_SRC|ACT_N|LIN_TX|TWAI_TX|TX_EN[123]|LIN_EN|TX_EN_LIN)", net):
+        if re.fullmatch(r"([AB]_(SCK|MOSI)|CS[13]_REQ|TX_HEART|ACT_N|LIN_TX|TWAI_TX|REQ[123]|LIN_EN|REQ_LIN)", net):
             return "output"
-        if net in ("SD_D0", "SD_CMD", "USB_DM", "USB_DP", "BOOT_N"):
+        if net in ("USB_DM", "USB_DP", "BOOT_N"):
             return "bidirectional"
     if value == "MCP2518FD":
         if name == "VDD":
@@ -263,22 +272,24 @@ def columns_for(name):
         )
     return {
         "Power": (
-            ("Input", "J1 F1 D2 C12 TP1"),
+            ("Input", "J1 F1 D2 C12 TP1 R29 R30"),
             ("eFuse", "U13 R19 R20 R21 R22 C13"),
-            ("Protected supply", "D1 D10 C14 C15 TP2"),
+            ("Protected supply", "D1 D10 C14 D12 C15 TP2"),
             ("5 V", "U1 C1 C2 TP3"),
             ("3.3 V", "U2 C3 C4 TP4 R1 D3"),
         ),
         "Core": (
-            ("Processor", "U3 C5 C6 R23 R24 R25"),
+            ("Processor", "U3 C5 C6 R23 R25"),
             ("Control", "SW1 R2 C7 SW2 R3 R4 D4"),
             ("USB-C", "J6 R5 R6 R7 R8"),
             ("USB isolation", "U4 U14 R9 R10 C16 C17 C18 C19"),
-            ("USB supply", "Q5 C21 R26 C20 U15 C22 R27 R28 D11"),
+            ("USB supply", "JP5 Q5 C21 R26 C20 U15 C22 R27 R28 D11"),
         ),
-        "Storage": (
-            ("Socket", "J7 C8 C9"),
-            ("Pull-ups", "R11 R12 R13 R14 R15 R16"),
+        "Interlock": (
+            ("Source monitor", "U16 C23 R31 R32 R33 R43"),
+            ("TX requests", "U17 C24 R34 R35 R36 R37"),
+            ("Heartbeat", "U18 C25 R38 R39 C26 R42 C28"),
+            ("SPI selects", "U19 C27 R40 R41"),
         ),
         "LIN": (
             ("Transceiver", "U8 C10 R17 R18"),
@@ -366,7 +377,7 @@ def render(parts):
     nets = set(n for p in parts for n in p["pins"].values() if n)
     yield text("summary", f"{len(parts)} components     /     {len(nets)} named nets", 16, height + 48, 1.8)
     yield text("source", "See HARNESS.md for plug orientation. Pin numbers match the footprint pads.", 16, height + 54, 1.4)
-    yield text("defaults", "CAN termination is external. Leave JP4 open for passive LIN. J1.4 is the only vehicle return. USB_GND is isolated.", 16, height + 60, 1.4)
+    yield text("defaults", "CAN termination is external. Leave JP4 and JP5 open. J1.4 is the only vehicle return. USB_GND is isolated.", 16, height + 60, 1.4)
     yield '  (sheet_instances (path "/" (page "1")))'
     yield ')'
 

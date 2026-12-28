@@ -1,78 +1,59 @@
-# ESP32-S3 CAN FD and LIN logger · Rev G
+# ESP32-S3 CAN FD and LIN logger · Rev H
 
-A 92 × 64 mm four-layer prototype for simultaneous logging and controlled transmission on two CAN FD channels, one Classical CAN channel and one LIN bus. Storage is one-bit microSD. USB-C provides isolated full-speed data and can power the board by itself. The circuit isolates the laptop from vehicle power.
+A 92 × 64 mm, four-layer prototype for live capture on **two independent CAN FD buses, one Classical CAN bus and one LIN line**. The intended installation uses switched accessory power and an isolated USB data link to a host. The host saves the recording. Rev H removes the entire microSD circuit. There is no onboard log file to corrupt at key-off, and unsent frames can still be lost.
 
-**Review before ordering.** The [Rev G validation report](review/rev-g-validation/README.md) identifies a possible USB feed to the vehicle input after J1 is disconnected, USB current limits and assembly temperature questions. The predicted 8.7 V is at J1. The laptop port has no identified sustained vehicle-power path. Both directions need bench tests.
+**Quote and bench review only.** No hardware has been tested. The [firmware folder](firmware/README.md) contains tested C++ helpers. An ESP32 application, live transport and host integration are still needed. Use Rev H pin assignments and startup logic exclusively.
 
-**Do not use Rev E firmware or wire the connectors from a Rev E drawing.** The old CAN listen setting now enables all three transmitters. The extra bus returns are gone. This revision has passed offline checks only. This repository contains hardware and design tools. No firmware or measured road performance is included.
+[KiCad project](bus-logger.kicad_pro) · [Schematic PDF](review/schematic.pdf) · [Interactive schematic](review/schematic.html) · [BOM](review/bom.csv) · [Harness](HARNESS.md) · [Verification](review/VALIDATION.md) · [Top](review/top.png) · [Ryan shield on back](review/back.png) · [Project ZIP](https://github.com/MrBlahhhh/can-fd-lin-logger/archive/refs/heads/main.zip)
 
-[Schematic PDF](review/schematic.pdf) · [Interactive schematic file](review/schematic.html) · [Download the project ZIP](https://github.com/MrBlahhhh/can-fd-lin-logger/archive/refs/heads/main.zip) · [KiCad project](bus-logger.kicad_pro) · [BOM](review/bom.csv) · [Plug and harness guide](HARNESS.md) · [Top view](review/top.png) · [Original Ryan shield on back](review/back.png)
+![Rev H from the removable harness side](review/hero.png)
 
-For the interactive view, extract the ZIP and open `review/schematic.html` in a browser. Select a block to trace its circuit. The [A3 PDF](review/schematic.pdf) has the same clickable overview on page 1. Sheets 01–05 cover the input, rails, reset, USB and microSD. Sheets 06–09 each follow one bus from its ESP32 pins to its harness plug. Sheet 10 is the USB supply. Repeated U3, U9 and U11 symbols identify different pins of the same physical part.
+## Power and transmission
 
-![Rev G board viewed from the five removable harness connections](review/hero.png)
-
-## What changed
-
-- **USB powers the logger.** Q5 soft-starts VBUS into U15, an isolated 5 V to 9 V converter, and D11 feeds that into the protected rail. A nominal 12 V vehicle supply normally carries the load. U15's transformer and D11 isolate VBUS from vehicle power. U13 may stay on at light reverse current when the vehicle supply is removed. The two grounds stay separate.
-- **USB alone is limited to 3 W.** Logging draws about 0.43 A from the port. Wi-Fi, CAN transmit and heavy card writes together exceed the limit, so firmware must hold them back. See the [USB load table](review/THERMAL.md#running-from-usb-alone).
-- J1.4 is the only intended vehicle return. CAN and LIN have no ground wire at the logger plugs. The ADuM3160 keeps the USB host and its shield off the logger ground. [Fault analysis](review/FAULTS.md) covers remaining risks, including a second chassis connection.
-- Each CAN transmit enable now has an inverting MOSFET and a gate pulldown. Power-up low pulses on GPIO12–14 keep the TJA1051 silent. LIN needs separate wake and transmit commands. The [startup review](review/STARTUP.md) covers boot straps, memory pins, reset and retained states.
-- A DOIT ESPS3-32E-N16R8 module retains 16 MB flash, 8 MB PSRAM and an external antenna connector. Confirm the exact memory interface and 3.3 V GPIO47/48 domain on samples. The footprint and render use the WROOM-1U land pattern and visual proxy. Order the exact BOM code.
-- Two EVISUN switching modules supply 5 V and 3.3 V. U2 is 17.5 mm tall. USB moved toward the upper right, next to RESET and BOOT. Recheck enclosure openings.
-- D+/D− match independently on both sides of the isolator. The SD clock and command pins exchanged places for direct top-layer routing. [Verification](review/VALIDATION.md) gives actual lengths, measurement conventions and remaining tests.
+- **In the vehicle**, use a switched, fused, surge-suppressed 9–16 V accessory feed at J1. Leave **JP4 BIAS and JP5 BENCH open**. J6 carries isolated full-speed USB data. A laptop connected this way cannot keep the logger powered at key-off.
+- **For USB-only bench power**, disconnect both supplies before fitting JP5. Use a dedicated, continuously powered 5 V bench source with suitable current capability. U15 remains a 3 W isolated converter. The [model](review/THERMAL.md#running-from-usb-alone) estimates 336 mA from 5 V at the light load and an overload at the RF peak. Leave the radio off. There is no host current negotiation or suspend control. Remove the shunt with power off before using a normal USB data port.
+- **Source isolation** uses U14 for data and U15 for power. D11 and the new series rectifier D12 feed the common converter rail from opposite sources. D12 blocks the sustained path back through a conducting U13 identified in the [Rev G review](review/rev-g-validation/README.md). The LIN supply and optional bias now take power upstream of D12. Charge, leakage and partial-power paths still require [measurement](review/INPUT.md).
+- **Transmit permission** needs a valid vehicle rail, released physical reset, a changing software heartbeat and a request for the particular port. A stuck heartbeat times out. U16–U18 do not check the bit rate, authorize traffic or detect every software fault. See the [startup sequence and limits](review/STARTUP.md). USB alone is for bench work with transmission inhibited and LIN unpowered.
 
 ## Ports
 
-Read the [harness drawing and pin order](HARNESS.md) before wiring. With the parts up and the detachable headers facing you, pin 1 is on the left. Leave all NC positions empty.
+With components up and the removable plugs facing you, pin 1 is on the left. Leave all NC contacts empty. Rev F and G harnesses retain the same J1–J5 pinout. Review [plug orientation and wiring](HARNESS.md) before connecting power.
 
-| Port | Connection in pin order | Function |
+| Port | Connection in pin order | Use |
 |---|---|---|
-| J1 | +12 V · NC · NC · negative | Switched, fused and surge-suppressed accessory feed |
-| J2 | L · H · NC | Classical CAN or CAN FD via SPI A, U9 and U5 |
-| J3 | L · H · NC | **Classical CAN only** via ESP32-S3 TWAI and U6 |
-| J4 | L · H · NC | Classical CAN or CAN FD via SPI B, U11 and U7 |
+| J1 | +12 V · NC · NC · negative | J1.4 is the only intended vehicle return |
+| J2 | L · H · NC | Classical or FD via U9 and U5 on SPI A |
+| J3 | L · H · NC | Classical only via ESP32 TWAI and U6 |
+| J4 | L · H · NC | Classical or FD via U11 and U7 on SPI B |
 | J5 | LIN · NC | TLIN1029A-Q1 with UART echo |
-| J6 | USB-C | Full-speed device data and isolated power for the logger, 3 W maximum |
-| J7 | microSD | One-bit SDMMC with card detect |
+| J6 | USB-C | Isolated data, selectable bench supply |
 
-Use the same negative reference for the accessory feed and the vehicle networks. Keep antenna hardware, microSD shell, test equipment and enclosure from creating extra returns. The bus transceivers share logger ground. The USB boundary provides functional isolation only. There is no mains insulation rating.
+For MINI powertrain capture use J2 and J4 for the two network taps. Verify bus type and timing at each tap. Keep J3 off FD networks. For a dedicated two-node pressure link on J3 the sensor needs an ACK. Explicitly select the pressure profile, match the node's bitrate, use normal TWAI and leave its transmit queue empty. Keep vehicle taps silent. For a LIN tap such as a wiper control, leave JP4 open and enable reception only. JP4 adds a diode and 1 kΩ pull-up for a bench commander.
 
-The five KEFA 3.50 mm spring plugs stay wired for removal. The three CAN plugs still interchange without the optional [keyed guide](mechanical/README.md). Nominal gaps using the wider header model are 5.25, 4.60, 4.60 and 1.55 mm. Measure the actual housings and test the guide coupon before depending on its fit.
+CAN termination is external. The 3.50 mm CAN connectors can interchange unless the [keyed guide](mechanical/README.md) is fitted. The nominal header body gaps are 5.25, 4.60, 4.60 and 1.55 mm. Check actual plugs, case openings, the U.FL exit and the 17.5 mm U2 height.
 
-Keep JP4 open on existing LIN networks. It adds a diode and 1 kΩ, 2 W bias resistor only for a bench commander. CAN termination is external. Removing the three onboard loads eliminates a fault path that would dissipate over 2 W per 120 Ω resistor at 16 V. Add termination only at actual cable ends.
-
-## Electrical limits
-
-The intended environment is a dry, ventilated vehicle cabin with a suppressed 9–16 V accessory supply. F1, a bidirectional TVS, the [TPS26600](https://www.ti.com/lit/ds/symlink/tps2660.pdf) and output clamps address input faults. Preserve the separate EF_RTN copper. A reversed J1 with an additional hard ground can still short around both F1 and U13. Use a fuse at the source. Read [input screening](review/INPUT.md) and [load and heat screening](review/THERMAL.md). The [routed copper model](review/THERMAL-AUDIT.md) predicts a PCB hot spot of 46–50 °C logging and 83–91 °C under sustained stress in 25 °C air with the modeled cooling. The [electromagnetic screen](review/EMI.md) covers selected traces with idealized loads. Neither hot-cabin performance nor automotive EMC or surge survival has been qualified.
-
-- U9 and U11 are [MCP2518FD](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/External-CAN-FD-Controller-with-SPI-Interface-DS20006027B.pdf) CAN FD controllers in SOIC-14, each with its own SPI bus, 40 MHz crystal and interrupt. They run on 3.3 V. The crystals are 12 pF parts. Rev D fitted 18 pF crystals with the same 18 pF capacitors, which loads them at about 12 to 13 pF and pulls the frequency high.
-- U5, U6 and U7 are all [NXP TJA1051T/3/1J](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf#page=4) transceivers. Pin 3 is 5 V and pin 5 is the 3.3 V logic supply, so the /3 version is required. U6 connects straight to the ESP32 TWAI pins, which limits J3 to Classical CAN whatever the transceiver can do.
-
-The on-wire rate comes from each network. Independent SPI buses avoid CAN-controller sharing, but SD stalls, radio use and interrupt latency still affect capture. For a MINI, J2 and J4 are the candidate powertrain taps and J3 can serve a dedicated Classical CAN node. Check network type and bit rate on each vehicle. Keep J3 off networks with FD frames.
+Use a dry, ventilated cabin and a common negative reference for the vehicle buses. Insulate USB, mounting hardware and antenna hardware from alternate returns. Reversing J1 with an extra chassis bond can bypass F1 and U13. Preserve the separate EF_RTN copper. The USB barrier provides functional isolation only. Review [wiring faults](review/FAULTS.md), [temperature and voltage loss](review/THERMAL-AUDIT.md) and [RF screening](review/EMI.md) before bench work. Surge, EMC and hot-cabin performance are unqualified.
 
 ## Firmware interface
 
-Numbers are GPIOs. The [manifest](design.json) gives module pad numbers. CS and interrupt lines are active low. TX enables are active high.
+Numbers below are ESP32-S3 GPIOs. See [design.json](design.json) for DOIT ESPS3-32E-N16R8 module pads. GPIO47/48 and the reserved memory pins are unused. **Both select requests are now active high.** U19 inverts them to active-low controller CS pins. IRQ signals are active low.
 
 | Circuit | GPIO |
 |---|---|
-| SPI A | SCK 38, MOSI 17, MISO 39 |
-| CAN 1 | CS 47, interrupt 21, TX enable 12 |
-| CAN 2 | TWAI TX 40, RX 41, TX enable 13 |
-| SPI B | SCK 16, MOSI 15, MISO 7 via 220 Ω |
-| CAN 3 | CS 48, interrupt 42, TX enable 14 |
-| LIN | RX 6, TX 1, wake 4, TX enable 2 |
-| SDMMC | CLK 10 via 33 Ω, CMD 11, DAT0 9, detect 8 |
-| USB and status | D− 19, D+ 20, active-low log LED 5, BOOT 0 |
+| SPI A and CAN 1 | SCK 38, MOSI 17, MISO 39, CS request 10, IRQ 21, TX request 12 |
+| CAN 2 | TWAI TX 40, RX 41, TX request 13 |
+| SPI B and CAN 3 | SCK 16, MOSI 15, MISO 7 via 220 Ω, CS request 11, IRQ 42, TX request 14 |
+| LIN | RX 6, TX 1, wake 4, TX request 2 |
+| Interlock | Heartbeat 8, vehicle monitor 9 input without pulls |
+| USB and status | D− 19, D+ 20, active-low activity LED 5, BOOT 0 |
 
-Preload GPIO2, 4 and 12–14 low and both CS outputs high before enabling outputs. Keep pad JTAG disabled and leave memory pins untouched. Start CAN in listen-only mode. For LIN, establish UART idle high, keep GPIO2 low, then raise GPIO4 for receive. Assert only the requested TX enable after checking that controller's settings and recessive output. Clear enables before reconfiguration or reset. Never retain a transmit enable across sleep. The circuit cannot force a GPIO actively held high to release. Test every reset path.
-
-There is no VBUS sensing, so firmware can't tell which supply is live. U14 PIN is tied to the local 3.3 V rail. A hardware reset may require unplugging and reconnecting USB to re-enumerate. Follow the [ROM download and startup checks](review/STARTUP.md) before connecting a vehicle.
+Each MCP2518FD has a 40 MHz crystal and independent SPI and interrupt lines. Start at 16 MHz SPI. Follow the [controller errata, timestamp and loss accounting notes](firmware/README.md). Keep pad JTAG disabled. During reset U14 can remain attached to the host. Reconnect USB after boot if enumeration fails.
 
 ## Assembly and review
 
-Start with [full Economic assembly](release/Rev-G/rev-g-full.zip), including U3 and the through-hole components. These are **quote files**, pending JLCPCB review of eligibility, soldering, apertures, fit, rotation and parts. The [cost model](review/COST.md) includes 2, 3, 5 and 10 board batches, alternate plugs and hand installation. See [alternate parts](review/ALTERNATIVES.md) for tradeoffs. No order has been placed.
+[Rev H quote packages](release/Rev-H/README.md) cover full top-side assembly including through-hole components and a self-fit option for U3 and C15. Three fully assembled units with spring plugs are estimated at **$210.77 Economic** if the factory accepts the temperature limits, or **$244.33 Standard** before possible rails. Shipping and tax are extra. Confirm the reflow profile, thermal pads, panel and parts before ordering. See [batch estimates](review/COST.md) and [sourcing audit](review/ALTERNATIVES.md).
+
+Open the [offline HTML](review/schematic.html) from an extracted checkout or use the linked 12-page [A3 PDF](review/schematic.pdf). The overview links to eleven circuit drawings. Repeated symbols show different pins on the same device.
 
 ## Reproduce the checks
 
@@ -85,7 +66,7 @@ bash gen/check.sh
 bash gen/rebuild.sh
 ```
 
-Expect zero ERC/DRC violations and the message confirming 1,012 segments and vias. For a new layout, edit [gen/design.py](gen/design.py) and [gen/board.py](gen/board.py) and run `bash gen/rebuild.sh reroute`. That optional command uses Xvfb, Java 17 and Freerouting 1.9.0 and can produce different copper. Review the result before replacing any saved files. Set `JAVA` and `ROUTER` to the Java executable and Freerouting JAR paths for a new route.
+Expect zero ERC/DRC violations and the message confirming 1,223 segments and vias. For a new layout, edit [gen/design.py](gen/design.py) and [gen/board.py](gen/board.py) and run `bash gen/rebuild.sh reroute`. That optional command uses Xvfb, Java 17 and Freerouting 1.9.0 and can produce different copper. Review the result before replacing any saved files. Set `JAVA` and `ROUTER` to the Java executable and Freerouting JAR paths for a new route.
 
 ### Schematic drawings
 
@@ -98,7 +79,7 @@ python3 -B gen/sheets.py
 node gen/proof_sheets.cjs --screenshots
 ```
 
-The first command writes the offline HTML and checks all 127 parts, 417 pins and 82 named nets against a fresh KiCad export. The second checks the drawings for clipping and text collisions, tests navigation and phone scrolling, and writes eleven linked A3 pages. Inspect the proofs under `.build/sheets/` and the printed PDF after edits. To check the saved HTML independently, run `python3 -B gen/check_sheets.py`.
+The first command writes the offline HTML and checks all 144 parts, 476 pins and 91 named nets against a fresh KiCad export. The second checks the drawings for clipping and text collisions, tests navigation and phone scrolling, and writes twelve linked A3 pages. Inspect the proofs under `.build/sheets/` and the printed PDF after edits. To check the saved HTML independently, run `python3 -B gen/check_sheets.py`.
 
 ### Views and engineering checks
 
@@ -111,7 +92,9 @@ OPENBLAS_NUM_THREADS=1 python3 -B gen/load_screen.py
 python3 -B gen/cost.py
 OPENBLAS_NUM_THREADS=1 python3 -B gen/impedance.py
 kicad-python gen/quote.py
+python3 -B gen/check_release.py .build
+c++ -std=c++17 -Wall -Wextra -Werror -pedantic firmware/test.cpp -o .build/test-h && .build/test-h
 python3 -B gen/render.py review
 ```
 
-The quote generator puts both archives in `.build`. The optional self-fit version omits all U3 paste and placement. Keep the Gerbers with their matching BOM and position file. The mask color and models are illustrative. The switches, ESP module and headers are visual proxies. U1, U2 and U15 use custom case envelopes. The four edge footprints derive from the [KiCad footprint library](https://gitlab.com/kicad/libraries/kicad-footprints) under the [KiCad library license](https://www.kicad.org/libraries/license/). They trim edge silkscreen and use 1.4 mm header holes.
+The quote generator puts both archives in `.build`. The optional self-fit version omits U3 and C15 paste and placements. Keep the Gerbers with their matching BOM and position file. The mask color and models are illustrative. The switches, ESP module and headers are visual proxies. U1, U2 and U15 use custom case envelopes. The four edge footprints derive from the [KiCad footprint library](https://gitlab.com/kicad/libraries/kicad-footprints) under the [KiCad library license](https://www.kicad.org/libraries/license/). They trim edge silkscreen and use 1.4 mm header holes.

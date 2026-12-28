@@ -1,4 +1,4 @@
-"""Place Rev G and lock the CAN and USB traces before routing remaining signals."""
+"""Place Rev H and lock the CAN and USB traces before routing remaining signals."""
 import os
 import uuid
 from pathlib import Path
@@ -16,7 +16,7 @@ def uid(key):
 B=k.BOARD()
 B.SetCopperLayerCount(4)
 B.GetTitleBlock().SetTitle("Two CAN FD + Classical CAN + LIN  /  bidirectional logger")
-B.GetTitleBlock().SetRevision("G")
+B.GetTitleBlock().SetRevision("H")
 FPDIR=Path(os.environ['KICAD10_FOOTPRINT_DIR'])
 project=ROOT/(NAME+".kicad_pro")
 keep=project.read_text()
@@ -99,14 +99,14 @@ def text(label,x,y,size=1,back=False):
     t.SetTextThickness(MM(max(.13,size*.16)))
     B.Add(t)
 
-logo.place(B,70.9,23)
+logo.place(B,70.9,35.8)
 text('PWR',17,5.1,.85)
-text('SD',28.55,23.4,.85)
+text('TX LOCK',29.5,23.2,.80)
 for i,s in enumerate(("G","IN","5V","3V3")): text(s,28+3.7*i,24.75,.8)
-text("2x FD   CAN   LIN     G",23,3,1.25,True)
+text("2x FD   CAN   LIN     H",23,3,1.25,True)
 text("ONLY J1 RETURNS POWER",32,12,1,True)
 text("NC = LEAVE EMPTY",32,15,1,True)
-text("REV G",21.5,50,.95)
+text("REV H",21.5,50,.95)
 text("EXTERNAL TERMINATION ONLY",48.5,19.0,.9,True)
 text("BIAS",85.75,54,.8)
 for x,label,pins in [(PWR_X,"12V",["+", "NC", "NC", "-"]),
@@ -216,11 +216,14 @@ join('U13',1,'U13',2,width=.4)
 join('U13',15,'U13',16,width=.4)
 join('U13',16,'C14',1,[(19.1,34.225),(18.85,34.475)],.4)
 join('C14',1,'D10',1,[(16,34.7),(14.4,33.1)],.8)
-locked("VIN_PROTECTED",[(4,38.4),(4,37.0),(5.2,35.8),(11.7,35.8),(14.4,33.1)],.8)
+locked("VEH_OUT",[(4,38.4),(4,37.0),(5.2,35.8),(11.7,35.8),(14.4,33.1)],.8)
 locked("VIN_PROTECTED",[(4.12,14.45),(8.3,14.45)],1)
 locked("VIN_PROTECTED",[(5,26.475),(7,26.475),(8.3,25.175),(8.3,14.45),(8.3,11.475),(5,11.475)],.9)
 
-locked("VIN_PROTECTED",[(8.3,25.175),(8.3,25.7),(14.4,31.8)],1)
+locked("VIN_PROTECTED",[(8.3,25.175),(8.3,27.45),(6.6,29.15)],1)
+locked("VEH_OUT",[(6.6,33.15),(6.6,35.8)],1)
+join('D10',1,'R29',1,[(14.4,29.85)],.5)
+join('R29',2,'R30',1,width=.35)
 for y in (23,10):
     locked("VIN_PROTECTED",[(8.3,y+1.475),(9.775,y),(13,y)],.85)
 join('U1',3,'C2',1,[(21,23.0),(22.075,21.925)],.55)
@@ -228,11 +231,18 @@ join('U1',3,'C2',1,[(21,23.0),(22.075,21.925)],.55)
 for pin in (6,8):
     pt=pad("U13",pin).GetPosition()
     track("EF_RTN",pt,k.VECTOR2I(pt.x,MM(38.15)),.30,locked=True)
-import sd_f
-sd_f.lock(globals())
+# Locked supply bypasses, short RC nodes on each side of the watchdog.
+join("U16",6,"C23",1,width=.30)
+join("U17",14,"C24",1,width=.30)
+join("U18",16,"C25",1,width=.30)
+join("U19",5,"C27",1,[(41.625,9.9)],.25)
+join("U18",15,"C26",1,width=.22)
+join("U18",14,"C26",2,width=.22)
+join("U18",6,"C28",2,width=.22)
+join("U18",7,"C28",1,width=.22)
 usb_f.lock(globals())
 
-planes.connect(B,FPS,NETS,track,skip={("C5","1"),("U3","41"),("U3","2"),("Y1","2"),("Y3","2")})
+planes.connect(B,FPS,NETS,track,skip={("U18","14"),("U18","6"),("U19","5"),("C5","1"),("U3","41"),("U3","2"),("Y1","2"),("Y3","2")})
 B.BuildConnectivity()
 k.ZONE_FILLER(B).Fill(B.Zones())
 k.SaveBoard(str(ROOT/(NAME+".kicad_pcb")),B)

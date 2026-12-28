@@ -1,28 +1,32 @@
-# Rev G wiring fault review
+# Rev H wiring fault review
 
 **Arbitrary miswiring can still damage the board, wiring or another node.** J1.4 connects directly to logger ground. A positive lead there and any other conductive return to chassis form a short outside both F1 and U13. Fuse the positive feed at its source. Keep the enclosure, antenna hardware and the USB shell isolated from unintended returns. Leave JP4 open on a vehicle network. Check the [wire map](../HARNESS.md) and continuity before powering anything.
 
-This is a static review of the saved Rev G board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
+This is a static review of the saved Rev H board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
+
+## Transmit interlock
+
+The independent pad contract and [Nexperia table 3](https://assets.nexperia.com/documents/data-sheet/74HC_HCT123.pdf#page=5) edge simulation exercise both static heartbeat states on release, a 3 ms heartbeat, all 16 request masks, lost edges and asynchronous clear. A constant GPIO does not sustain TX_PERMIT. A high retained through reset followed by a falling edge can produce one window. Hold all requests low until an operator arms the intended channels. See [startup](STARTUP.md) for timing assumptions and failure cases.
 
 ## Reversed battery and alternate returns
 
-The input path is J1.1 → F1 → VBAT_FUSED → U13 → VIN_PROTECTED. The [TPS26600 data sheet, §§9.3.3 and 9.3.5](https://www.ti.com/lit/ds/symlink/tps2660.pdf) describes reverse blocking. RTN and its exposed pad must stay separate from GND. D2 is bidirectional and C12 is nonpolar on the fused side. This protects the downstream supply path when J1 is reversed. It cannot disconnect J1.4.
+The input path is J1.1 → F1 → VBAT_FUSED → U13 → VEH_OUT → D12 → VIN_PROTECTED. The [TPS26600 data sheet, §§9.3.3 and 9.3.5](https://www.ti.com/lit/ds/symlink/tps2660.pdf) describes reverse blocking. RTN and its exposed pad must stay separate from GND. D2 is bidirectional and C12 is nonpolar on the fused side. This protects the downstream supply path when J1 is reversed. It cannot disconnect J1.4.
 
 With +16 V accidentally on J1.4 and chassis on J1.1, logger GND rises to **+16 V relative to chassis** if there is no second hard return. A vehicle line at 0 to 16 V then presents −16 to 0 V to the logger. One line at 2.5 V appears at −13.5 V. The shift alone leaves a pair's differential voltage unchanged. A second independent −16 V source relative to chassis can instead put −32 V across a line protector, beyond its standoff.
 
-The 128 cases below combine all connected/disconnected subsets of J2–J5, USB present or absent, JP4 open or closed and an extra chassis bond present or absent. Connected plugs use the intended wire order. Counts describe combinations, not failure rates.
+The 256 cases below combine all connected/disconnected subsets of J2–J5, USB present or absent, JP5 open or closed, JP4 open or closed and an extra chassis bond present or absent. Connected plugs use the intended wire order. In 64 cases USB and JP5 keep the logic and CAN powered. After discharge, U16 should clear both heartbeat stages and disable every transmitter. This truth-table screen assumes valid logic rails and a discharged VEH_OUT. It cannot establish leakage, delays, behavior during a ground shift or survival.
 
 | Highest-priority path with J1 reversed | Cases | Consequence |
 | --- | ---: | --- |
-| Extra hard return | 64 | Direct positive-to-chassis short through logger ground regardless of USB state. |
-| LIN present, JP4 closed, no extra bond | 16 | A low external LIN line can draw current through D1, D9 and R406 even if U13 is off. CAN lines can be connected too. |
-| Signal lines present, no external bias path or extra bond | 44 | No dedicated signal-ground wire. Off-state transceiver currents, protection devices and remote nodes still couple the two systems. |
-| J2–J5 absent and no extra bond | 4 | U13 should block the reversed input. USB should not complete the return, even while it powers the logger. |
+| Extra hard return | 128 | Direct positive-to-chassis short through logger ground regardless of USB state. |
+| LIN present, JP4 closed, no extra bond | 32 | A low external LIN line can draw current through D1, D9 and R406 even if U13 is off. CAN lines can be connected too. |
+| Signal lines present, no external bias path or extra bond | 88 | No dedicated signal-ground wire. Off-state transceiver currents, protection devices and remote nodes still couple the two systems. |
+| J2–J5 absent and no extra bond | 8 | U13 should block the reversed input. USB should not complete the return, even while it powers the logger. |
 
-- **USB**. J6 ground contacts and shell are on USB_GND. Two components span USB and logger nets, the [ADuM3160](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf) for data and the isolated converter U15 for power. This checks logical separation only. Chassis contact between USB and the card cage, for example, defeats the separation. Normal cable reversal uses duplicated D+/D− contacts. Battery on USB contacts, a custom miswired cable or reversed VBUS is outside this protection.
-- **USB supply**. USB feeds VIN_PROTECTED through Q5, U15 and D11. U15 isolates the host and D11 blocks the vehicle rail from U15. U13 may remain on after a previously live vehicle input is disconnected. See the [USB handover and powered miswire review](rev-g-validation/README.md). With J1 reversed at 16 V and USB connected, U13 sees about 25 V from output to input. That's inside its differential limit. Not bench tested.
-- **LIN while on USB**. The logger rail is about 8.6 V with J1 dead. Closing JP4 then puts that rail on the LIN wire through D9 and R406, at most about 9 mA. Leave JP4 open on a vehicle.
-- **Other returns**. J7 shield, card return, TP1, ESP32 ground and all four bus transceivers share GND. Treat the [external antenna connector](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661) outer conductor, coax and mounting nut as potential GND paths and measure the installed assembly. Isolate mounting hardware, casework and cable shields. A grounded probe can create the same fault. The PCB mounting holes have no assigned net. Neither exposed card contacts nor test points tolerate automotive supply miswiring by design.
+- **USB**. J6 ground contacts and shell are on USB_GND. Two components span USB and logger nets, the [ADuM3160](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf) for data and the isolated converter U15 for power. This checks logical separation only. Chassis contact between USB and logger GND, for example, defeats the separation. Normal cable reversal uses duplicated D+/D− contacts. Battery on USB contacts, a custom miswired cable or reversed VBUS is outside this protection.
+- **USB supply**. JP5 open disconnects Q5 from VBUS. Closing it connects the isolated supply to VIN_PROTECTED through D11. D12 blocks the forward path from this shared rail back to U13 even if the eFuse remains on. The [input screen](INPUT.md) covers stored charge and diode leakage. Test both connection orders, host turn-off and light-load handover with an isolated fixture.
+- **LIN**. U8 and JP4 take vehicle power before D12. Check injection via U8 signal pins when the processor is USB powered. Keep GPIO4 and all requests low, GPIO1 high impedance and JP4 open with J1 absent. There is no bench LIN supply from USB.
+- **Other returns**. TP1, ESP32 ground and all four bus transceivers share GND. Treat the [external antenna connector](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661) outer conductor, coax and mounting nut as potential GND paths and measure the installed assembly. Isolate mounting hardware, casework and cable shields. A grounded probe can create the same fault. The PCB mounting holes have no assigned net. Test points do not tolerate automotive supply miswiring by design.
 - **Absent J1.4**. An alternate return can carry operating current through an unintended cable or mounted part. Floating signal leakage can also shift the reference. No CAN or LIN port has a dedicated return. These ports require an existing shared vehicle reference through J1.4 and have no galvanic isolation from each other.
 
 ## Every detachable terminal
@@ -59,7 +63,7 @@ The [TJA1051, Tables 5 and 7](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf
 
 ### LIN bias and heat
 
-**JP4 open** breaks the external pull-up path. U8 retains its internal pull-up in normal and standby modes. **JP4 closed** connects VIN_PROTECTED → [D9](https://assets.nexperia.com/documents/data-sheet/BAV70.pdf) → R406 → LIN. R406 is specified as 1k 1% 2W 2512. The numbers below bound only resistor current and heat with 990 Ω minimum, zero forward drop and fixed endpoint voltages. They exclude the on-chip driver, source transients and any stored charge.
+**JP4 open** breaks the external pull-up path. U8 retains its internal pull-up in normal and standby modes. **JP4 closed** connects VEH_OUT → [D9](https://assets.nexperia.com/documents/data-sheet/BAV70.pdf) → R406 → LIN. R406 is specified as 1k 1% 2W 2512. The numbers below bound only resistor current and heat with 990 Ω minimum, zero forward drop and fixed endpoint voltages. They exclude the on-chip driver, source transients and any stored charge.
 
 | Assumption | External bias branch when closed |
 | --- | --- |
@@ -72,4 +76,4 @@ The opposing-source case needs more than 1 W of **derated** capability at the ac
 
 ### Remaining validation
 
-Inspect the assembled insulation and connector polarity with every harness disconnected. Check continuity to chassis, antenna, SD shell, mounting hardware and USB shell with the enclosure closed. Use isolated, current-limited dummy loads and instrumentation for subsequent bench characterization. Verify startup and off-state leakage, source fuse coordination, transceiver and resistor temperatures, alternate returns, repeat mating and recovery. Never perform fault injection on a vehicle, a host computer or a connected network. Exclude combinations beyond device limits from powered tests.
+Inspect the assembled insulation and connector polarity with every harness disconnected. Check continuity to chassis, antenna, mounting hardware and USB shell with the enclosure closed. Use isolated, current-limited dummy loads and instrumentation for subsequent bench characterization. Verify startup and off-state leakage, source fuse coordination, transceiver and resistor temperatures, alternate returns, repeat mating and recovery. Never perform fault injection on a vehicle, a host computer or a connected network. Exclude combinations beyond device limits from powered tests.

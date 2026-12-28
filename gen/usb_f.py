@@ -1,20 +1,20 @@
-"""Rev G fixed full-speed peripheral. The USB connector and shield float with the host.
+"""Rev H fixed full-speed peripheral. The USB connector and shield float with the host.
 
 ADuM3160 Rev D pp. 9, 11–12. VBUS1 uses the internal regulator, VBUS2
 and VDD2 use the logger's 3V3 directly. PIN is strapped to VDD2. Hardware reset
 does not drop the host pull-up. Replug USB for fresh enumeration.
 The copper gap provides functional separation only, not safety insulation.
 
-USB can also run the logger. Q5 ramps VBUS into U15, an isolated 9 V converter,
+Closing JP5 allows isolated USB bench power. Q5 ramps VBUS into U15, an isolated 9 V converter,
 and D11 feeds that into VIN_PROTECTED. The transformer in U15 leaves no return
-path to VBUS, D11 stops the vehicle rail reaching U15, and U13 blocks J1.
+path to VBUS, D11 stops the vehicle rail reaching U15, and D12 separates VEH_OUT.
 """
 JX = 71.5
 HOST_GND = "USB_GND"
 HOST_VBUS = "USB_VBUS"
 HOST_VDD = "USB_3V3"
 # Host copper on both inner planes. The tail holds Q5, the right arm U15 pins 1 and 2.
-ISLAND = [(56, 1), (85, 1), (85, 7.7), (79.2, 7.7), (79.2, 19.9), (71, 19.9),
+ISLAND = [(56, 1), (85, 1), (85, 7.7), (79.2, 7.7), (79.2, 19.9), (77.4, 19.9), (77.4, 22.9), (71, 22.9),
           (71, 12), (56, 12)]
 
 
@@ -22,15 +22,15 @@ def add(part, cap, res):
     v, g = "V3V3", "GND"
     cap(5, v, g, 63.915, 14.2)
     cap(6, v, g, 67.7, 14.55, 0, "22uF", "Capacitor_SMD:C_1206_3216Metric")
-    res(2, "10k", "EN", v, 72.5, 24.2)
-    cap(7, "EN", g, 69, 24.2, 180, "1uF")
+    res(2, "10k", "EN", v, 72.5, 24.93)
+    cap(7, "EN", g, 69, 24.93, 180, "1uF")
     res(3, "10k", "BOOT_N", v, 44.6, 34.8, 90)
     for i, (net, tag) in enumerate((("EN", "RESET"), ("BOOT_N", "BOOT"))):
         part(f"SW{i+1}", tag, "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
              [net, g], 87.3, 12.6+9.0*i, 90, "A B", "TS-1187A-B-A-B")
-    res(4, "220", v, "LED_ACT", 69, 22.3)
+    res(4, "220", v, "LED_ACT", 19.9, 5.8)
     part("D4", "LOG", "LED_SMD:LED_0805_2012Metric", ["ACT_N", "LED_ACT"],
-         73, 22.3, 180, "K A", "KT-0805G")
+         22.5, 2.6, 180, "K A", "KT-0805G")
 
     usb = {a: HOST_VBUS for a in ("A4", "A9", "B4", "B9")}
     usb.update({a: HOST_GND for a in ("A1", "A12", "B1", "B12", "SH")})
@@ -59,9 +59,11 @@ def add(part, cap, res):
 
     # USB supply. U15 must not be hot plugged, so R26 and C21 turn Q5 on over
     # several ms. Its body diode only points from C20 back to VBUS.
-    part("Q5", "AO3401A", "Package_TO_SOT_SMD:SOT-23", ["USB_GATE", HOST_VBUS, "USB_SW"],
+    part("JP5", "USB BENCH", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+         [HOST_VBUS, "USB_FEED"], 72.45,21.68,90,"VBUS FEED","2.54mm 1x02 header (ship open)")
+    part("Q5", "AO3401A", "Package_TO_SOT_SMD:SOT-23", ["USB_GATE", "USB_FEED", "USB_SW"],
          72.9, 14.9, 90, "G S D", "AO3401A")
-    cap(21, "USB_GATE", HOST_VBUS, 72.9, 17.9, value="1uF")
+    cap(21, "USB_GATE", "USB_FEED", 72.9, 17.9, value="1uF")
     res(26, "10k", HOST_GND, "USB_GATE", 75.9, 18.0, -90)
     cap(20, "USB_SW", HOST_GND, 75.9, 14.5, -90, "10uF", "Capacitor_SMD:C_0805_2012Metric")
     part("U15", "B0509S-3WR2", "Converter_DCDC:Converter_DCDC_muRata_CRE1xxxxxxSC_THT",
@@ -78,7 +80,7 @@ def add(part, cap, res):
 
 def plane_outline(w, h, inset=1):
     """Cut the USB island out of *every* vehicle-side plane."""
-    return [(inset, inset), (55, inset), (55, 13), (70, 13), (70, 20.9), (80.2, 20.9),
+    return [(inset, inset), (55, inset), (55, 13), (70, 13), (70, 23.9), (78.4, 23.9), (78.4, 20.9), (80.2, 20.9),
             (80.2, 8.7), (86, 8.7), (86, inset),
             (w-inset, inset), (w-inset, h-inset), (inset, h-inset)]
 
@@ -101,7 +103,7 @@ def lock(board):
         b.Add(zone)
     text("RESET", 87.3, 17.1, .8)
     text("BOOT", 87.3, 26.3, .8)
-    text("LOG", 75.95, 22.3, .85)
+    text("LOG", 22.05, 4.6, .85)
     text("USB", 63.3, 1.1, .8)
 
     join("R23", 1, "U3", 7, width=.22)
@@ -170,10 +172,14 @@ def lock(board):
     join("Q5", 1, "C21", 1, [(71.95, 17.6)], .25)
     join("Q5", 2, "C21", 2, [(73.85, 17.6)], .5)
     join("C21", 1, "R26", 2, [(72.125, 19.0), (75.725, 19.0)], .25)
-    for x, y in ((74.75, 16.5), (74.75, 17.35)):
-        escape("Q5", 2, x, y)
-        next(t for t in b.GetTracks() if not isinstance(t, k.PCB_VIA)
-             and t.GetEnd() == p(x, y)).SetWidth(mm(.4))
+    # JP5.1 connects through its barrel to the VBUS island. Pin 2 runs
+    # directly to the switch source, entirely on the host side.
+    escape("Q5", 2, 74.75, 16.5)
+    next(t for t in b.GetTracks() if not isinstance(t, k.PCB_VIA)
+         and t.GetEnd() == p(74.75, 16.5)).SetWidth(mm(.5))
+    track("USB_FEED",p(74.75,16.5),p(74.75,21.44),.55,k.B_Cu,True)
+    track("USB_FEED",p(74.75,21.44),p(74.99,21.68),.55,k.B_Cu,True)
+    text("BENCH", 78.62, 21.86, .8)
     join("Q5", 3, "C20", 1, [(75.5, 13.95)], .7)
     join("C20", 2, "R26", 1, width=.4)
     escape("C20", 2, 77.25, 15.45)
@@ -184,3 +190,11 @@ def lock(board):
     join("C22", 1, "R27", 1, width=.6)
     join("R27", 1, "R28", 1, width=.6)
     join("R28", 1, "D11", 2, [(83.35, 27.2)], .6)
+
+    # Keep the physical RESET switch accessible across the routing bottleneck
+    # below JP5. Cross the VUSB_ISO trace on B.Cu, outside the host domain.
+    escape("R2",1,72.4,24.05)
+    escape("SW1",1,85.425,17.1)
+    reset=[(72.4,24.05),(78.7,24.05),(80.05,25.4),(81.7,25.4),(85.425,21.675),(85.425,17.1)]
+    for a,bp in zip(reset,reset[1:]):
+        track("EN",p(*a),p(*bp),.20,k.B_Cu,True)

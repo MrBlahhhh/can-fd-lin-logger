@@ -1,4 +1,4 @@
-"""Hand-positioned boot, USB, USB supply and one-bit SDMMC circuits, with the corresponding U3 pins."""
+"""Reset, isolated USB, source selection and the live logger's transmit interlock."""
 from schlib import Sheet, path, text
 
 
@@ -15,7 +15,7 @@ def startup():
     s.ic("U3", 446, 177, 328, 335, [
         ("t", 151, 2, "3V3"), ("l", 94, 3, "EN"), ("l", 264, 27, "IO0"),
         ("b", 146, "1,40,41", "GND + EP"), ("r", 94, 5, "IO5"),
-        ("r", 154, 11, "IO18"), ("r", 181, 15, "IO3"), ("r", 208, 16, "IO46"),
+        ("r", 154, "11,24,25", "IO18, 47, 48"), ("r", 181, 15, "IO3"), ("r", 208, 16, "IO46"),
         ("r", 235, 26, "IO45"), ("r", 262, "28,29,30", "IO35–37"),
         ("r", 289, "36,37", "RXD0 / TXD0")], label=(610, 224))
     s.t("note", 481, 331, "16 MB flash")
@@ -38,7 +38,12 @@ def startup():
         s.w(net, (x, y-43), (x, y+34))
         s.w(net, (x, y), (426, y))
         s.dot(net, x, y)
-        s.t("net", 346, y-10, net)
+        if net == "EN":
+            s.w(net, (319, y), (319, y-32))
+            s.dot(net, 319, y)
+            s.tag(net, 319, y-32)
+        else:
+            s.t("net", 346, y-10, net)
         s.gnd(x, y+94)
     s.two("C7", 204, 335)
     s.w("EN", (204, 271), (204, 305))
@@ -60,14 +65,14 @@ def startup():
     s.t("sub", 881, 413, "Pins left open")
     s.t("note", 881, 442, "IO35–37 are reserved for PSRAM.")
     s.t("note", 881, 465, "The UART0 pads are unused.")
-    s.t("note", 881, 488, "Other GPIOs appear with their")
-    s.t("note", 881, 511, "individual bus circuits.")
+    s.t("note", 881, 488, "IO47 and IO48 have no pull-ups.")
+    s.t("note", 881, 511, "See sheet 5 for chip selects.")
     return s
 
 
 def usb():
     s = Sheet("usb", 4, "Isolate the full-speed USB-C port", 655,
-              "The host powers the cable side of U14. Sheet 10 shows how VBUS can also run the logger. "
+              "The host powers the cable side of U14. Leave JP5 open for data only. See sheet 10 for bench power. "
               "PIN stays high on reset. Replug J6 after reset or entering download mode if the host misses the device.")
 
     s.t("sub", 29, 32, "Host · USB cable side")
@@ -152,70 +157,166 @@ def usb():
     return s
 
 
-def storage():
-    s = Sheet("storage", 5, "Write captures to microSD", 625,
-              "The card runs in one-bit SDMMC mode. Only DAT0 carries payload data. R11, R12 and R15 hold the unused "
-              "data lines high. Closing the card switch connects CD to COMMON and pulls GPIO8 low.")
-    s.ic("U3", 42, 138, 154, 240, [
-        ("r", 68, 18, "IO10"), ("r", 114, 19, "IO11"),
-        ("r", 160, 17, "IO9"), ("r", 206, 12, "IO8")], title="ESP32-S3")
-    s.ic("J7", 1006, 138, 155, 397, [
-        ("t", 79, 4, "VDD"), ("l", 68, 5, "CLK"), ("l", 114, 3, "CMD"),
-        ("l", 160, 7, "DAT0"), ("l", 206, 9, "CD"), ("l", 259, 8, "DAT1"),
-        ("l", 305, 1, "DAT2"), ("l", 351, 2, "DAT3"),
-        ("b", 41, "6,SH", "GND"), ("b", 114, 10, "COMMON")], label=(1110, 228))
-    s.gnd(1047, 555)
-    s.gnd(1120, 555)
-    s.two("R24", 348, 206, "h")
-    s.w("SD_CLK_SRC", (216, 206), (318, 206))
-    s.t("net", 230, 196, "SD_CLK_SRC")
-    s.w("SD_CLK", (378, 206), (986, 206))
-    s.t("net", 869, 196, "SD_CLK →")
-    s.rail("V3V3", 612, 47)
-    s.w("V3V3", (397, 64), (1085, 64), (1085, 118))
-    s.w("V3V3", (612, 47), (612, 64))
-    s.dot("V3V3", 612, 64)
-    for ref, x in [("C8", 900), ("C9", 991)]:
-        s.two(ref, x, 115)
-        s.w("V3V3", (x, 64), (x, 85))
-        s.dot("V3V3", x, 64)
-        s.gnd(x, 145)
-    for i, (res, name, y) in enumerate([(13, "CMD", 252), (14, "D0", 298), (16, "DETECT", 344),
-                                       (15, "D1", 397), (11, "D2", 443), (12, "D3", 489)]):
-        x = 397+82*i
-        s.two(f"R{res}", x, 121, "u")
-        s.w("V3V3", (x, 64), (x, 91))
-        if i:
-            s.dot("V3V3", x, 64)
-        net = "SD_"+name
-        for row in (206, 252, 298, 344, 397, 443):
-            if row < y:
-                s.crossover(x, row)
-        if i < 3:
-            s.w(net, (216, y), (986, y))
-            s.w(net, (x, 151), (x, y))
+def controls():
+    s = Sheet("controls", 5, "Select CAN controllers and gate transmission", 644,
+              "A high chip select request pulls the corresponding SPI select low. U17 passes a transmit request only "
+              "while TX_PERMIT is high. See sheet 11 for the interlock and sheets 6–9 for the individual drivers.")
+    s.t("sub", 32, 37, "Active-high requests from the ESP32")
+    s.t("note", 32, 60, "R34–R37, R40 and R41 hold the requests low if U3 releases its pins.")
+    s.ic("U3", 32, 77, 160, 429, [
+        ("r", 58, 18, "IO10"), ("r", 108, 19, "IO11"),
+        ("r", 272, 20, "IO12"), ("r", 317, 21, "IO13"),
+        ("r", 362, 22, "IO14"), ("r", 407, 38, "IO2")],
+        title="ESP32-S3", label=(112, 273))
+
+    s.ic("U19", 798, 56, 246, 148, [
+        ("t", 52, 5, "VCC"), ("b", 170, 2, "GND"),
+        ("l", 79, 1, "1A"), ("r", 79, 6, "1Y"),
+        ("l", 129, 3, "2A"), ("r", 129, 4, "2Y")], label=(948, 79))
+    s.rail("V3V3", 850, 36)
+    s.gnd(968, 224)
+    s.rail("V3V3", 688, 35)
+    s.two("C27", 688, 65)
+    s.gnd(688, 95)
+
+    s.ic("U17", 798, 275, 246, 274, [
+        ("t", 52, 14, "VCC"), ("b", 180, 7, "GND"),
+        ("l", 74, 1, "1A"), ("r", 74, 3, "1Y"),
+        ("l", 119, 4, "2A"), ("r", 119, 6, "2Y"),
+        ("l", 164, 9, "3A"), ("r", 164, 8, "3Y"),
+        ("l", 209, 12, "4A"), ("r", 209, 11, "4Y"),
+        ("l", 252, "2,5,10,13", "1B, 2B, 3B, 4B")], label=(948, 298))
+    s.rail("V3V3", 850, 255)
+    s.gnd(978, 569)
+    s.rail("V3V3", 1101, 240)
+    s.two("C24", 1101, 270)
+    s.gnd(1101, 300)
+    s.t("sub", 232, 306, "One hardware permission line for all four buses")
+    s.tag("TX_PERMIT", 691, 527, "l")
+    s.w("TX_PERMIT", (691, 527), (778, 527))
+
+    # A pull-down bank for each function. Cross later request rows only
+    # at a bridge and flag every corresponding active output on the right.
+    for rows, base, pitch, ground_y in [
+            ([("CS1_REQ", "CS1_N", 135, 40), ("CS3_REQ", "CS3_N", 185, 41)], 437, 116, 263),
+            ([("REQ1", "TX_EN1", 349, 34), ("REQ2", "TX_EN2", 394, 35),
+              ("REQ3", "TX_EN3", 439, 36), ("REQ_LIN", "TX_EN_LIN", 484, 37)], 328, 74, 586)]:
+        for i, (net, out, y, res) in enumerate(rows):
+            x = base + pitch*i
+            s.w(net, (212, y), (778, y))
+            s.t("net", 241, y-10, net)
+            s.w(net, (x, y), (x, ground_y-60))
             s.dot(net, x, y)
-        else:
-            s.w(net, (x, 151), (x, y), (986, y))
-        s.t("net", 869, y-10, net)
-    s.t("sub", 80, 469, "Clock and card detect")
-    s.t("note", 80, 497, "R24 sits at the clock source to damp fast edges.")
-    s.t("note", 80, 522, "R16 pulls the detect input high with no card inserted.")
-    s.t("note", 80, 547, "The socket shield and switch common share ground.")
+            s.two(f"R{res}", x, ground_y-30)
+            s.gnd(x, ground_y)
+            for _, _, row, _ in rows[i+1:]:
+                s.crossover(x, row)
+            s.w(out, (1064, y), (1084, y))
+            s.tag(out, 1084, y)
+    return s
+
+
+def watchdog():
+    s = Sheet("watchdog", 11, "Monitor vehicle power and time the heartbeat", 652,
+              "U16 clears both timers when EN or the vehicle sense input is low. A rising heartbeat arms the first timer. "
+              "A falling edge while WD_ARM is high starts the second. TX_PERMIT expires if the heartbeat stops.")
+    s.t("sub", 34, 35, "Vehicle supply and reset")
+    s.ic("U16", 200, 96, 196, 154, [
+        ("t", 49, 6, "VDD"), ("b", 98, 2, "GND"),
+        ("l", 70, 5, "SENSE"), ("l", 117, 3, "MR_N"),
+        ("r", 70, 1, "RESET_N"), ("r", 117, 4, "CT")], label=(331, 116))
+    s.rail("V3V3", 249, 76)
+    s.gnd(298, 270)
+    s.rail("VEH_OUT", 60, 81)
+    s.two("R31", 60, 111)
+    s.w("VEH_SENSE", (60, 141), (60, 196))
+    s.w("VEH_SENSE", (60, 166), (180, 166))
+    s.t("net", 80, 157, "VEH_SENSE")
+    s.dot("VEH_SENSE", 60, 166)
+    s.two("R32", 60, 226)
+    s.gnd(60, 256)
+    s.tag("EN", 160, 213, "l")
+    s.w("EN", (160, 213), (180, 213))
+    s.rail("V3V3", 158, 69)
+    s.two("C23", 158, 99, label=(173, 69, "start"))
+    s.gnd(158, 129)
+    s.rail("V3V3", 458, 70)
+    s.two("R33", 458, 100, "u")
+    s.w("VEH_OK", (458, 130), (458, 166))
+    s.dot("VEH_OK", 458, 166)
+    s.w("VEH_OK", (416, 166), (492, 166))
+    s.tag("VEH_OK", 492, 166)
+    s.t("note", 434, 218, "CT stays open.")
+
+    s.ic("U3", 40, 335, 170, 161, [
+        ("r", 69, 17, "IO9"), ("r", 122, 12, "IO8")], title="ESP32-S3")
+    s.w("VEH_MON", (230, 404), (342, 404))
+    s.t("net", 245, 395, "VEH_MON")
+    s.two("R43", 372, 404, "l")
+    s.w("VEH_OK", (402, 404), (433, 404))
+    s.tag("VEH_OK", 433, 404)
+    s.w("TX_HEART", (230, 457), (371, 457))
+    s.tag("TX_HEART", 371, 457)
+    s.w("TX_HEART", (295, 457), (295, 474))
+    s.dot("TX_HEART", 295, 457)
+    s.two("R38", 295, 504)
+    s.gnd(295, 534)
+    s.t("sub", 40, 580, "Sense before D12")
+    s.t("note", 40, 605, "Keep GPIO9 as an input. Allow for the supervisor release delay.")
+    s.t("note", 40, 627, "Toggle GPIO8 only under live control. Bench-check the timeout.")
+
+    s.t("sub", 635, 35, "Two retriggerable timers")
+    s.ic("U18", 744, 171, 257, 342, [
+        ("t", 41, 16, "VCC"), ("b", 41, 8, "GND"),
+        ("t", 102, 14, "1C"), ("t", 196, 15, "1RC"),
+        ("l", 90, 1, "1A"), ("l", 130, 2, "1B"), ("l", 170, 3, "1RD"),
+        ("r", 90, 13, "1Q"), ("r", 130, 4, "1QN"),
+        ("l", 214, 9, "2A"), ("l", 254, 10, "2B"), ("l", 294, 11, "2RD"),
+        ("r", 214, 5, "2Q"), ("r", 254, 12, "2QN"),
+        ("b", 102, 6, "2C"), ("b", 196, 7, "2RC")], label=(876, 209))
+    s.rail("V3V3", 785, 151)
+    s.gnd(785, 533)
+    s.rail("V3V3", 659, 91)
+    s.two("C25", 659, 121)
+    s.gnd(659, 151)
+    s.w("GND", (724, 261), (696, 261))
+    s.gnd(696, 261)
+    for y, net in [(301, "TX_HEART"), (341, "VEH_OK"), (385, "TX_HEART"),
+                   (425, "WD_ARM"), (465, "VEH_OK")]:
+        s.tag(net, 685, y, "l")
+        s.w(net, (685, y), (724, y))
+    for y, net in [(261, "WD_ARM"), (385, "TX_PERMIT")]:
+        s.w(net, (1021, y), (1062, y))
+        s.tag(net, 1062, y)
+    for i, y, end, cap, res in [(1, 99, 151, "C26", "R39"), (2, 593, 533, "C28", "R42")]:
+        s.two(cap, 893, y, "l")
+        s.w("GND", (846, end), (846, y))
+        s.w("GND", (822, y), (863, y))
+        s.dot("GND", 846, y)
+        s.gnd(822, y)
+        s.w(f"WD_RC{i}", (923, y), (974, y))
+        s.w(f"WD_RC{i}", (940, end), (940, y))
+        s.dot(f"WD_RC{i}", 940, y)
+        s.two(res, 1004, y, "l")
+        s.w("V3V3", (1034, y), (1080, y), (1080, y-27))
+        s.rail("V3V3", 1080, y-27)
     return s
 
 
 def usb_power():
-    s = Sheet("usbpower", 10, "Power the logger from USB", 520,
-              "Q5 ramps the USB supply into U15, an isolated 5 V to 9 V converter. D11 joins its output to the protected rail "
-              "at TP2. When J1 is live its rail sits above U15's output, so D11 turns off and the vehicle carries the load.")
+    s = Sheet("usbpower", 10, "Select isolated bench power", 520,
+              "Leave JP5 open for normal vehicle use. Change the shunt only with power disconnected. "
+              "Close it for a high-current 5 V bench supply. The converter cannot read a port’s available current.")
     s.t("sub", 48, 45, "Host · USB cable side")
     s.t("sub", 868, 45, "Logger · protected rail")
-    s.rail("USB_VBUS", 90, 115)
-    s.w("USB_VBUS", (90, 115), (90, 150), (310, 150))
+    s.rail("USB_VBUS", 65, 115)
+    s.w("USB_VBUS", (65, 115), (65, 150), (108, 150))
+    s.two("JP5", 138, 150, "h", title="open")
+    s.w("USB_FEED", (168, 150), (310, 150))
+    s.t("rail", 208, 137, "USB_FEED")
     s.two("C21", 230, 200, "u")
-    s.w("USB_VBUS", (230, 150), (230, 170))
-    s.dot("USB_VBUS", 230, 150)
+    s.w("USB_FEED", (230, 150), (230, 170))
+    s.dot("USB_FEED", 230, 150)
     s.ic("Q5", 330, 110, 130, 80, [("l", 40, 2, "S"), ("r", 40, 3, "D"), ("b", 65, 1, "G")])
     s.w("USB_GATE", (395, 210), (395, 270))
     s.w("USB_GATE", (230, 230), (230, 255), (395, 255))
@@ -245,10 +346,10 @@ def usb_power():
     s.two("D11", 1080, 150, "l")
     s.w("VIN_PROTECTED", (1110, 150), (1135, 150), (1135, 95))
     s.rail("VIN_PROTECTED", 1135, 95)
-    s.t("sub", 48, 415, "Nothing flows back to the host")
-    s.t("note", 48, 442, "Power crosses U15's transformer one way. The grounds stay separate.")
-    s.t("note", 48, 465, "D11 blocks the vehicle rail. U13 on sheet 1 keeps USB power off J1.")
-    s.t("sub", 660, 415, "3 W limit")
-    s.t("note", 660, 442, "Logging draws about 0.4 A. Hold back Wi-Fi and card bursts.")
-    s.t("note", 660, 465, "R27 and R28 give U15 its minimum load.")
+    s.t("sub", 48, 415, "Separate grounds and two supply paths")
+    s.t("note", 48, 442, "U15 isolates the grounds. D11 blocks current from TP2 into U15.")
+    s.t("note", 48, 465, "D12 on sheet 1 opposes reverse current from TP2 toward J1.")
+    s.t("sub", 660, 415, "3 W converter limit")
+    s.t("note", 660, 442, "R27 and R28 preload U15. Budget for radio startup.")
+    s.t("note", 660, 465, "USB alone cannot enable transmission or supply LIN bias.")
     return s

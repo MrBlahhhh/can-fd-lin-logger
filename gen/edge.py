@@ -13,6 +13,22 @@ for p in PARTS:
     src, origin = p["source"].split(":")
     base = Path(os.environ["KICAD10_FOOTPRINT_DIR"])/(src+".pretty")
     original = (base/(origin+".kicad_mod")).read_text() if p["ref"] != "U15" else ""
+    if p["ref"] == "U13":
+        # TI PWP0016A example 0.125 mm stencil. Keep six peripheral
+        # thermal barrels outside the 3.3 mm square mask/paste aperture.
+        def thermal(match):
+            pad = match[0]
+            if 'thru_hole' in pad:
+                return pad.replace('(drill 0.3)', '(drill 0.2)') if '2.2)' in pad else ""
+            if '"F.Paste"' in pad:
+                return ""
+            assert '"F.Mask"' in pad and '(size 3 3)' in pad
+            return pad.replace('(size 3 3)', '(size 3.3 3.3)').replace(
+                '(layers "F.Mask")', '(layers "F.Mask" "F.Paste")')
+        txt = re.sub(r'(?ms)^\t\(pad (?:"" smd rect|"17" thru_hole circle).*?^\t\)\n',thermal,original)
+        assert txt.count('(drill 0.2)') == 6 and txt.count('"F.Paste"') == 17
+        (lib/(name+".kicad_mod")).write_text(txt.replace(f'(footprint "{origin}"',f'(footprint "{name}"',1))
+        continue
     if p["ref"] == "U15":
         # EVISUN B_S-3WR2 datasheet p. 4, top view. Pin 1 at the origin, no pins 3 or 5.
         x,y,r,b = -2.21,-.90,17.44,6.10

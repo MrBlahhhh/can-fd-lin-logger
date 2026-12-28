@@ -1,4 +1,4 @@
-"""Reproduce Rev G harness fault review from the saved KiCad pin assignments."""
+"""Reproduce Rev H harness fault review from the saved KiCad pin assignments."""
 from collections import Counter, defaultdict
 from itertools import chain, permutations, product
 from math import perm
@@ -13,13 +13,13 @@ CAN = tuple((f"CAN{i}_L", f"CAN{i}_H", "") for i in range(1, 4))
 PORTS = ((B, "", "", G), *CAN, ("LIN", ""))
 PINS = tuple(chain.from_iterable(PORTS))
 SIGNALS = {net for net in PINS if net and net not in (B, G)}
-HOST = {"USB_VBUS", "USB_GND", "USB_3V3", "USB_SW", "USB_GATE", "CC1", "CC2",
+HOST = {"USB_FEED", "USB_VBUS", "USB_GND", "USB_3V3", "USB_SW", "USB_GATE", "CC1", "CC2",
         "DP_PORT", "DM_PORT", "UD_M", "UD_P"}
 
 
 def read_board():
     board = k.LoadBoard(str(ROOT / "bus-logger.kicad_pcb"))
-    assert board.GetTitleBlock().GetRevision() == "G"
+    assert board.GetTitleBlock().GetRevision() == "H"
     parts = {p["ref"]: p for p in json.loads((ROOT / "design.json").read_text())["parts"]}
     nodes, nc, seen = defaultdict(set), set(), set()
     for fp in board.GetFootprints():
@@ -64,11 +64,11 @@ def read_board():
 
     assert parts["U3"]["mpn"] == "ESPS3-32E-N16R8"
     check("U3", G, "V3V3", "EN", "LIN_EN", "ACT_N", "LIN_RX", "B_MISO_CPU",
-          "B_MOSI", "B_SCK", "A_MOSI", "", "SD_DETECT", "USB_DM", "USB_DP",
-          "JTAG_SEL", "", "SD_D0", "SD_CLK_SRC", "SD_CMD", "TX_EN1", "TX_EN2",
-          "TX_EN3", "IRQ1_N", "CS1_N", "CS3_N", "", "BOOT_N", "", "", "",
+          "B_MOSI", "B_SCK", "A_MOSI", "", "TX_HEART", "USB_DM", "USB_DP",
+          "JTAG_SEL", "", "VEH_MON", "CS1_REQ", "CS3_REQ", "REQ1", "REQ2",
+          "REQ3", "IRQ1_N", "", "", "", "BOOT_N", "", "", "",
           "A_SCK", "A_MISO", "TWAI_TX", "TWAI_RX", "IRQ3_N", "", "",
-          "TX_EN_LIN", "LIN_TX", G, G)
+          "REQ_LIN", "LIN_TX", G, G)
     pull("R25", "JTAG_SEL", "V3V3", "10k")
     pull("R2", "EN", "V3V3", "10k")
     pull("R3", "BOOT_N", "V3V3", "10k")
@@ -76,8 +76,35 @@ def read_board():
     assert parts["C7"]["value"] == "1uF"
     check("SW1", "EN", G)
     check("SW2", "BOOT_N", G)
-    for i, net in enumerate(("SD_D2", "SD_D3", "SD_CMD", "SD_D0", "SD_D1", "SD_DETECT"), 11):
-        pull(f"R{i}", net, "V3V3", "10k")
+    veh = "VEH_OUT"
+    check("D12", P, veh)
+    check("D10", veh, G)
+    check("C14", veh, G)
+    check("C10", veh, G)
+    assert parts["D12"]["mpn"] == "S2M"
+    pull("R29", veh, "BLEED_MID", "1k")
+    pull("R30", "BLEED_MID", G, "1k")
+    pull("R31", veh, "VEH_SENSE", "180k")
+    pull("R32", "VEH_SENSE", G, "10k")
+    pull("R43","VEH_OK","VEH_MON","10k")
+    pull("R33", "VEH_OK", "V3V3", "10k")
+    for n, net in zip((34,35,36,37,38,40,41),
+                      ("REQ1","REQ2","REQ3","REQ_LIN","TX_HEART","CS1_REQ","CS3_REQ")):
+        pull(f"R{n}", net, G, "10k")
+    for n,c,i in ((39,26,1),(42,28,2)):
+        pull(f"R{n}", "V3V3", f"WD_RC{i}", "180k")
+        check(f"C{c}", f"WD_RC{i}", G)
+        assert parts[f"C{c}"]["value"] == "100nF"
+    check("U16","VEH_OK",G,"EN","","VEH_SENSE","V3V3")
+    check("U17","REQ1","TX_PERMIT","TX_EN1","REQ2","TX_PERMIT","TX_EN2",G,
+          "TX_EN3","REQ3","TX_PERMIT","TX_EN_LIN","REQ_LIN","TX_PERMIT","V3V3")
+    check("U18",G,"TX_HEART","VEH_OK","","TX_PERMIT","GND","WD_RC2",G,
+          "TX_HEART","WD_ARM","VEH_OK","","WD_ARM","GND","WD_RC1","V3V3")
+    check("U19","CS1_REQ",G,"CS3_REQ","CS3_N","V3V3","CS1_N")
+    assert nodes["TX_PERMIT"] == {("U18","5")} | {("U17", n) for n in ("2","5","10","13")}
+    assert nodes["VEH_OK"] == {("U16","1"),("U18","3"),("U18","11"),("R43","1"),("R33","1")}
+    assert [parts[f"U{i}"]["mpn"] for i in range(16,20)] == [
+        "TPS3808G01DBVR","74HC08D,653","74HC123D,653","74LVC2G04GW,125"]
 
     for i, port in enumerate(PORTS, 1):
         check(f"J{i}", *port)
@@ -100,7 +127,7 @@ def read_board():
             pull(f"R{i}01", f"CS{i}_N", "V3V3", "10k")
         assert parts[u]["pins"]["8"] == f"SILENT{i}"
     assert all(parts[f"D{i}"]["mpn"] == "PESD2CANFD24V-T" for i in range(5, 9))
-    check("U8", "LIN_RX", "LIN_EN", "", "LIN_TXD", G, "LIN", P, "")
+    check("U8", "LIN_RX", "LIN_EN", "", "LIN_TXD", G, "LIN", veh, "")
     assert parts["U8"]["mpn"] == "TLIN1029ADRQ1"
     gate("Q1", "TX_EN_LIN", "LIN_TX", "LIN_TXD")
     pull("R17", "LIN_RX", "V3V3")
@@ -115,7 +142,7 @@ def read_board():
     check("R406", "LIN_D", "LIN_BIAS")
     assert parts["R406"]["mpn"] == "1k 1% 2W 2512"
     assert "2512" in parts["R406"]["footprint"] and parts["R406"]["value"] == "1k"
-    check("D9", P, "", "LIN_D")
+    check("D9", veh, "", "LIN_D")
     assert parts["D9"]["mpn"] == "BAV70"
     assert nodes["LIN_D"] == {("D9", "3"), ("R406", "1")}
     assert nodes["LIN_BIAS"] == {("R406", "2"), ("JP4", "1")}
@@ -124,9 +151,9 @@ def read_board():
     check("F1", B, f)
     check("D2", f, G)
     check("C12", f, G)
-    check("D1", P, G)
+    check("D1", veh, G)
     check("U13", f, f, "EF_UV", "", "EF_OV", r, "", r, G, "", "EF_ILIM",
-          "EF_DVDT", "", "", P, P, r)
+          "EF_DVDT", "", "", veh, veh, r)
     assert parts["U13"]["mpn"] == "TPS26600PWPR"
     assert nodes[r] == {("U13", p) for p in ("6", "8", "17")} | {
         ("R21", "2"), ("R22", "2"), ("C13", "2")}
@@ -139,14 +166,16 @@ def read_board():
                A7="DM_PORT", B7="DM_PORT", A8="", B8="")
     assert parts["J6"]["pins"] == usb
     # Power crosses to the logger through U15 only, then forward through D11.
-    check("Q5", "USB_GATE", "USB_VBUS", "USB_SW")
+    check("JP5","USB_VBUS","USB_FEED")
+    check("Q5", "USB_GATE", "USB_FEED", "USB_SW")
+    assert nodes["USB_FEED"] == {("JP5","2"), ("Q5","2"), ("C21","2")}
     assert parts["U15"]["pins"] == {"1": "USB_SW", "2": "USB_GND", "4": G, "6": "VUSB_ISO"}
     check("D11", P, "VUSB_ISO")
     assert [parts[r]["mpn"] for r in ("Q5", "U15", "D11")] == ["AO3401A", "B0509S-3WR2", "B5819W SL"]
     assert nodes["USB_SW"] == {("Q5", "3"), ("C20", "1"), ("U15", "1")}
     assert nodes["VUSB_ISO"] == {("U15", "6"), ("C22", "1"), ("R27", "1"),
                                  ("R28", "1"), ("D11", "2")}
-    assert all(parts["J7"]["pins"][p] == G for p in ("6", "10", "SH"))
+    assert "J7" not in parts
     assert all(parts["U3"]["pins"][p] == G for p in ("1", "40", "41"))
     check("TP1", G)
     return parts["R406"]["mpn"]
@@ -195,23 +224,66 @@ def offsets():
     return count
 
 
+def check_interlock():
+    """Ideal 74HC123 table 3 edges. Inputs are sampled after propagation.
+
+    Times in milliseconds use illustrative K endpoints, no tolerance claim.
+    Check release with both possible heartbeat levels, missed supervision,
+    retriggering, the four independent gates and an asynchronous reset.
+    """
+    for width in (8.1, 9.9):
+        for initial in (False,True):
+            previous, cleared, arm_to, until = initial, True, -1, -1
+
+            def step(now, ok, heart, mask):
+                nonlocal previous, cleared, arm_to, until
+                if not ok:
+                    arm_to = until = -1
+                else:
+                    # A1=0, B1=heart. A reset release with B1 high
+                    # can trigger stage 1 but A2=heart then inhibits stage 2.
+                    if heart and (cleared or not previous):
+                        arm_to = now + width
+                    if previous and not heart and arm_to > now:
+                        until = now + width
+                previous, cleared = heart, not ok
+                return mask if until > now else 0
+
+            assert step(0,False,initial,15) == 0
+            assert step(20,True,initial,15) == 0
+            assert step(40,True,initial,15) == 0
+            assert step(41,True,False,15) == 0
+            for mask in range(16):
+                t = 43 + mask * 3
+                step(t,True,True,mask)
+                assert step(t+1.5,True,False,mask) == mask
+            assert step(92,True,True,15) == 15
+            assert step(100,True,True,15) == 0
+            assert step(110,True,False,15) == 0
+            assert step(112,True,True,15) == 0
+            assert step(113.5,True,False,15) == 15
+            assert step(114,False,False,15) == 0
+            assert step(115,False,True,15) == 0
+            assert step(135,True,True,15) == 0
+            # Retained-high release followed by a falling edge is a trigger.
+            assert step(136,True,False,15) == 15
+            assert step(147,True,False,15) == 0
+
+
 def reverse():
-    # With the four other plugs present/absent, absent and isolated-host
-    # USB must have the same result as long as there is no other return.
+    # A reverse-connected J1 leaves VEH_OUT low after discharge. In the
+    # alternate-power case the processor and CAN remain live behind D12.
     results = Counter()
-    for a, b, c, lin, usb, bias, bond in product((False, True), repeat=7):
-        if bond:
-            danger = "short"
-        elif lin and bias:
-            danger = "bias"
-        elif a or b or c or lin:
-            danger = "signals"
-        else:
-            danger = "alone"
-        results[usb, danger] += 1
-    assert all(results[True, d] == results[False, d] for d in
-               ("short", "bias", "signals", "alone"))
-    return {d: 2*results[False, d] for d in ("short", "bias", "signals", "alone")}
+    for a,b,c,lin,usb,bench,bias,bond in product((False,True), repeat=8):
+        logic_live = usb and bench
+        risk = ("short" if bond else "bias" if lin and bias else
+                "signals" if a or b or c or lin else "alone")
+        results[risk] += 1
+        if logic_live:
+            results["powered_" + risk] += 1
+    assert sum(results[r] for r in ("short","bias","signals","alone")) == 256
+    assert sum(results["powered_"+r] for r in ("short","bias","signals","alone")) == 64
+    return results
 
 
 def stresses():
@@ -227,6 +299,7 @@ def stresses():
 
 def report():
     resistor = read_board()
+    check_interlock()
     local, land, shifted, rev, hard = (
         local_permutations(), crossed(), offsets(), reverse(), stresses())
     labels = (B, G, "CAN", "LIN", "NC")
@@ -238,19 +311,23 @@ def report():
     stress = sum(n for (over, _), n in hard.items() if over)
     assert len(SIGNALS) == 7
     current = lambda v: f"{1000*v/990:.2f} mA, {v*v/990:.3f} W"
-    return f"""# Rev G wiring fault review
+    return f"""# Rev H wiring fault review
 
 **Arbitrary miswiring can still damage the board, wiring or another node.** J1.4 connects directly to logger ground. A positive lead there and any other conductive return to chassis form a short outside both F1 and U13. Fuse the positive feed at its source. Keep the enclosure, antenna hardware and the USB shell isolated from unintended returns. Leave JP4 open on a vehicle network. Check the [wire map](../HARNESS.md) and continuity before powering anything.
 
-This is a static review of the saved Rev G board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
+This is a static review of the saved Rev H board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
+
+## Transmit interlock
+
+The independent pad contract and [Nexperia table 3](https://assets.nexperia.com/documents/data-sheet/74HC_HCT123.pdf#page=5) edge simulation exercise both static heartbeat states on release, a 3 ms heartbeat, all 16 request masks, lost edges and asynchronous clear. A constant GPIO does not sustain TX_PERMIT. A high retained through reset followed by a falling edge can produce one window. Hold all requests low until an operator arms the intended channels. See [startup](STARTUP.md) for timing assumptions and failure cases.
 
 ## Reversed battery and alternate returns
 
-The input path is J1.1 → F1 → VBAT_FUSED → U13 → VIN_PROTECTED. The [TPS26600 data sheet, §§9.3.3 and 9.3.5](https://www.ti.com/lit/ds/symlink/tps2660.pdf) describes reverse blocking. RTN and its exposed pad must stay separate from GND. D2 is bidirectional and C12 is nonpolar on the fused side. This protects the downstream supply path when J1 is reversed. It cannot disconnect J1.4.
+The input path is J1.1 → F1 → VBAT_FUSED → U13 → VEH_OUT → D12 → VIN_PROTECTED. The [TPS26600 data sheet, §§9.3.3 and 9.3.5](https://www.ti.com/lit/ds/symlink/tps2660.pdf) describes reverse blocking. RTN and its exposed pad must stay separate from GND. D2 is bidirectional and C12 is nonpolar on the fused side. This protects the downstream supply path when J1 is reversed. It cannot disconnect J1.4.
 
 With +16 V accidentally on J1.4 and chassis on J1.1, logger GND rises to **+16 V relative to chassis** if there is no second hard return. A vehicle line at 0 to 16 V then presents −16 to 0 V to the logger. One line at 2.5 V appears at −13.5 V. The shift alone leaves a pair's differential voltage unchanged. A second independent −16 V source relative to chassis can instead put −32 V across a line protector, beyond its standoff.
 
-The {sum(rev.values())} cases below combine all connected/disconnected subsets of J2–J5, USB present or absent, JP4 open or closed and an extra chassis bond present or absent. Connected plugs use the intended wire order. Counts describe combinations, not failure rates.
+The 256 cases below combine all connected/disconnected subsets of J2–J5, USB present or absent, JP5 open or closed, JP4 open or closed and an extra chassis bond present or absent. Connected plugs use the intended wire order. In 64 cases USB and JP5 keep the logic and CAN powered. After discharge, U16 should clear both heartbeat stages and disable every transmitter. This truth-table screen assumes valid logic rails and a discharged VEH_OUT. It cannot establish leakage, delays, behavior during a ground shift or survival.
 
 | Highest-priority path with J1 reversed | Cases | Consequence |
 | --- | ---: | --- |
@@ -259,10 +336,10 @@ The {sum(rev.values())} cases below combine all connected/disconnected subsets o
 | Signal lines present, no external bias path or extra bond | {rev['signals']} | No dedicated signal-ground wire. Off-state transceiver currents, protection devices and remote nodes still couple the two systems. |
 | J2–J5 absent and no extra bond | {rev['alone']} | U13 should block the reversed input. USB should not complete the return, even while it powers the logger. |
 
-- **USB**. J6 ground contacts and shell are on USB_GND. Two components span USB and logger nets, the [ADuM3160](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf) for data and the isolated converter U15 for power. This checks logical separation only. Chassis contact between USB and the card cage, for example, defeats the separation. Normal cable reversal uses duplicated D+/D− contacts. Battery on USB contacts, a custom miswired cable or reversed VBUS is outside this protection.
-- **USB supply**. USB feeds VIN_PROTECTED through Q5, U15 and D11. U15 has no feedback or synchronous path from its output, so the logger can't drive VBUS. D11 blocks the vehicle rail from U15. U13 blocks the USB supply from J1. With J1 reversed at 16 V and USB connected, U13 sees about 25 V from output to input. That's inside its differential limit. Not bench tested.
-- **LIN while on USB**. The logger rail is about 8.6 V with J1 dead. Closing JP4 then puts that rail on the LIN wire through D9 and R406, at most about 9 mA. Leave JP4 open on a vehicle.
-- **Other returns**. J7 shield, card return, TP1, ESP32 ground and all four bus transceivers share GND. Treat the [external antenna connector](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661) outer conductor, coax and mounting nut as potential GND paths and measure the installed assembly. Isolate mounting hardware, casework and cable shields. A grounded probe can create the same fault. The PCB mounting holes have no assigned net. Neither exposed card contacts nor test points tolerate automotive supply miswiring by design.
+- **USB**. J6 ground contacts and shell are on USB_GND. Two components span USB and logger nets, the [ADuM3160](https://www.analog.com/media/en/technical-documentation/data-sheets/ADuM3160.pdf) for data and the isolated converter U15 for power. This checks logical separation only. Chassis contact between USB and logger GND, for example, defeats the separation. Normal cable reversal uses duplicated D+/D− contacts. Battery on USB contacts, a custom miswired cable or reversed VBUS is outside this protection.
+- **USB supply**. JP5 open disconnects Q5 from VBUS. Closing it connects the isolated supply to VIN_PROTECTED through D11. D12 blocks the forward path from this shared rail back to U13 even if the eFuse remains on. The [input screen](INPUT.md) covers stored charge and diode leakage. Test both connection orders, host turn-off and light-load handover with an isolated fixture.
+- **LIN**. U8 and JP4 take vehicle power before D12. Check injection via U8 signal pins when the processor is USB powered. Keep GPIO4 and all requests low, GPIO1 high impedance and JP4 open with J1 absent. There is no bench LIN supply from USB.
+- **Other returns**. TP1, ESP32 ground and all four bus transceivers share GND. Treat the [external antenna connector](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661) outer conductor, coax and mounting nut as potential GND paths and measure the installed assembly. Isolate mounting hardware, casework and cable shields. A grounded probe can create the same fault. The PCB mounting holes have no assigned net. Test points do not tolerate automotive supply miswiring by design.
 - **Absent J1.4**. An alternate return can carry operating current through an unintended cable or mounted part. Floating signal leakage can also shift the reference. No CAN or LIN port has a dedicated return. These ports require an existing shared vehicle reference through J1.4 and have no galvanic isolation from each other.
 
 ## Every detachable terminal
@@ -295,7 +372,7 @@ The [TJA1051, Tables 5 and 7](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf
 
 ### LIN bias and heat
 
-**JP4 open** breaks the external pull-up path. U8 retains its internal pull-up in normal and standby modes. **JP4 closed** connects VIN_PROTECTED → [D9](https://assets.nexperia.com/documents/data-sheet/BAV70.pdf) → R406 → LIN. R406 is specified as {resistor}. The numbers below bound only resistor current and heat with 990 Ω minimum, zero forward drop and fixed endpoint voltages. They exclude the on-chip driver, source transients and any stored charge.
+**JP4 open** breaks the external pull-up path. U8 retains its internal pull-up in normal and standby modes. **JP4 closed** connects VEH_OUT → [D9](https://assets.nexperia.com/documents/data-sheet/BAV70.pdf) → R406 → LIN. R406 is specified as {resistor}. The numbers below bound only resistor current and heat with 990 Ω minimum, zero forward drop and fixed endpoint voltages. They exclude the on-chip driver, source transients and any stored charge.
 
 | Assumption | External bias branch when closed |
 | --- | --- |
@@ -308,7 +385,7 @@ The opposing-source case needs more than 1 W of **derated** capability at the ac
 
 ### Remaining validation
 
-Inspect the assembled insulation and connector polarity with every harness disconnected. Check continuity to chassis, antenna, SD shell, mounting hardware and USB shell with the enclosure closed. Use isolated, current-limited dummy loads and instrumentation for subsequent bench characterization. Verify startup and off-state leakage, source fuse coordination, transceiver and resistor temperatures, alternate returns, repeat mating and recovery. Never perform fault injection on a vehicle, a host computer or a connected network. Exclude combinations beyond device limits from powered tests.
+Inspect the assembled insulation and connector polarity with every harness disconnected. Check continuity to chassis, antenna, mounting hardware and USB shell with the enclosure closed. Use isolated, current-limited dummy loads and instrumentation for subsequent bench characterization. Verify startup and off-state leakage, source fuse coordination, transceiver and resistor temperatures, alternate returns, repeat mating and recovery. Never perform fault injection on a vehicle, a host computer or a connected network. Exclude combinations beyond device limits from powered tests.
 """
 
 
@@ -319,4 +396,4 @@ if __name__ == "__main__":
     target = ROOT / "review" / "FAULTS.md"
     target.parent.mkdir(exist_ok=True)
     target.write_text(result)
-    print("Rev G fault screen passed topology checks. See review/FAULTS.md for limits.")
+    print("Rev H fault screen passed topology checks. See review/FAULTS.md for limits.")

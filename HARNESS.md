@@ -1,6 +1,6 @@
-# Rev G bus logger detachable plugs
+# Rev H bus logger detachable plugs
 
-Wire the five cable plugs once. To remove the logger, pull each **plug housing** straight out with the wires still clamped. The push buttons or screws release individual wires. **The wiring matches Rev F. Coming from Rev E or earlier, the 3.50 mm housings still fit but J2 through J5 no longer have grounds.** Remove and individually insulate any previous return wires at the logger. The old 5.08 mm plugs will not fit.
+Wire the five cable plugs once. To remove the logger, pull each **plug housing** straight out with the wires still clamped. The push buttons or screws release individual wires. **The wiring matches Rev F and G. Coming from Rev E or earlier, the 3.50 mm housings still fit but J2 through J5 no longer have grounds.** Remove and individually insulate any previous return wires at the logger. The old 5.08 mm plugs will not fit.
 
 Look down at the component side with the connector openings along the bottom edge facing you. **Pin 1 is on the left of each port.** Hold the loose plug in its mating orientation with the wire entries toward you. Looking into the loose plug's mating face reverses the order.
 
@@ -12,7 +12,7 @@ Look down at the component side with the connector openings along the bottom edg
 | J4 FD 3 · Classical or FD | CAN_L | CAN_H | NC | — |
 | J5 LIN | LIN | NC | — | — |
 
-Leave **every NC empty**. J1.4 is the only intended return. Use one switched, fused, surge-suppressed 12 V accessory source with a common negative reference to the vehicle networks. Do not bridge J1.4 to another ground at the board or connect unrelated ground domains. Keep the USB shell isolated from the logger, mounting hardware, antenna hardware, microSD shell and enclosure. A grounded scope, external antenna, shield or metal case can reintroduce a short around F1/U13 during a reversed-power fault. See the [fault matrix](review/FAULTS.md).
+Leave **every NC empty**. J1.4 is the only intended return. Use one switched, fused, surge-suppressed 12 V accessory source with a common negative reference to the vehicle networks. Do not bridge J1.4 to another ground at the board or connect unrelated ground domains. Keep the USB shell isolated from the logger, mounting hardware, antenna hardware, and enclosure. A grounded scope, external antenna, shield or metal case can reintroduce a short around F1/U13 during a reversed-power fault. See the [fault matrix](review/FAULTS.md).
 
 There is no local CAN termination. Existing vehicle taps normally have termination elsewhere. For an independent bench network, provide 120 Ω at each physical end of the trunk, outside the board. An accidental 16 V across an external 120 Ω resistor is over 2 W. Select a noninductive termination with appropriate fault rating and temperature derating, or disconnect it for fault tests. Keep JP4 open on the vehicle. Close it only for a LIN commander setup with no other commander pull-up.
 
@@ -32,7 +32,11 @@ The [cost review](review/COST.md) accounts for purchase increments. The four-way
 
 The board holes are 1.4 mm, which also fits the Phoenix MC 1,5 headers used on Rev D (1844236, 1844223 and 1844210) with their FMC 1,5 plugs. Use one maker's plug in the same maker's header. Mixing the two hasn't been checked.
 
-Check finger clearance, straight withdrawal and cable bends on a real sample with all five plugs fitted and the enclosure closed. In the vehicle the logger still needs a fused, surge-suppressed 12 V accessory feed. USB can run it on the bench or with the ignition off. USB power never comes out of J1.
+Check finger clearance, straight withdrawal and cable bends on a real sample with all five plugs fitted and the enclosure closed. In the vehicle the logger still needs a fused, surge-suppressed 12 V accessory feed. **JP5 ships open.** Leave it open for normal laptop data and power the logger through J1. To power the logic from a dedicated, adequately rated 5 V bench source, remove all power and fit a 2.54 mm shunt on JP5 (BENCH). Leave vehicle wiring disconnected. The USB converter has a 3 W ceiling. USB-only operation is intended to inhibit transmission and leave LIN unpowered. Check partial-power leakage on a bench fixture. Never bridge JP5 to logger ground or operate it live. D12 separates the USB-fed rail from the vehicle input. Allow for stored charge after disconnect and verify actual reverse current on a fixture before installing.
+
+## Standalone sensor bus
+
+The middle port J3 is Classical CAN. On a dedicated two-node cable to the pressure board, match its configured bitrate (normally 500 kbit/s), provide external termination at the logger end and verify termination at the other end. The other node needs an ACK. Begin silent, then deliberately enable the dedicated sensor profile with vehicle power valid, heartbeat active and J3 in normal mode. Keep the software TX queue empty. Hardware ACK and error signaling are possible in this mode. Do not apply that profile to an unknown vehicle network. See [startup](review/STARTUP.md).
 
 ## Wiring and removal
 

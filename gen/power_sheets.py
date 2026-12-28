@@ -4,7 +4,7 @@
 def power_sheets(Sheet):
     s = Sheet('input', 1, 'Protect the 12 V input', 610,
               'Feed J1 from a fused, surge-suppressed 9–16 V accessory circuit and leave pins 2 and 3 empty. '
-              'U13 disconnects the load outside its voltage window, with R22 setting the current limit and C13 controlling the startup ramp.')
+              'U13 protects VEH_OUT. D12 isolates that node from USB power at TP2. R29 and R30 discharge the vehicle sense rail.')
 
     # Keep the complete high-side path on one line, with the clamps on their
     # respective sides of the disconnect. The two sets of GND symbols are common.
@@ -33,19 +33,32 @@ def power_sheets(Sheet):
     s.w('GND', (267, 302), (267, 320))
     s.gnd(267, 320)
 
-    s.w('VIN_PROTECTED', (792, 135), (1110, 135))
+    s.w('VEH_OUT', (792, 135), (1022, 135))
+    s.w('VEH_OUT', (904, 135), (904, 80))
+    s.dot('VEH_OUT', 904, 135)
+    s.rail('VEH_OUT', 904, 80)
+    s.two('D12', 1052, 135, 'l')
+    s.w('VIN_PROTECTED', (1082, 135), (1110, 135))
     s.w('VIN_PROTECTED', (1110, 135), (1110, 80))
     s.rail('VIN_PROTECTED', 1110, 80)
-    for ref, x in [('D1', 838), ('D10', 917), ('C14', 1019), ('C15', 1110)]:
+    for ref, x in [('D1', 824), ('D10', 904), ('C14', 994), ('C15', 1110)]:
+        net = 'VIN_PROTECTED' if ref == 'C15' else 'VEH_OUT'
         s.two(ref, x, 201, 'v')
-        s.w('VIN_PROTECTED', (x, 135), (x, 171))
-        s.dot('VIN_PROTECTED', x, 135)
+        s.w(net, (x, 135), (x, 171))
+        if x != 904:
+            s.dot(net, x, 135)
         s.w('GND', (x, 231), (x, 266))
-    s.w('GND', (838, 266), (1110, 266))
-    for x in (917, 964, 1019):
+    s.w('GND', (824, 266), (1110, 266))
+    for x in (904, 954, 994):
         s.dot('GND', x, 266)
-    s.w('GND', (964, 266), (964, 280))
-    s.gnd(964, 280)
+    s.w('GND', (954, 266), (954, 280))
+    s.gnd(954, 280)
+
+    s.rail('VEH_OUT', 1128, 361)
+    s.two('R29', 1128, 391)
+    s.w('BLEED_MID', (1128, 421), (1128, 464))
+    s.two('R30', 1128, 494)
+    s.gnd(1128, 524)
 
     # Draw the entire threshold ladder and its local return. Pin 9 alone
     # connects directly to system ground. The exposed pad belongs to EF_RTN.
@@ -81,7 +94,7 @@ def power_sheets(Sheet):
     s.t('note', 744, 568, 'Keep this local return separate from system ground.', 'middle')
 
     rails = Sheet('rails', 2, 'Generate 5 V and 3.3 V', 615,
-                  'Both converters draw from the same protected input at TP2, so the input current limit applies to their combined load. '
+                  'Both converters draw from the protected rail at TP2. D12 feeds it from J1 and D11 feeds it from U15 when JP5 is fitted. '
                   'Use TP1 as the ground reference when checking TP2, TP3 and TP4.')
     _draw_rails(rails)
     return [s, rails]
@@ -123,7 +136,7 @@ def _draw_rails(s):
     s.t('sub', 805, 164, '5 V  ·  1 A converter', 'start')
     s.t('note', 805, 190, 'CAN transceiver supplies on U5, U6 and U7', 'start')
     s.t('sub', 805, 444, '3.3 V  ·  2 A converter', 'start')
-    s.t('note', 805, 470, 'ESP32, microSD, CAN and LIN logic', 'start')
+    s.t('note', 805, 470, 'ESP32, interlock and bus logic', 'start')
     s.two('R1', 1080, 442, 'v')
     s.two('D3', 1080, 526, 'u', label=(1112, 523, 'start'))
     s.w('V3V3', (1080, 390), (1080, 412))

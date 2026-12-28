@@ -1,0 +1,17 @@
+# Keep Linux build scripts executable from Windows exports and preserve the
+# reviewed PCB digest, generated reports and assembly archive inputs.
+*.sh text eol=lf
+*.kicad_pcb text eol=lf
+*.kicad_sch text eol=lf
+*.kicad_sym text eol=lf
+*.kicad_mod text eol=lf
+*.ses text eol=lf
+design.json text eol=lf
+fp-lib-table text eol=lf
+review/*.csv text eol=lf
+review/*.md text eol=lf
+review/*.html text eol=lf
+review/*.json text eol=lf
+*.pdf binary
+*.png binary
+*.zip binary

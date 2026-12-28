@@ -1,5 +1,7 @@
 # Rev G CAN FD and LIN logger validation
 
+**Historical evidence.** Use the pinned Rev G commit below when following code references or replaying these scripts. The current [Rev H checks](../VALIDATION.md) use different hardware and generators.
+
 27 December 2026 · [Reviewed hardware and manufacturing files](https://github.com/MrBlahhhh/can-fd-lin-logger/tree/d2948412595bce38c9d3246c414e46b62b821c71) · public main at d294841
 
 **Decision — hold the assembly order.** The board has the intended architecture and can be reproduced. The new USB supply creates unresolved vehicle-feed, host-current and powered-wiring faults. Resolve those before treating the design as suitable for general laptop or vehicle use. No hardware measurements, firmware tests or orders were made.

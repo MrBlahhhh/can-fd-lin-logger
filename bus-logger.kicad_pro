@@ -127,6 +127,10 @@
       },
       {
         "netclass": "Input",
+        "pattern": "VEH_OUT"
+      },
+      {
+        "netclass": "Input",
         "pattern": "VIN_PROTECTED"
       },
       {

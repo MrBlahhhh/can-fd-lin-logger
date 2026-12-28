@@ -70,7 +70,7 @@
       "y": 41.8,
       "rotation": -90,
       "pins": {
-        "1": "VIN_PROTECTED",
+        "1": "VEH_OUT",
         "2": "GND"
       },
       "names": {
@@ -90,7 +90,7 @@
       "y": 31.8,
       "rotation": 180,
       "pins": {
-        "1": "VIN_PROTECTED",
+        "1": "VEH_OUT",
         "2": "GND"
       },
       "names": {
@@ -105,7 +105,7 @@
       "source": "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3x3mm_ThermalVias",
       "ref": "U13",
       "value": "TPS26600",
-      "footprint": "Package_SO:HTSSOP-16-1EP_4.4x5mm_P0.65mm_EP3.4x5mm_Mask3x3mm_ThermalVias",
+      "footprint": "LoggerEdge:TPS26600_PWP16",
       "x": 23,
       "y": 37,
       "rotation": 90,
@@ -124,8 +124,8 @@
         "12": "EF_DVDT",
         "13": "",
         "14": "",
-        "15": "VIN_PROTECTED",
-        "16": "VIN_PROTECTED",
+        "15": "VEH_OUT",
+        "16": "VEH_OUT",
         "17": "EF_RTN"
       },
       "names": {
@@ -194,11 +194,65 @@
       "y": 33.7,
       "rotation": 90,
       "pins": {
-        "1": "VIN_PROTECTED",
+        "1": "VEH_OUT",
         "2": "GND"
       },
       "names": {},
       "mpn": "1uF X5R 50V",
+      "group": "Power",
+      "dnp": false
+    },
+    {
+      "source": "Diode_SMD:D_SMA",
+      "ref": "D12",
+      "value": "S2M",
+      "footprint": "Diode_SMD:D_SMA",
+      "x": 6.6,
+      "y": 31.15,
+      "rotation": -90,
+      "pins": {
+        "1": "VIN_PROTECTED",
+        "2": "VEH_OUT"
+      },
+      "names": {
+        "1": "K",
+        "2": "A"
+      },
+      "mpn": "S2M",
+      "group": "Power",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_1206_3216Metric",
+      "ref": "R29",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_1206_3216Metric",
+      "x": 17.7,
+      "y": 28.1,
+      "rotation": 0,
+      "pins": {
+        "1": "VEH_OUT",
+        "2": "BLEED_MID"
+      },
+      "names": {},
+      "mpn": "1k 1% 1206",
+      "group": "Power",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_1206_3216Metric",
+      "ref": "R30",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_1206_3216Metric",
+      "x": 23,
+      "y": 28.1,
+      "rotation": 0,
+      "pins": {
+        "1": "BLEED_MID",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "1k 1% 1206",
       "group": "Power",
       "dnp": false
     },
@@ -356,7 +410,7 @@
       "ref": "C2",
       "value": "22uF",
       "footprint": "Capacitor_SMD:C_1206_3216Metric",
-      "x": 24,
+      "x": 24.0,
       "y": 23,
       "rotation": -90,
       "pins": {
@@ -390,7 +444,7 @@
       "ref": "C4",
       "value": "22uF",
       "footprint": "Capacitor_SMD:C_1206_3216Metric",
-      "x": 26,
+      "x": 23.45,
       "y": 10,
       "rotation": -90,
       "pins": {
@@ -523,20 +577,20 @@
         "9": "B_SCK",
         "10": "A_MOSI",
         "11": "",
-        "12": "SD_DETECT",
+        "12": "TX_HEART",
         "13": "USB_DM",
         "14": "USB_DP",
         "15": "JTAG_SEL",
         "16": "",
-        "17": "SD_D0",
-        "18": "SD_CLK_SRC",
-        "19": "SD_CMD",
-        "20": "TX_EN1",
-        "21": "TX_EN2",
-        "22": "TX_EN3",
+        "17": "VEH_MON",
+        "18": "CS1_REQ",
+        "19": "CS3_REQ",
+        "20": "REQ1",
+        "21": "REQ2",
+        "22": "REQ3",
         "23": "IRQ1_N",
-        "24": "CS1_N",
-        "25": "CS3_N",
+        "24": "",
+        "25": "",
         "26": "",
         "27": "BOOT_N",
         "28": "",
@@ -549,7 +603,7 @@
         "35": "IRQ3_N",
         "36": "",
         "37": "",
-        "38": "TX_EN_LIN",
+        "38": "REQ_LIN",
         "39": "LIN_TX",
         "40": "GND",
         "41": "GND"
@@ -620,23 +674,6 @@
     },
     {
       "source": "Resistor_SMD:R_0603_1608Metric",
-      "ref": "R24",
-      "value": "33",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 43.1,
-      "y": 22.925,
-      "rotation": 180,
-      "pins": {
-        "1": "SD_CLK_SRC",
-        "2": "SD_CLK"
-      },
-      "names": {},
-      "mpn": "33 1% 0603",
-      "group": "Core",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_0603_1608Metric",
       "ref": "R25",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
@@ -692,7 +729,7 @@
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "x": 72.5,
-      "y": 24.2,
+      "y": 24.93,
       "rotation": 0,
       "pins": {
         "1": "EN",
@@ -709,7 +746,7 @@
       "value": "1uF",
       "footprint": "Capacitor_SMD:C_0603_1608Metric",
       "x": 69,
-      "y": 24.2,
+      "y": 24.93,
       "rotation": 180,
       "pins": {
         "1": "EN",
@@ -782,8 +819,8 @@
       "ref": "R4",
       "value": "220",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 69,
-      "y": 22.3,
+      "x": 19.9,
+      "y": 5.8,
       "rotation": 0,
       "pins": {
         "1": "V3V3",
@@ -799,8 +836,8 @@
       "ref": "D4",
       "value": "LOG",
       "footprint": "LED_SMD:LED_0805_2012Metric",
-      "x": 73,
-      "y": 22.3,
+      "x": 22.5,
+      "y": 2.6,
       "rotation": 180,
       "pins": {
         "1": "ACT_N",
@@ -1111,6 +1148,26 @@
       "dnp": false
     },
     {
+      "source": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "ref": "JP5",
+      "value": "USB BENCH",
+      "footprint": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+      "x": 72.45,
+      "y": 21.68,
+      "rotation": 90,
+      "pins": {
+        "1": "USB_VBUS",
+        "2": "USB_FEED"
+      },
+      "names": {
+        "1": "VBUS",
+        "2": "FEED"
+      },
+      "mpn": "2.54mm 1x02 header (ship open)",
+      "group": "Core",
+      "dnp": false
+    },
+    {
       "source": "Package_TO_SOT_SMD:SOT-23",
       "ref": "Q5",
       "value": "AO3401A",
@@ -1120,7 +1177,7 @@
       "rotation": 90,
       "pins": {
         "1": "USB_GATE",
-        "2": "USB_VBUS",
+        "2": "USB_FEED",
         "3": "USB_SW"
       },
       "names": {
@@ -1142,7 +1199,7 @@
       "rotation": 0,
       "pins": {
         "1": "USB_GATE",
-        "2": "USB_VBUS"
+        "2": "USB_FEED"
       },
       "names": {},
       "mpn": "1uF X5R 50V",
@@ -1279,151 +1336,466 @@
       "dnp": false
     },
     {
-      "source": "Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5",
-      "ref": "J7",
-      "value": "microSD",
-      "footprint": "Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5",
-      "x": 35.22,
-      "y": 9.7,
-      "rotation": 180,
-      "pins": {
-        "1": "SD_D2",
-        "2": "SD_D3",
-        "3": "SD_CMD",
-        "4": "V3V3",
-        "5": "SD_CLK",
-        "6": "GND",
-        "7": "SD_D0",
-        "8": "SD_D1",
-        "9": "SD_DETECT",
-        "10": "GND",
-        "SH": "GND"
-      },
-      "names": {
-        "1": "DAT2",
-        "2": "DAT3",
-        "3": "CMD",
-        "4": "VDD",
-        "5": "CLK",
-        "6": "GND",
-        "7": "DAT0",
-        "8": "DAT1",
-        "9": "CD",
-        "10": "COMMON"
-      },
-      "mpn": "DM3AT-SF-PEJM5",
-      "group": "Storage",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_0603_1608Metric",
-      "ref": "R11",
-      "value": "10k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 28,
-      "y": 20.9,
-      "rotation": -90,
-      "pins": {
-        "1": "SD_D2",
-        "2": "V3V3"
-      },
-      "names": {},
-      "mpn": "10k 1% 0603",
-      "group": "Storage",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_0603_1608Metric",
-      "ref": "R12",
-      "value": "10k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 30,
-      "y": 20.9,
-      "rotation": -90,
-      "pins": {
-        "1": "SD_D3",
-        "2": "V3V3"
-      },
-      "names": {},
-      "mpn": "10k 1% 0603",
-      "group": "Storage",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_0603_1608Metric",
-      "ref": "R13",
-      "value": "10k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 33.82,
-      "y": 19.45,
-      "rotation": 180,
-      "pins": {
-        "1": "SD_CMD",
-        "2": "V3V3"
-      },
-      "names": {},
-      "mpn": "10k 1% 0603",
-      "group": "Storage",
-      "dnp": false
-    },
-    {
-      "source": "Resistor_SMD:R_0603_1608Metric",
-      "ref": "R14",
-      "value": "10k",
-      "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 43.9,
-      "y": 20.15,
+      "source": "Package_TO_SOT_SMD:SOT-23-6",
+      "ref": "U16",
+      "value": "TPS3808G01",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+      "x": 25.6,
+      "y": 17.85,
       "rotation": 0,
       "pins": {
-        "1": "SD_D0",
-        "2": "V3V3"
+        "1": "VEH_OK",
+        "2": "GND",
+        "3": "EN",
+        "4": "",
+        "5": "VEH_SENSE",
+        "6": "V3V3"
       },
-      "names": {},
-      "mpn": "10k 1% 0603",
-      "group": "Storage",
+      "names": {
+        "1": "RESET_N",
+        "2": "GND",
+        "3": "MR_N",
+        "4": "CT",
+        "5": "SENSE",
+        "6": "VDD"
+      },
+      "mpn": "TPS3808G01DBVR",
+      "group": "Interlock",
       "dnp": false
     },
     {
       "source": "Resistor_SMD:R_0603_1608Metric",
-      "ref": "R15",
-      "value": "10k",
+      "ref": "R31",
+      "value": "180k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 31.92,
-      "y": 21.9,
-      "rotation": -90,
+      "x": 27.65,
+      "y": 20.65,
+      "rotation": 180,
       "pins": {
-        "1": "SD_D1",
-        "2": "V3V3"
+        "1": "VEH_OUT",
+        "2": "VEH_SENSE"
       },
       "names": {},
-      "mpn": "10k 1% 0603",
-      "group": "Storage",
+      "mpn": "180k 1% 0603",
+      "group": "Interlock",
       "dnp": false
     },
     {
       "source": "Resistor_SMD:R_0603_1608Metric",
-      "ref": "R16",
+      "ref": "R32",
       "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
-      "x": 33.55,
-      "y": 21.9,
-      "rotation": -90,
+      "x": 29.25,
+      "y": 18.0,
+      "rotation": 0,
       "pins": {
-        "1": "SD_DETECT",
+        "1": "VEH_SENSE",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R33",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 24,
+      "y": 14.5,
+      "rotation": 0,
+      "pins": {
+        "1": "VEH_OK",
         "2": "V3V3"
       },
       "names": {},
       "mpn": "10k 1% 0603",
-      "group": "Storage",
+      "group": "Interlock",
       "dnp": false
     },
     {
       "source": "Capacitor_SMD:C_0603_1608Metric",
-      "ref": "C8",
+      "ref": "C23",
       "value": "100nF",
       "footprint": "Capacitor_SMD:C_0603_1608Metric",
-      "x": 44.4,
-      "y": 17.5,
+      "x": 27.6,
+      "y": 15.15,
+      "rotation": 0,
+      "pins": {
+        "1": "V3V3",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "100nF X7R 50V",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R43",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 41.25,
+      "y": 12.52,
+      "rotation": 0,
+      "pins": {
+        "1": "VEH_OK",
+        "2": "VEH_MON"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+      "ref": "U17",
+      "value": "74HC08",
+      "footprint": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+      "x": 36.75,
+      "y": 18.35,
+      "rotation": 0,
+      "pins": {
+        "1": "REQ1",
+        "2": "TX_PERMIT",
+        "3": "TX_EN1",
+        "4": "REQ2",
+        "5": "TX_PERMIT",
+        "6": "TX_EN2",
+        "7": "GND",
+        "8": "TX_EN3",
+        "9": "REQ3",
+        "10": "TX_PERMIT",
+        "11": "TX_EN_LIN",
+        "12": "REQ_LIN",
+        "13": "TX_PERMIT",
+        "14": "V3V3"
+      },
+      "names": {
+        "1": "1A",
+        "2": "1B",
+        "3": "1Y",
+        "4": "2A",
+        "5": "2B",
+        "6": "2Y",
+        "7": "GND",
+        "8": "3Y",
+        "9": "3A",
+        "10": "3B",
+        "11": "4Y",
+        "12": "4A",
+        "13": "4B",
+        "14": "VCC"
+      },
+      "mpn": "74HC08D,653",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C24",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 42.1,
+      "y": 15.25,
+      "rotation": -90,
+      "pins": {
+        "1": "V3V3",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "100nF X7R 50V",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R34",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 31.95,
+      "y": 14.7,
+      "rotation": 90,
+      "pins": {
+        "1": "REQ1",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R35",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 31.95,
+      "y": 19.9,
+      "rotation": 90,
+      "pins": {
+        "1": "REQ2",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R36",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 42.15,
+      "y": 21.85,
+      "rotation": 90,
+      "pins": {
+        "1": "REQ3",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R37",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 42.15,
+      "y": 18.5,
+      "rotation": 90,
+      "pins": {
+        "1": "REQ_LIN",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R38",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 24.0,
+      "y": 5.9,
+      "rotation": 90,
+      "pins": {
+        "1": "TX_HEART",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+      "ref": "U18",
+      "value": "74HC123",
+      "footprint": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+      "x": 30.8,
+      "y": 6.85,
+      "rotation": 0,
+      "pins": {
+        "1": "GND",
+        "2": "TX_HEART",
+        "3": "VEH_OK",
+        "4": "",
+        "5": "TX_PERMIT",
+        "6": "GND",
+        "7": "WD_RC2",
+        "8": "GND",
+        "9": "TX_HEART",
+        "10": "WD_ARM",
+        "11": "VEH_OK",
+        "12": "",
+        "13": "WD_ARM",
+        "14": "GND",
+        "15": "WD_RC1",
+        "16": "V3V3"
+      },
+      "names": {
+        "1": "1A",
+        "2": "1B",
+        "3": "1RD",
+        "4": "1QN",
+        "5": "2Q",
+        "6": "2C",
+        "7": "2RC",
+        "8": "GND",
+        "9": "2A",
+        "10": "2B",
+        "11": "2RD",
+        "12": "2QN",
+        "13": "1Q",
+        "14": "1C",
+        "15": "1RC",
+        "16": "VCC"
+      },
+      "mpn": "74HC123D,653",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C25",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 36.4,
+      "y": 1.55,
+      "rotation": 0,
+      "pins": {
+        "1": "V3V3",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "100nF X7R 50V",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R39",
+      "value": "180k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 38.2,
+      "y": 4.6,
+      "rotation": 180,
+      "pins": {
+        "1": "V3V3",
+        "2": "WD_RC1"
+      },
+      "names": {},
+      "mpn": "180k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C26",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 35.8,
+      "y": 4.32,
+      "rotation": -90,
+      "pins": {
+        "1": "WD_RC1",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "100nF X7R 50V",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R42",
+      "value": "180k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 27.6,
+      "y": 13.1,
+      "rotation": 0,
+      "pins": {
+        "1": "V3V3",
+        "2": "WD_RC2"
+      },
+      "names": {},
+      "mpn": "180k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C28",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 25.85,
+      "y": 9.4,
+      "rotation": 90,
+      "pins": {
+        "1": "WD_RC2",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "100nF X7R 50V",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+      "ref": "U19",
+      "value": "74LVC2G04",
+      "footprint": "Package_TO_SOT_SMD:SOT-363_SC-70-6",
+      "x": 39.8,
+      "y": 9.9,
+      "rotation": 0,
+      "pins": {
+        "1": "CS1_REQ",
+        "2": "GND",
+        "3": "CS3_REQ",
+        "4": "CS3_N",
+        "5": "V3V3",
+        "6": "CS1_N"
+      },
+      "names": {
+        "1": "1A",
+        "2": "GND",
+        "3": "2A",
+        "4": "2Y",
+        "5": "VCC",
+        "6": "1Y"
+      },
+      "mpn": "74LVC2G04GW,125",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R40",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 37.1,
+      "y": 8.2,
+      "rotation": 180,
+      "pins": {
+        "1": "CS1_REQ",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Resistor_SMD:R_0603_1608Metric",
+      "ref": "R41",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 36.85,
+      "y": 12.1,
+      "rotation": 180,
+      "pins": {
+        "1": "CS3_REQ",
+        "2": "GND"
+      },
+      "names": {},
+      "mpn": "10k 1% 0603",
+      "group": "Interlock",
+      "dnp": false
+    },
+    {
+      "source": "Capacitor_SMD:C_0603_1608Metric",
+      "ref": "C27",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 42.45,
+      "y": 9.9,
       "rotation": 90,
       "pins": {
         "1": "V3V3",
@@ -1431,24 +1803,7 @@
       },
       "names": {},
       "mpn": "100nF X7R 50V",
-      "group": "Storage",
-      "dnp": false
-    },
-    {
-      "source": "Capacitor_SMD:C_0805_2012Metric",
-      "ref": "C9",
-      "value": "10uF",
-      "footprint": "Capacitor_SMD:C_0805_2012Metric",
-      "x": 25.35,
-      "y": 15.8,
-      "rotation": 0,
-      "pins": {
-        "1": "V3V3",
-        "2": "GND"
-      },
-      "names": {},
-      "mpn": "10uF X5R 25V",
-      "group": "Storage",
+      "group": "Interlock",
       "dnp": false
     },
     {
@@ -2392,7 +2747,7 @@
         "4": "LIN_TXD",
         "5": "GND",
         "6": "LIN",
-        "7": "VIN_PROTECTED",
+        "7": "VEH_OUT",
         "8": ""
       },
       "names": {
@@ -2452,7 +2807,7 @@
       "y": 45.5,
       "rotation": 90,
       "pins": {
-        "1": "VIN_PROTECTED",
+        "1": "VEH_OUT",
         "2": "GND"
       },
       "names": {},
@@ -2584,7 +2939,7 @@
       "y": 38,
       "rotation": 0,
       "pins": {
-        "1": "VIN_PROTECTED",
+        "1": "VEH_OUT",
         "2": "",
         "3": "LIN_D"
       },

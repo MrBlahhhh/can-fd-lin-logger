@@ -1,0 +1,82 @@
+10.0.8
+271c6d017ec360bb92434104fdc53ceb9593c71c720604630a26ae93daf22887  bus-logger.kicad_pcb
+ad04f442f977f2fe7769164864479aff420f2c9c59fcdcc9bd8c94060c6c52f2  gen/rev-h.ses
+84c7ff893d627e334681f219268662db7a5e00e838a2c09a0c87355642b64c74  release/Rev-H/rev-h-fit-U3-C15-yourself.zip
+ab168fb5818b0a56a752cd74adec9d5eb7e59f86a805a29bfd240b14e56287d4  release/Rev-H/rev-h-full.zip
+Found 0 violations
+Saved ERC Report to .build/erc.txt
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to .build/drc.txt
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to .build/drc--refill-zones.txt
+USB D+/D− (mm) {'J6 A': (23.66828593143547, 23.66829392642822), 'J6 B': (20.278600506486242, 20.278293926428223), 'U3': (19.55396796259651, 19.554258996972656)}
+Verified 144 components, 476 pins, one-way isolated USB supply, two independent SPI buses, native TWAI, silent-by-default CAN, gated LIN, bypass returns and CAN/USB layers.
+Header body gaps (mm) [5.25, 4.6, 4.6, 1.55]
+Ground samples 3595 missing {}
+Rev H fault screen passed topology checks. See review/FAULTS.md for limits.
+Checked 11 function drawings against design.json and KiCad, 144 parts, 476 pins (36 NC), 91 named nets with wire and port continuity.
+Reproduced all 1223 track segments and vias.
+ERC report (2026-12-28T00:07:32, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+
+ ** ERC messages: 0  Errors 0  Warnings 0
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters
+** Drc report for bus-logger.kicad_pcb **
+** Created on 2026-12-28T00:07:34 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **
+** Drc report for bus-logger.kicad_pcb **
+** Created on 2026-12-28T00:07:36 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **
+Web widths [4.85, 4.2, 4.2, 1.15]
+5 matched, 20 cross-port and 25 inverted blocked/accepted as intended; 4.10 mm nose stand-off when leading key hits panel.
+Seven STL meshes have closed, paired edges.
+Rev H host tests passed: gating, timebase wrap, stream loss accounting, MCP2518FD READ_CRC
+rev-h-full verified with 49 codes, 140 placements, 454 paste flashes
+rev-h-fit-U3-C15-yourself verified with 47 codes, 138 placements, 403 paste flashes
+Shared copper, mask, silk, outline and drills match. U13 print and 51 omissions checked.
+rev-h-full verified with 49 codes, 140 placements, 454 paste flashes
+rev-h-fit-U3-C15-yourself verified with 47 codes, 138 placements, 403 paste flashes
+Shared copper, mask, silk, outline and drills match. U13 print and 51 omissions checked.
+rev-h-full.zip matches freshly plotted manufacturing data and notes.
+rev-h-fit-U3-C15-yourself.zip matches freshly plotted manufacturing data and notes.

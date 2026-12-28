@@ -54,14 +54,13 @@ def connect(B,FPS,NETS,track,skip=()):
                 for a in [0,math.pi,math.pi/2,-math.pi/2]+[ang+math.radians(da) for da in [0,45,-45,90,-90,135,-135,180]]:
                     a=a;v=(round(pos[0]+dist*math.cos(a),3),round(pos[1]+dist*math.sin(a),3))
                     if not (.65<=v[0]<=BOARD_W-1.4 and .65<=v[1]<=BOARD_H-1.4):continue
-                    if 27.65<v[0]<42.92 and 0<v[1]<16.6:continue
                     blocked=False
                     for q,box in pads:
                         if (min(pos[0],v[0])>box[0]+box[2]+1 or max(pos[0],v[0])<box[0]-1 or
                             min(pos[1],v[1])>box[1]+box[3]+1 or max(pos[1],v[1])<box[1]-1):continue
                         # A via cannot sit in any exposed component land, even
                         # on its own net. Thermal vias belong to the library.
-                        margin=.72 if q.GetNetname() in ['VIN_PROTECTED','VBAT_IN','VBAT_FUSED'] else .52
+                        margin=.72 if q.GetNetname() in ['VIN_PROTECTED','VEH_OUT','VBAT_IN','VBAT_FUSED'] else .52
                         if recthit(v,v,box,margin):blocked=True;break
                         if q.GetNetname()!=net and q.IsOnLayer(layer) and recthit(pos,v,box,margin-(.215 if ref=='J6' else .19)):blocked=True;break
                     if blocked:continue
@@ -70,7 +69,7 @@ def connect(B,FPS,NETS,track,skip=()):
                         if math.dist(v,ob)<(.62 if onet==net else .86):blocked=True;break
                         if onet==net:continue
                         # a locked 1 mm 12 V run needs 0.5 + 0.3 + 0.4 mm from a via's centre.
-                        if dseg(v,oa,ob)<(1.25 if onet in ('VIN_PROTECTED','VBAT_IN','VBAT_FUSED') else .7) or (olayer==layer and sd(pos,v,oa,ob)<.46):blocked=True;break
+                        if dseg(v,oa,ob)<(1.25 if onet in ('VIN_PROTECTED','VEH_OUT','VBAT_IN','VBAT_FUSED') else .7) or (olayer==layer and sd(pos,v,oa,ob)<.46):blocked=True;break
                     if blocked:continue
                     best=v;break
                 if best:break

@@ -7,9 +7,10 @@ def geometry(filename):
     pcb = k.LoadBoard(filename)
     shapes = []
     for track in pcb.GetTracks():
-        drill = track.GetDrillValue() if isinstance(track, k.PCB_VIA) else 0
+        via = isinstance(track, k.PCB_VIA)
+        drill = track.GetDrillValue() if via else 0
         a,b = sorted((tuple(track.GetStart()),tuple(track.GetEnd())))
-        shapes.append((track.GetNetname(),track.GetLayer(),a,b,track.GetWidth(k.F_Cu) if drill else track.GetWidth(),drill))
+        shapes.append((track.GetNetname(),track.GetLayer(),a,b,track.GetWidth(k.F_Cu) if via else track.GetWidth(),drill))
     return sorted(shapes)
 
 

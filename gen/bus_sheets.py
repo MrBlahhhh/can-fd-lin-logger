@@ -15,21 +15,20 @@ def silent(s, n, y):
     s.ic(f"Q{n+1}", 345, y-36, 130, 70,
          [("l",36,1,"G"), ("b",65,2,"S"), ("r",36,3,"D")], label=(410,y-16))
     s.gnd(410,y+54)
-    if n == 2:
-        s.w(enable, (165,y), (275,y))
-        s.t("net",214,y-9,enable)
-    else:
-        s.tag(enable, 275, y, "l")
+    s.tag(enable, 275, y, "l")
     s.w(enable, (275,y), (325,y))
     s.w(enable, (303,y), (303,y+37), (289,y+37))
     s.dot(enable,303,y)
-    s.two(f"R{n}07",259,y+37,"l",label=(249,y+59,"middle"))
-    s.gnd(229,y+37)
+    s.two(f"R{n}07",259,y+37,"l",label=(267,y+57,"middle"))
+    s.w("GND", (229, y+37), (204, y+37))
+    s.gnd(204,y+37)
     s.w(net, (495,y), (584,y))
-    s.dot(net,530,y)
-    s.w(net, (530,y), (530,y-10))
-    s.two(f"R{n}03",530,y-40,"u",label=(511,y-43,"end"))
-    s.rail("V3V3",530,y-70)
+    s.dot(net,549,y)
+    s.w(net, (549,y), (549,y-12))
+    s.two(f"R{n}03",549,y-42,"u",label=(533,y-45,"end"))
+    s.w("V3V3", (549,y-72), (549,y-112))
+    s.crossover(549, y-79)
+    s.rail("V3V3",549,y-112)
 
 
 def tx_pullup(s, ref, net, x, y, label=None):
@@ -52,8 +51,8 @@ def lin_gate(s, y):
     s.w("TX_EN_LIN", (252, y+60), (252, y+69))
     s.dot("TX_EN_LIN", 252, y+60)
     s.gnd(252, y+129)
-    s.w("TX_EN_LIN", (165, y+60), (314, y+60))
-    s.t("net", 181, y+51, "TX_EN_LIN")
+    s.w("TX_EN_LIN", (245, y+60), (314, y+60))
+    s.tag("TX_EN_LIN", 245, y+60, "l")
 
 
 def can_plug(s, n, y):
@@ -83,13 +82,11 @@ def can_plug(s, n, y):
 def spi(s, n):
     a = n == 1
     host = "A" if a else "B"
-    s.ic("U3", 18, 54, 130, 252, [
-        ("r", 67, 24 if a else 25, "IO47" if a else "IO48"),
+    s.ic("U3", 18, 54, 130, 232, [
         ("r", 101, 23 if a else 35, "IO21" if a else "IO42"),
         ("r", 135, 31 if a else 9, "IO38" if a else "IO16"),
         ("r", 169, 10 if a else 8, "IO17" if a else "IO15"),
-        ("r", 203, 32 if a else 7, "IO39" if a else "IO7"),
-        ("r", 232, 20 if a else 22, "IO12" if a else "IO14")], title="ESP32-S3")
+        ("r", 203, 32 if a else 7, "IO39" if a else "IO7")], title="ESP32-S3")
     s.ic(f"U{n+8}", 426, 54, 150, 234, [
         ("l", 67, 13, "CS_N"), ("l", 101, 4, "INT_N"),
         ("l", 135, 10, "SCK"), ("l", 169, 11, "SDI"), ("l", 203, 12, "SDO"),
@@ -105,18 +102,20 @@ def spi(s, n):
             s.w("B_MISO_CPU", (168, y), (256, y))
             s.w("B_MISO", (316, y), (406, y))
             s.t("net", 175, y-7, "B_MISO_CPU")
+        elif i == 0:
+            s.tag(net, 237, y, "l")
+            s.w(net, (237, y), (406, y))
         else:
             s.w(net, (168, y), (406, y))
-        s.t("net", 361, y-8, net, "middle")
+        if i:
+            s.t("net", 361, y-8, net, "middle")
         if i < 2:
-            x = 190+85*i
+            x = 348 if i == 0 else 268
             s.two(f"R{n}0{i+1}", x, 68, "u")
             s.rail("V3V3", x, 38)
             s.w(net, (x, 98), (x, y))
             s.dot(net, x, y)
-    s.crossover(275, 121)
-    s.w(f"TX_EN{n}", (168, 286), (186, 286))
-    s.tag(f"TX_EN{n}", 186, 286)
+    s.crossover(268, 121)
     s.t("sub", 634, 54, "40 MHz clock")
     # Case pads 2 and 4 share the ground lead. The load caps go to GND.
     s.part(f"Y{n}", [(1, 676, 163), (3, 676, 223), (2, 640, 193), (4, 640, 193)], [
@@ -137,7 +136,9 @@ def spi(s, n):
 def can(n):
     classic = n == 2
     title = f"CAN {n}  ·  " + ("Classical CAN via TWAI" if classic else f"CAN FD via SPI {'A' if n == 1 else 'B'}")
-    note = f"GPIO{11+n} high enables Q{n+1} and drives S low. With the GPIO low or floating, U{4+n} only listens."
+    note = (f"U17 on sheet 5 requires REQ{n} and TX_PERMIT high to turn on Q{n+1} and pull S low. "
+            + ("A two-node link needs one receiver that can acknowledge frames." if classic else
+               "U19 inverts the chip select request."))
     s = Sheet(f"can{n}", 5+n, title, 650,
               f"{note} Leave J{n+1}.3 empty. Terminate only at the two ends of the cable.")
     y = 289 if classic else 414
@@ -145,9 +146,9 @@ def can(n):
     rx = "TWAI_RX" if classic else f"RXCAN{n}"
     if classic:
         s.ic("U3", 19, y-72, 126, 266, [
-            ("r", 72, 33, "IO40"), ("r", 151, 21, "IO13"), ("r", 230, 34, "IO41")], title="ESP32-S3")
-        s.t("sub", 40, 71, "Silent until told otherwise")
-        s.t("note", 40, 99, "R203 holds S high while GPIO13 floats.")
+            ("r", 72, 33, "IO40"), ("r", 230, 34, "IO41")], title="ESP32-S3")
+        s.t("sub", 40, 71, "Silent at startup")
+        s.t("note", 40, 99, "R203 holds S high when Q3 is off.")
         s.t("note", 40, 121, "R204 holds TXD high while GPIO40 floats.")
         s.t("sub", 604, 71, "Logic and bus supplies")
         s.t("note", 604, 99, "U6 uses 3.3 V on VIO and 5 V on VCC.")
@@ -188,10 +189,10 @@ def can(n):
 
 def lin():
     s = Sheet("lin", 9, "Receive and drive LIN", 630,
-              "GPIO4 wakes U8. GPIO2 turns Q1 on for transmission. GPIO6 reads the bus. "
-              "Leave JP4 open on a vehicle bus. Fit it only when this board supplies the commander pull-up.")
+              "GPIO4 wakes U8 when VEH_OUT is live. U17 gates the GPIO2 request with TX_PERMIT on sheet 5. "
+              "Keep JP4 open on a vehicle. Fit it only for bench commander bias.")
     s.ic("U3", 19, 244, 126, 305, [
-        ("r", 32, 4, "IO4"), ("r", 86, 39, "IO1"), ("r", 146, 38, "IO2"), ("r", 261, 6, "IO6")], title="ESP32-S3", label=(82,441))
+        ("r", 32, 4, "IO4"), ("r", 86, 39, "IO1"), ("r", 261, 6, "IO6")], title="ESP32-S3", label=(82,441))
     lin_gate(s, 330)
     s.t("net", 228, 321, "LIN_TX")
     s.ic("U8", 604, 262, 183, 287, [
@@ -202,14 +203,14 @@ def lin():
     s.gnd(694, 569)
     s.w("LIN_EN", (165,276), (202,276), (202,149), (644,149), (644,242))
     s.t("net", 395,139, "LIN_EN")
-    s.dot("LIN_EN",552,149)
-    s.w("LIN_EN",(552,149),(552,161))
-    s.two("R18",552,191)
-    s.gnd(552,221)
-    s.rail("VIN_PROTECTED", 732, 116)
-    s.w("VIN_PROTECTED", (732, 116), (732, 242))
-    s.w("VIN_PROTECTED", (732, 137), (784, 137), (784, 156))
-    s.dot("VIN_PROTECTED", 732, 137)
+    s.dot("LIN_EN",455,149)
+    s.w("LIN_EN",(455,149),(455,161))
+    s.two("R18",455,191)
+    s.gnd(455,221)
+    s.rail("VEH_OUT", 732, 116)
+    s.w("VEH_OUT", (732, 116), (732, 242))
+    s.w("VEH_OUT", (732, 137), (784, 137), (784, 156))
+    s.dot("VEH_OUT", 732, 137)
     s.two("C10", 784, 186)
     s.gnd(784, 216)
     s.two("R17", 513, 436, "u")
@@ -226,9 +227,9 @@ def lin():
         ("l", 76, 1, "LIN"), ("l", 172, 2, "NC")])
     s.w("LIN", (807, 330), (1040, 330))
     s.t("net", 857, 321, "LIN")
-    s.rail("VIN_PROTECTED", 941, 47)
+    s.rail("VEH_OUT", 941, 47)
     s.two("D9", 941, 89, label=(977, 86, "start"))
-    s.w("VIN_PROTECTED", (941, 47), (941, 59))
+    s.w("VEH_OUT", (941, 47), (941, 59))
     s.two("R406", 941, 177)
     s.w("LIN_D", (941, 119), (941, 147))
     s.two("JP4", 941, 266, title="open")

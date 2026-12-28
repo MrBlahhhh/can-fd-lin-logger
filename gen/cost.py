@@ -1,4 +1,4 @@
-"""Reprice Rev G offline from the dated, public catalog snapshots. See review/COST.md."""
+"""Reprice Rev H offline from the dated, public catalog snapshots. See review/COST.md."""
 import argparse
 import csv
 from decimal import Decimal as D, ROUND_HALF_UP
@@ -8,14 +8,18 @@ from pathlib import Path
 from design import BOARD_H, BOARD_W, PARTS
 
 REVIEW = Path(__file__).resolve().parents[1] / "review"
-PREFIX = "parts-estimate-rev-g-"
+PREFIX = "parts-estimate-rev-h-"
 QUANTITIES = (2, 3, 5, 10)
 BARE = {5: D("31.50"), 10: D("38.00")}  # Budget allowances, not quoted prices.
-OPTIONS = (("Economic", ()), ("Standard", ()), ("Economic", ("U3",)), ("Economic", ("U3", "U14")))
+# Economic estimates with U3 or C15 in the oven need a local temperature
+# profile. Only the combined omission has its own self-fit quote package.
+OPTIONS = (("Economic", ()), ("Standard", ()), ("Economic", ("U3",)),
+           ("Economic", ("U3", "C15")), ("Economic", ("U3", "C15", "U14")))
+SELF_FIT_JOINTS = {"U3": 41, "C15": 2, "U14": 16}
 
 
 def read(suffix):
-    with (REVIEW / (PREFIX + suffix + ".csv")).open(newline="") as f:
+    with (REVIEW / (PREFIX + suffix + ".csv")).open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -49,7 +53,7 @@ def validate(factory, loose):
             refs[ref] = row
     assert len({r["JLC code"] for r in factory}) == len(factory)
     assert set(refs) == set(fit)
-    with (REVIEW / "bom.csv").open(newline="") as f:
+    with (REVIEW / "bom.csv").open(encoding="utf-8", newline="") as f:
         fitted_bom = {ref: row for row in csv.DictReader(f) if row["Fit"] == "fit"
                       for ref in row["References"].split()}
     assert set(fitted_bom) == set(fit), "Regenerate the routed BOM first"
@@ -64,16 +68,21 @@ def validate(factory, loose):
     for code in required:
         assert len(candidates[code] - {code}) >= 3, code
     for row in loose:
-        if row["Group"] in ("U3", "U14"):
+        if row["Group"] in SELF_FIT_JOINTS:
             assert row["LCSC code"] == refs[row["Group"]]["JLC code"]
-    assert {r["Group"] for r in loose} == {"U3", "U14", "Spring", "Screw"}
+            assert row["Group"] == refs[row["Group"]]["References"]
+            assert len(fit[row["Group"]]["pins"]) == SELF_FIT_JOINTS[row["Group"]]
+    assert {r["Group"] for r in loose} == set(SELF_FIT_JOINTS) | {"Spring", "Screw"}
     for group in ("Spring", "Screw"):
         assert sum(int(r["Each"]) for r in loose if r["Group"] == group) == 5
-    # KiCad thermal vias aren't additional leads. Each switch has two pads per
-    # contact. J7 has four shield pads and J6 has four hand-soldered shell legs.
-    smt = sum(len(fit[r]["pins"]) for r in refs if refs[r]["Mount"] == "SMT") + 4 + 3 - 1
+    # Count physical joints, not paste apertures, thermal vias or logical pins.
+    # The two pushbuttons each have four lands for two contacts. J6 has four
+    # shared pairs of power/return pin numbers and four hand-soldered shell tabs.
+    assert len(fit["J6"]["pins"]) == 17 and "J7" not in refs
+    assert all(len(fit[s]["pins"]) == 2 for s in ("SW1", "SW2"))
+    smt = sum(len(fit[r]["pins"]) for r in refs if refs[r]["Mount"] == "SMT") + 4 - 4 - 1
     hand = sum(len(fit[r]["pins"]) for r in refs if refs[r]["Mount"] == "THT") + 4
-    assert (smt, hand) == (392, 31), "Recount physical pads after design changes"
+    assert (smt, hand) == (442, 33), "Recount physical pads after design changes"
     return smt, hand
 
 
@@ -84,7 +93,7 @@ def estimate(factory, loose, joints, n, tier, omit):
     feeders = sum(r["Mount"] == "SMT" and (standard or r["Library"] == "Extended") for r in rows)
     xray = n * sum(int(r["Each"]) for r in rows if r["X-ray"] == "yes")
     assert xray <= 10
-    smt = joints[0] - sum({"U3": 41, "U14": 16}[ref] for ref in omit)
+    smt = joints[0] - sum(SELF_FIT_JOINTS[ref] for ref in omit)
     hand = joints[1]
     fee = D("1.53" if standard else "3.07") * feeders
     # Hand-solder and placement review fees apply once per assembly order.
@@ -102,7 +111,7 @@ def estimate(factory, loose, joints, n, tier, omit):
            "Feeders": feeders, "Feeder USD": cents(fee), "Order fees incl feeders USD": cents(fixed),
            "Bare USD": cents(BARE[bare]), "JLC parts USD": cents(parts), "Solder USD": cents(labor),
            "X-ray USD": cents(inspection), "Area packing USD": cents(packing_area),
-           "JLC total USD": cents(jlc), "Loose ICs USD": cents(extra), "Before plugs USD": cents(subtotal)}
+           "JLC total USD": cents(jlc), "Loose components USD": cents(extra), "Before plugs USD": cents(subtotal)}
     for group in ("Spring", "Screw"):
         plugs = sum(quote_line(r, n)[2] for r in loose if r["Group"] == group)
         out[group + " plugs USD"] = cents(plugs)
@@ -118,8 +127,8 @@ def report(name, rows, write):
     writer.writeheader()
     writer.writerows(rows)
     if write:
-        path.write_text(buf.getvalue())
-    elif not path.exists() or path.read_text() != buf.getvalue():
+        path.write_text(buf.getvalue(), encoding="utf-8", newline="\n")
+    elif not path.exists() or path.read_text(encoding="utf-8") != buf.getvalue():
         raise SystemExit(f"Stale {path.name}. Review the inputs and run with --write.")
 
 
@@ -144,10 +153,10 @@ def main():
     report("batches", batches, args.write)
     print(f"{len(factory)} codes, {sum(int(r['Each']) for r in factory)} placements, "
           f"{joints[0]} SMT and {joints[1]} manual joints per full board.")
-    print("Qty  Tier       Fit at home   JLC       Loose ICs   With spring plugs    Each")
+    print("Qty  Tier       Fit at home      JLC  Loose parts   With spring plugs    Each")
     for r in batches:
         print(f"{r['Assembled']:3}  {r['Tier']:10} {r['Fit at home']:12} {r['JLC total USD']:>7} "
-              f"{r['Loose ICs USD']:>11} {r['Spring total USD']:>18} {r['Spring each USD']:>8}")
+              f"{r['Loose components USD']:>11} {r['Spring total USD']:>18} {r['Spring each USD']:>8}")
 
 
 if __name__ == "__main__":

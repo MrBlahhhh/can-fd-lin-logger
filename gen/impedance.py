@@ -1,4 +1,4 @@
-"""Quasi-static microstrip cross sections for the routed Rev G logger.
+"""Quasi-static microstrip cross sections for the routed Rev H logger.
 
 Run with Python 3 + NumPy + SciPy. Set KICAD_PYTHON to a KiCad-enabled
 interpreter if it isn't installed as kicad-python. No board files are written.
@@ -17,12 +17,10 @@ STACKS = {"1080": (76.4, 3.91), "3313": (99.4, 4.10), "2116": (116.4, 4.16), "76
 
 def geometry():
     import pcbnew as k
-    import sd_f
     import usb_lengths
     pcb = k.LoadBoard(str(ROOT / 'bus-logger.kicad_pcb'))
     groups = {'host': ('DP_PORT', 'DM_PORT', 'UD_P', 'UD_M'),
-              'device': ('USB_DP', 'USB_DM', 'DD_P', 'DD_M'),
-              'sd': ('SD_CLK', 'SD_CLK_SRC', 'SD_D0', 'SD_CMD')}
+              'device': ('USB_DP', 'USB_DM', 'DD_P', 'DD_M')}
     result = {}
     for side, nets in groups.items():
         gnd = 'USB_GND' if side == 'host' else 'GND'
@@ -40,30 +38,28 @@ def geometry():
                 missed += int(not plane.Contains(point))
                 total += 1
         row = dict(width_mm=width, reference=gnd, samples=total, outside_reference=missed)
-        if side != 'sd':
-            candidates = []
-            for a in traces:
-                if a.GetNetname() != nets[0]:
+        candidates = []
+        for a in traces:
+            if a.GetNetname() != nets[0]:
+                continue
+            p, q = tuple(a.GetStart()), tuple(a.GetEnd())
+            dx, dy = (v-u for u, v in zip(p, q))
+            length = math.hypot(dx, dy)
+            for b in traces:
+                if b.GetNetname() != nets[1]:
                     continue
-                p, q = tuple(a.GetStart()), tuple(a.GetEnd())
-                dx, dy = (v-u for u, v in zip(p, q))
-                length = math.hypot(dx, dy)
-                for b in traces:
-                    if b.GetNetname() != nets[1]:
-                        continue
-                    u, v = tuple(b.GetStart()), tuple(b.GetEnd())
-                    if dx*(v[1]-u[1]) != dy*(v[0]-u[0]):
-                        continue
-                    start, end = sorted(((x-p[0])*dx+(y-p[1])*dy)/length for x,y in (u,v))
-                    overlap = (min(end,length)-max(start,0))/1e6
-                    gap = abs((u[0]-p[0])*dy - (u[1]-p[1])*dx)/length/1e6-width
-                    # Only close, parallel runs at least half a millimetre
-                    # long. Avoid pairing unrelated folds across the board.
-                    if overlap >= .50 and gap <= .80:
-                        candidates.append((round(gap,6),round(overlap,6)))
-            row['parallel_gap_and_overlap_mm'] = sorted(candidates)
+                u, v = tuple(b.GetStart()), tuple(b.GetEnd())
+                if dx*(v[1]-u[1]) != dy*(v[0]-u[0]):
+                    continue
+                start, end = sorted(((x-p[0])*dx+(y-p[1])*dy)/length for x,y in (u,v))
+                overlap = (min(end,length)-max(start,0))/1e6
+                gap = abs((u[0]-p[0])*dy - (u[1]-p[1])*dx)/length/1e6-width
+                # Only close, parallel runs at least half a millimetre
+                # long. Avoid pairing unrelated folds across the board.
+                if overlap >= .50 and gap <= .80:
+                    candidates.append((round(gap,6),round(overlap,6)))
+        row['parallel_gap_and_overlap_mm'] = sorted(candidates)
         result[side] = row
-    result['sd_lengths_mm'] = sd_f.check(pcb)
     result['usb_lengths_mm'] = usb_lengths.check(pcb)
     return result
 
@@ -146,9 +142,9 @@ def main():
     for name, (h, dk) in STACKS.items():
         rows[name] = {'usb_uncoupled_limit_ohm':
                       round(2*solve(h,dk,1000*geo['host']['width_mm'],None),3)}
-        for side in ('host','device','sd'):
+        for side in ('host','device'):
             info = geo[side]
-            gaps = [None] if side=='sd' else sorted({g for g,_ in info['parallel_gap_and_overlap_mm']})
+            gaps = sorted({g for g,_ in info['parallel_gap_and_overlap_mm']})
             w = 1000*info['width_mm']
             cases = []
             for g in gaps:
@@ -163,8 +159,8 @@ def main():
                                   mesh_change_ohm=round(abs(z-coarse),3)))
             rows[name][side] = cases
             print(name,side,cases,flush=True)
-    assert not any(geo[s]['outside_reference'] for s in ('host','device','sd'))
-    for side in ('host','device','sd'):
+    assert not any(geo[s]['outside_reference'] for s in ('host','device'))
+    for side in ('host','device'):
         assert rows['3313'][side][0]['ohm'] < rows['2116'][side][0]['ohm'] < rows['7628'][side][0]['ohm']
     data = dict(geometry=geo, stack_height_um_and_dk=STACKS, calculations=rows)
     (ROOT/'review/impedance.json').write_text(json.dumps(data, indent=2)+'\n')

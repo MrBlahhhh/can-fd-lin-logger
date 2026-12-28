@@ -1,12 +1,13 @@
-"""Rev G DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
+"""Rev H DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
 from functools import lru_cache
 import json
 from pathlib import Path
 
 import numpy as np
+import usb_f
 
 from design import BOARD_H, BOARD_W, PARTS
-from input_screen import (CASES, CONTROLLER_A, CONTROLLERS, ETA3, ETA5, HOST_W, MODULE_BIAS,
+from input_screen import (BLEED, SENSE_TOP, SENSE_BOT, V_DROP, CC_W, CASES, CONTROLLER_A, CONTROLLERS, ETA3, ETA5, HOST_W, MODULE_BIAS,
                           PULLS, PULL_A, TRANSCEIVERS, USB_A, check_can_rails)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,8 +26,22 @@ input_limit = 1.2  # Nominal A, R22 = 10 kΩ. See input_screen.py for tolerances
 bias_a = .00055  # TPS26600 plus an allowance for bias networks
 
 
-def loads(case, vin):
-    # Steady nominal window only. No prediction of hysteresis or fault recovery.
+def logic_heat(heat, load):
+    # Keep the same conservative pull allowance on USB, even with TX inhibited.
+    for ref in TRANSCEIVERS:
+        heat[ref] = 3.3 * load.can_vio + 5 * load.can_vcc
+    for ref in CONTROLLERS:
+        heat[ref] = 3.3 * CONTROLLER_A
+    for ref in ('U16', 'U17', 'U18', 'U19'):
+        heat[ref] = 3.3 * load.logic / 4
+    for ref in ('R1', 'D3', 'R4', 'D4'):
+        heat[ref] = 3.3 * load.aux / 4
+    for ref in PULLS:
+        heat[ref] = 3.3 * PULL_A
+
+
+def loads(case, vin, drop=V_DROP, fuse=fuse_ohm, switch=switch_ohm):
+    # JP5 open. The VBUS side of U14 is separately powered.
     if not (8.22 < vin < 18.09):
         return dict(input_V=vin, state='outside nominal start window'), {}
     load = CASES[case]
@@ -35,27 +50,27 @@ def loads(case, vin):
     load_w = w3 / ETA3 + w5 / ETA5
     current = 0
     for _ in range(20):
-        fused = vin - fuse_ohm * current
-        protected = fused - switch_ohm * (current - bias_a)
-        current = load_w / protected + load.lin + bias_a + MODULE_BIAS
+        fused = vin - fuse * current
+        vehicle = fused - switch * (current - bias_a)
+        protected = vehicle - drop
+        rectifier = load_w / protected + MODULE_BIAS
+        sense = vehicle / (SENSE_TOP + SENSE_BOT)
+        bleed = vehicle / BLEED
+        current = rectifier + load.lin + bias_a + bleed + sense
     assert 8.22 < fused < 18.09 and 6.8 <= protected <= 36
     assert current < input_limit and i3 <= 2 and i5 <= 1
     heat = dict(U1=w5 * (1 / ETA5 - 1) + .0015 * protected,
                 U2=w3 * (1 / ETA3 - 1) + .0010 * protected,
                 U14=3.3 * USB_A + HOST_W,
-                U3=3.3 * load.esp, J7=3.3 * load.sd, U8=protected * load.lin,
-                F1=current**2 * fuse_ohm,
-                U13=(current - bias_a)**2 * switch_ohm + fused * bias_a)
-    for ref in TRANSCEIVERS:
-        heat[ref] = 3.3 * load.can_vio + 5 * load.can_vcc
-    for ref in CONTROLLERS:
-        heat[ref] = 3.3 * CONTROLLER_A
-    for ref in ('R1', 'D3', 'R4', 'D4'):  # LEDs, pull-ups and other small loads.
-        heat[ref] = 3.3 * load.aux / 4
-    for ref in PULLS:
-        heat[ref] = 3.3 * PULL_A
+                U3=3.3 * load.esp, U8=vehicle * load.lin,
+                F1=current**2 * fuse, D12=drop*rectifier,
+                R29=vehicle*bleed/2, R30=vehicle*bleed/2,
+                R31=sense**2*SENSE_TOP, R32=sense**2*SENSE_BOT,
+                U13=(current - bias_a)**2 * switch + fused * bias_a)
+    logic_heat(heat,load)
     assert abs(sum(heat.values()) - vin * current - HOST_W) < 1e-9
-    result = dict(input_V=vin, protected_V=protected, input_A=current,
+    result = dict(input_V=vin, fused_V=fused, vehicle_V=vehicle, protected_V=protected,
+                  input_A=current, D12_A=rectifier, D12_W=heat['D12'], D12_drop_V=drop,
                   rail3_A=i3, rail5_A=i5, input_W=vin * current,
                   usb_host_W=HOST_W, modeled_total_W=sum(heat.values()),
                   rail3_nominal_margin_A=2-i3, rail5_nominal_margin_A=1-i5,
@@ -64,36 +79,27 @@ def loads(case, vin):
 
 
 def usb_loads(case):
-    """J1 dead and the port feeding U15. Assumes 9 V out, 0.4 V across D11 and
-    the 84% minimum full-load efficiency on the U15 data sheet, p. 1.
-    """
-    load = CASES[case]
+    """J1 absent, JP5 closed. No LIN, no TX. Hold ESP load constant for RF stress."""
+    load = CASES[case]._replace(lin=0.,can_vcc=.0025)
     i3, i5 = load.rails()
     w3, w5 = 3.3 * i3, 5 * i5
     iso, drop, eta = 9., .4, .84
     protected = iso - drop
-    current = (w3 / ETA3 + w5 / ETA5) / protected + load.lin + MODULE_BIAS
+    current = (w3 / ETA3 + w5 / ETA5) / protected + MODULE_BIAS
     bleed = iso / 500  # R27 and R28
     out_w = iso * (current + bleed)
-    port_w = out_w / eta + HOST_W
+    vbus_w = out_w / eta + HOST_W - CC_W
     heat = dict(U1=w5 * (1 / ETA5 - 1) + .0015 * protected,
                 U2=w3 * (1 / ETA3 - 1) + .0010 * protected,
                 U14=3.3 * USB_A + HOST_W, U15=out_w * (1 / eta - 1), D11=drop * current,
-                U3=3.3 * load.esp, J7=3.3 * load.sd, U8=protected * load.lin)
+                U3=3.3 * load.esp)
     for ref in ('R27', 'R28'):
         heat[ref] = iso * bleed / 2
-    for ref in TRANSCEIVERS:
-        heat[ref] = 3.3 * load.can_vio + 5 * load.can_vcc
-    for ref in CONTROLLERS:
-        heat[ref] = 3.3 * CONTROLLER_A
-    for ref in ('R1', 'D3', 'R4', 'D4'):
-        heat[ref] = 3.3 * load.aux / 4
-    for ref in PULLS:
-        heat[ref] = 3.3 * PULL_A
-    assert abs(sum(heat.values()) - port_w) < 1e-9
+    logic_heat(heat,load)
+    assert abs(sum(heat.values()) - vbus_w - CC_W) < 1e-9
     result = dict(protected_V=protected, U15_output_W=out_w, U15_margin_W=3-out_w,
-                  port_W=port_w, port_A_at_5V=port_w/5, port_A_at_4V5=port_w/4.5,
-                  within_U15_rating=out_w <= 3, within_500mA_port=port_w/5 <= .5)
+                  port_W=vbus_w, port_A_at_5V=vbus_w/5, port_A_at_4V5=vbus_w/4.5,
+                  within_U15_rating=out_w <= 3, within_500mA_port=vbus_w/5 <= .5)
     return result, heat
 
 
@@ -109,9 +115,10 @@ def modes(n):
 def sources(heat, x, y, step, perimeter):
     # Heat enters the top sheet, over approximate package areas in mm.
     q = np.zeros((len(y), len(x)))
-    sizes = {'U3': (19.2, 18), 'J7': (14, 14), 'U13': (6, 6), 'F1': (4, 2),
+    sizes = {'U3': (19.2, 18), 'D12': (4.5, 2.8), 'U13': (6, 6), 'F1': (4, 2),
              'U1': (11.6, 7.55), 'U2': (11.5, 9), 'U8': (5, 5),
-             'D11': (3.6, 1.6), 'R27': (3.2, 1.6), 'R28': (3.2, 1.6),
+             'D11': (3.6, 1.6), **dict.fromkeys(('R27','R28','R29','R30'), (3.2, 1.6)),
+             'U16': (3, 3), 'U17': (3.9, 8.7), 'U18': (3.9, 9.9), 'U19': (2, 2),
              **dict.fromkeys(PULLS, (1.6, .8)),
              **dict.fromkeys(TRANSCEIVERS, (4.9, 3.9)), **dict.fromkeys(CONTROLLERS, (8.7, 3.9))}
 
@@ -184,12 +191,18 @@ def sheet(heat, h, outer, step=1, perimeter=False):
     # the full variable-conductance grid with an insulated homogeneous
     # sheet as a preconditioner, keeping the NumPy-only build.
     xx, yy = np.meshgrid(x, y)
-    notch = (((xx > 55) & (xx < 80.2) & (yy < 13)) | ((xx > 80) & (xx < 86) & (yy < 8.7))
-             | ((xx > 70) & (xx < 80.2) & (yy < 20.9)))
-    host = (yy >= 1) & (((xx > 56) & (xx < 79.2) & (yy < 12)) | ((xx > 79) & (xx < 85) & (yy < 7.7))
-                        | ((xx > 71) & (xx < 79.2) & (yy < 19.9)))
-    local = np.full_like(q, g)
-    local[notch] = .30 * .0008
+    def inside(points):
+        mask = np.zeros_like(xx,dtype=bool)
+        for (x0,y0),(x1,y1) in zip(points,points[1:]+points[:1]):
+            assert x0 == x1 or y0 == y1
+            if x0 == x1:
+                mask ^= ((y0 > yy) != (y1 > yy)) & (x0 > xx)
+        return mask
+    host = inside(usb_f.ISLAND)
+    vehicle = inside(usb_f.plane_outline(BOARD_W,BOARD_H))
+    assert not np.any(host & vehicle)
+    local = np.full_like(q, .30 * .0008)
+    local[vehicle] = g
     local[host] += 385 * 15.2e-6
     gh = 2 / (1/local[:, 1:] + 1/local[:, :-1])
     gv = 2 / (1/local[1:] + 1/local[:-1])
@@ -248,7 +261,7 @@ def run():
         sweep[case] = [loads(case, v)[0] for v in (7, 9, 12, 14.4, 16, 20)]
         assert all(sweep[case][j]['input_A'] > sweep[case][j+1]['input_A'] for j in (1, 2, 3))
         print(case, '12 V', sweep[case][2])
-        if case in ('large_card_burst', 'rf_plus_card'):
+        if case == 'rf_peak':
             continue  # Demand sensitivity, no assumption about pulse duration.
         _, heat = loads(case, 12)
         thermal[case] = []
@@ -271,17 +284,23 @@ def run():
     for case in CASES:
         usb[case], heat = usb_loads(case)
         print(case, 'on USB', usb[case])
-        if case == 'logging':
+        if case == 'live':
             usb_thermal = []
             for h in (6, 12, 20):
                 t = sheet(heat, h, 0)
                 t['mesh_peak_delta_K'] = abs(sheet(heat, h, 0, .5)['top_peak_K'] - t['top_peak_K'])
                 assert t['mesh_peak_delta_K'] < 1.5
                 usb_thermal.append(t)
-                print(f"  USB logging, h={h}, top rise {t['top_peak_K']:.2f} K at {t['top_peak_xy_mm']}")
-    assert usb['logging']['within_U15_rating'] and usb['logging']['within_500mA_port']
-    assert not usb['stress']['within_U15_rating']  # Firmware has to stay below this.
-    assert 1 < sweep['large_card_burst'][2]['rail3_A'] < 2
+                print(f"  USB live, h={h}, top rise {t['top_peak_K']:.2f} K at {t['top_peak_xy_mm']}")
+    assert usb['live']['within_U15_rating'] and usb['live']['within_500mA_port']
+    assert not usb['stress']['within_500mA_port']
+    assert not usb['rf_peak']['within_U15_rating']
+    corners = {}
+    # Combine the 25°C, 2 A Vf limit with pessimistic power-path resistances
+    # as a sensitivity only. Neither a simultaneous corner nor a cold guarantee.
+    for label, drop, fuse, switch in [('high_drop',1.1,.065,.25),('cold_probe',1.3,.065,.25)]:
+        corners[label],_ = loads('rf_peak',9,drop,fuse,switch)
+        assert corners[label]['vehicle_V'] > 8.25
     assert all('state' in sweep[k][i] for k in CASES for i in (0, -1))
 
     def rounded(v):
@@ -292,8 +311,8 @@ def run():
         if isinstance(v, dict):
             return {k: rounded(x) for k, x in v.items()}
         return v
-    data = rounded(dict(dc=sweep, steady_state_12V=thermal, usb_only=usb,
-                       usb_logging_steady_state=usb_thermal))
+    data = rounded(dict(dc=sweep, low_voltage_sensitivity=corners, steady_state_12V=thermal, usb_only=usb,
+                       usb_live_steady_state=usb_thermal))
     (ROOT / 'review' / 'load-screen.json').write_text(json.dumps(data, indent=2) + '\n')
 
 

@@ -16,7 +16,7 @@ assert json.loads((ROOT/"design.json").read_text())["parts"] == PARTS
 assert pcb.GetCopperLayerCount() == 4
 assert set(parts) == set(manifest) | {"H1","H2","H3","H4","LOGO1"}
 logo.verify(pcb)
-assert len(PARTS) == 127
+assert len(PARTS) == 144
 pins = {}
 for ref, f in parts.items():
     for p in f.Pads():
@@ -26,7 +26,7 @@ for ref, f in parts.items():
             pin = (ref,p.GetNumber())
             assert pins.setdefault(pin,name) == name, pin
             assert manifest[ref]["pins"][pin[1]] == name, pin
-assert len(pins) == 417
+assert len(pins) == 476
 
 
 def check(ref, *nets, start=1):
@@ -37,12 +37,16 @@ def check(ref, *nets, start=1):
 g, v, vin = "GND","V3V3","VIN_PROTECTED"
 check("J1","VBAT_IN","","",g)
 check("F1","VBAT_IN","VBAT_FUSED")
-check("D1",vin,g)
-check("D10",vin,g)
+veh = "VEH_OUT"
+check("D1",veh,g)
+check("D12",vin,veh)
+check("C14",veh,g)
+check("C15",vin,g)
+check("D10",veh,g)
 check("D2","VBAT_FUSED",g)
 check("U13","VBAT_FUSED","VBAT_FUSED","EF_UV","","EF_OV","EF_RTN","","EF_RTN",
-      g,"","EF_ILIM","EF_DVDT","","",vin,vin,"EF_RTN")
-assert len([p for p in parts["U13"].Pads() if p.GetNumber()=="17" and p.GetAttribute()==k.PAD_ATTRIB_PTH]) == 15
+      g,"","EF_ILIM","EF_DVDT","","",veh,veh,"EF_RTN")
+assert len([p for p in parts["U13"].Pads() if p.GetNumber()=="17" and p.GetAttribute()==k.PAD_ATTRIB_PTH]) == 6
 assert any(z.GetLayer()==k.B_Cu and z.GetNetname()=="EF_RTN"
            and z.GetFilledPolysList(k.B_Cu).OutlineCount()==1 for z in pcb.Zones())
 for layer in (k.F_Cu,k.B_Cu):
@@ -55,15 +59,15 @@ for t in pcb.GetTracks():
             assert t.GetLayer()==k.F_Cu and t.IsLocked() and not isinstance(t,k.PCB_VIA)
             assert t.GetNetname() in allowed and k.ToMM(t.GetLength()) < 4
 check("U3","B_MISO_CPU","B_MOSI","B_SCK","A_MOSI","",start=7)
-check("U3","IRQ1_N","CS1_N","CS3_N",start=23)
-# 1U-N16R16VA changes the IO voltage of GPIO47 and GPIO48 to 1.8 V.
+check("U3","IRQ1_N","","",start=23)
+# Leave GPIO47 and GPIO48 open regardless of the installed memory variant.
 module = "ESPS3-32E-N16R8"
 assert parts["U3"].GetValue() == parts["U3"].GetField("MPN").GetText() == module
 assert manifest["U3"]["mpn"] == module
 check("U3","A_SCK","A_MISO","TWAI_TX","TWAI_RX","IRQ3_N",start=31)
 check("R23","B_MISO_CPU","B_MISO")
-check("R24","SD_CLK_SRC","SD_CLK")
-assert parts["R23"].GetValue()=="220" and parts["R24"].GetValue()=="33"
+check("U3","TX_HEART",start=12)
+assert parts["R23"].GetValue()=="220"
 check("U3",g,v,"EN","LIN_EN")
 check("U3",g,g,start=40)
 check("R25","JTAG_SEL",v)
@@ -78,12 +82,21 @@ assert all(parts[f"R{i}"].GetValue()=="5.1k" for i in (5,6,17,18))
 check("U1",vin,g,"V5")
 check("U2",vin,g,v)
 check("U3","USB_DM","USB_DP",start=13)
-check("U3","SD_D0","SD_CLK_SRC","SD_CMD","TX_EN1","TX_EN2","TX_EN3",start=17)
-check("U3","TX_EN_LIN","LIN_TX",start=38)
+check("U3","VEH_MON","CS1_REQ","CS3_REQ","REQ1","REQ2","REQ3",start=17)
+check("U3","REQ_LIN","LIN_TX",start=38)
 check("U3","LIN_RX",start=6)
-check("J7","SD_D2","SD_D3","SD_CMD",v,"SD_CLK",g,"SD_D0","SD_D1","SD_DETECT",g)
+assert "J7" not in parts
+check("U16","VEH_OK",g,"EN","","VEH_SENSE",v)
+check("U17","REQ1","TX_PERMIT","TX_EN1","REQ2","TX_PERMIT","TX_EN2",g,
+      "TX_EN3","REQ3","TX_PERMIT","TX_EN_LIN","REQ_LIN","TX_PERMIT",v)
+check("U18",g,"TX_HEART","VEH_OK","","TX_PERMIT","GND","WD_RC2",g,
+      "TX_HEART","WD_ARM","VEH_OK","","WD_ARM","GND","WD_RC1",v)
+check("U19","CS1_REQ",g,"CS3_REQ","CS3_N",v,"CS1_N")
+for n in (23,24,25,27):
+    check(f"C{n}",v,g)
+    assert parts[f"C{n}"].GetValue()=="100nF"
 check("J5","LIN","")
-check("U8","LIN_RX","LIN_EN","","LIN_TXD",g,"LIN",vin,"")
+check("U8","LIN_RX","LIN_EN","","LIN_TXD",g,"LIN",veh,"")
 check("D8","LIN","",g)
 # Each USB data line uses two channels of the array.
 check("U4","DP_PORT","USB_GND","DM_PORT","DM_PORT","USB_VBUS","DP_PORT")
@@ -91,8 +104,9 @@ check("U14","USB_VBUS","USB_GND","USB_3V3","USB_3V3","USB_3V3","UD_M","UD_P","US
 for i in range(16,20): assert parts[f"C{i}"].GetValue()=="1uF"
 # USB supply. VBUS only reaches the logger through Q5, the transformer in U15
 # and D11, whose cathode is on the vehicle rail. AO3401A in SOT-23 is G-S-D.
-check("Q5","USB_GATE","USB_VBUS","USB_SW")
-check("C21","USB_GATE","USB_VBUS")
+check("JP5","USB_VBUS","USB_FEED")
+check("Q5","USB_GATE","USB_FEED","USB_SW")
+check("C21","USB_GATE","USB_FEED")
 check("R26","USB_GND","USB_GATE")
 check("C20","USB_SW","USB_GND")
 assert {n: p for (ref,n),p in pins.items() if ref=="U15"} == {"1":"USB_SW","2":"USB_GND","4":g,"6":"VUSB_ISO"}
@@ -109,7 +123,7 @@ check("Q1","TX_EN_LIN","LIN_TX","LIN_TXD")
 check("R403","TX_EN_LIN",g)
 check("R404","LIN_TXD",v)
 assert parts["R403"].GetValue() == "5.1k" and parts["R404"].GetValue() == "10k"
-check("D9",vin,"","LIN_D")
+check("D9",veh,"","LIN_D")
 check("R406","LIN_D","LIN_BIAS")
 check("JP4","LIN_BIAS","LIN")
 
@@ -173,10 +187,14 @@ for i in (1,2,3):
 # Exact membership catches accidental bus sharing, driver bypasses and
 # transceiver-only nets accidentally attached to the 5 V logic domain.
 for net, expected in {
-    "USB_VBUS":{"J6","U4","U14","C16","Q5","C21"}, "USB_SW":{"Q5","C20","U15"},
+    "USB_VBUS":{"J6","U4","U14","C16","JP5"}, "USB_FEED":{"JP5","Q5","C21"}, "USB_SW":{"Q5","C20","U15"},
     "USB_GATE":{"Q5","C21","R26"}, "VUSB_ISO":{"U15","C22","R27","R28","D11"},
+    "TX_PERMIT":{"U17","U18"}, "WD_ARM":{"U18"}, "VEH_OK":{"U16","U18","R33","R43"}, "VEH_MON":{"R43","U3"},
+    "CS1_N":{"U19","R101","U9"}, "CS3_N":{"U19","R301","U11"},
+    "VEH_OUT":{"U13","C14","D1","D10","D12","R29","R31","U8","C10","D9"},
+    "VIN_PROTECTED":{"D11","D12","C15","C1","C3","U1","U2","TP2"},
     "TWAI_TX":{"U3","R204","U6"}, "LIN_TX":{"U3","Q1"}, "LIN_TXD":{"Q1","R404","U8"},
-    "TWAI_RX":{"U6","U3"}, "TX_EN_LIN":{"U3","Q1","R403"},
+    "TWAI_RX":{"U6","U3"}, "TX_EN_LIN":{"U17","Q1","R403"},
     **{f"SILENT{i}":{f"Q{i+1}",f"U{i+4}",f"R{i}03"} for i in (1,2,3)},
     **{f"{d}CAN{i}":{f"U{i+8}",f"U{i+4}"} | ({f"R{i}04"} if d=="TX" else set())
        for i in (1,3) for d in ("TX","RX")},
@@ -184,7 +202,7 @@ for net, expected in {
     "B_SCK":{"U3","U11"}, "B_MOSI":{"U3","U11"},
     "B_MISO":{"U11","R23"}, "B_MISO_CPU":{"R23","U3"},
     **{f"CAN{i}_{hl}":{f"U{i+4}",f"D{i+4}",f"J{i+1}"} for i in (1,2,3) for hl in "LH"},
-    **{f"TX_EN{i}":{"U3",f"Q{i+1}",f"R{i}07"} for i in (1,2,3)}
+    **{f"TX_EN{i}":{"U17",f"Q{i+1}",f"R{i}07"} for i in (1,2,3)}
 }.items():
     assert {ref for (ref,pin),name in pins.items() if name==net} == expected, net
 # Individual CAN and USB trace pairs remain on the top.
@@ -199,11 +217,9 @@ for track in pcb.GetTracks():
     if not isinstance(track,k.PCB_VIA):
         assert track.GetLayer() in (k.F_Cu,k.B_Cu)
 assert seen == pairs
-import usb_lengths, sd_f
+import usb_lengths
 usb = usb_lengths.check(pcb)
-sd = sd_f.check(pcb)
 print("USB D+/D− (mm)",usb)
-print("SDMMC (mm)",sd)
 
 # A Phoenix MC 1,5 body extends 2.45 mm beyond each end pin, the fitted KEFA part 2.25 mm.
 # The gaps are for the wider one, since the pads accept both.
@@ -229,5 +245,5 @@ with (ROOT/"review/bom.csv").open("w",newline="") as file:
         writer.writerow([*row,len(refs)," ".join(refs)])
     for plug, refs in (("KF2EDGKD-3.5-4P","J1"),("KF2EDGKD-3.5-3P","J2 J3 J4"),("KF2EDGKD-3.5-2P","J5")):
         writer.writerow([plug,"KEFA push-in spring plug","removable cable plug","harness",len(refs.split()),refs])
-print("Verified 127 components, 417 pins, one-way isolated USB supply, two independent SPI buses, native TWAI, silent-by-default CAN, gated LIN, bypass returns and CAN/USB layers.")
+print("Verified 144 components, 476 pins, one-way isolated USB supply, two independent SPI buses, native TWAI, silent-by-default CAN, gated LIN, bypass returns and CAN/USB layers.")
 print("Header body gaps (mm)",clearances)

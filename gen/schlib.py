@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PARTS = {p["ref"]: p for p in json.loads((ROOT / "design.json").read_text())["parts"]}
-RAILS = {"VBAT_IN", "VBAT_FUSED", "VIN_PROTECTED", "V3V3", "V5", "USB_VBUS", "USB_SW", "VUSB_ISO"}
+RAILS = {"VBAT_IN", "VBAT_FUSED", "VEH_OUT", "VIN_PROTECTED", "V3V3", "V5", "USB_VBUS", "USB_FEED", "USB_SW", "VUSB_ISO"}
 DISPLAY = {"V3V3": "3.3 V", "V5": "5 V"}
 
 
@@ -154,7 +154,7 @@ class Sheet:
             body.append(path("M-30 0H-10M10 0H30M-4 -10h4v20h4"))
             body.append(path("M-10 -8V8L0 0ZM10 -8V8L0 0Z", "f"))
         elif ref.startswith("D"):
-            # Pins 1/2 are K/A on D1, D3, D4, D10, D11. D9 has A/NC/K.
+            # Pins 1/2 are K/A on D1, D3, D4, D10, D11 and D12. D9 has A/NC/K.
             if ref == "D9":
                 body.append('<g transform="rotate(180)">')
             body.append(path("M-30 0H-7M7 0H30"))

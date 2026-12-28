@@ -1,8 +1,8 @@
 10.0.8
 b66c6be4fe8f04a21dfa8e8d1994c8692e4d5638d986b5735f2c7a5199ad37e6  bus-logger.kicad_pcb
 4237a4e33e75224ac07e4fb4b5bac07697cc7835435a1a85b6bbe224bc15bd1d  gen/rev-i.ses
-3ab6521737c25af122ea933fd8bf85f00731d6c1c98bdd2235d9d12473922ca8  release/Rev-I/rev-i-fit-U3-yourself.zip
-a5782b64116c673844a14752ab709512d1d932d628d3aae597605eb7ec2a5e5d  release/Rev-I/rev-i-full.zip
+704726efe3d183e52a96e293c2323f017f5cd68f6564a16546ef747267468854  release/Rev-I/rev-i-fit-U3-yourself.zip
+3d77623dad5e1c71ce7e58c6d85d94d83a6831ccd2f575245fe1dfecfec1e463  release/Rev-I/rev-i-full.zip
 Found 0 violations
 Saved ERC Report to .build/erc.txt
 Found 0 violations

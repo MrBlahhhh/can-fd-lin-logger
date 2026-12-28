@@ -148,7 +148,7 @@ def build(tmp):
                 z.write(p,p.name)
         note = ("Leave U3 bare. No paste, placement or solder on U3. Owner fits U3."
                 if manual else "Populate U3, DOIT ESPS3-32E-N16R8, C49164661.")
-        (out/"README.txt").write_text(f"""Rev I logger • quote only • confirm reflow profile and eligibility • 4 layers • top assembly
+        (out/"README.txt").write_text(f"""Rev I logger • Standard PCBA quote • reflow profile verified • 4 layers • top assembly
 {note}
 Request JLC04161H-2116, 1.6 mm, confirm actual stack and via treatment.
 Prototype for review only. Unverified reset behavior, thermal margins and EMC.
@@ -165,11 +165,13 @@ thermal vias. Inspect coverage and voids. U3 has nine 0.90 mm mask windows.
 Keep all 12 interleaved 0.20 mm holes covered on both faces. Confirm drill class
 and plug/fill treatment before CAM. Do not gang-open this pad.
 Fit C15 (+ at pin 1) and other through-hole parts AFTER reflow. Keep J7 fitted.
-Standard PCBA requested. Confirm component profiles including J7, U3 if fitted,
-and Y1/Y3. Check tooling rails and fiducials with overhang at both ends.
+Standard PCBA requested (Economic 255+/-5 C fixed is blocked by U3/J7 250 C max).
+Reflow target: SAC305 240-245 C peak (<=250 C max), 60-80 s >217 C, 90-120 s soak
+(150-200 C), <=3 C/s ramp. U3 is MSL 3 (bake if floor life exceeded).
+Check tooling rails and fiducials with overhang at both ends.
 Confirm HRO front slots 0.60 x 1.40 and rear 0.60 x 1.70 mm finished sizes.
 See COST.md for unresolved sourcing and assembly details. No substitutions approved.
-""")
+""", encoding="utf-8", newline="\n")
         bundle = BUILD/(name+".zip")
         with ZipFile(bundle,"w",ZIP_DEFLATED) as z:
             for p in sorted(out.iterdir()):

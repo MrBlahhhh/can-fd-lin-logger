@@ -57,7 +57,7 @@ Each MCP2518FD has a dedicated 40 MHz CMOS oscillator, SPI bus and interrupt. Li
 
 The [Rev I packages](release/Rev-I/README.md) are for quotation. Start with full Standard assembly, including J7 and post-reflow insertion of C15. Three boards plus spring plugs are estimated at **$266.33 total**, before panel tooling, shipping, tax and accessories. Fitting U3 yourself saves an estimated $1.57 over three. See the [batch estimates](review/COST.md) and [sourcing audit](review/ALTERNATIVES.md).
 
-**Hold the order** for the factory profile, via treatment, stock and panel review, plus confirmation of the external clock tolerance. Bench-check the 3.3 V rail before relying on the interlock. A low or noisy supply can leave LIN or transmission inhibited. See [verification and open items](review/VALIDATION.md).
+**Quote and CAM check before release.** Primary datasheets clear the 40 MHz oscillator tolerance and the JLCPCB Standard PCBA reflow window (240–245 °C peak, ≤ 250 °C max; Economic PCBA remains blocked). Confirm CAM via treatment, panel rails, fiducials, orientations and live stock in the quote, and bench-check the 3.3 V rail and OSC1 duty cycle at bring-up. A low or noisy 3.3 V supply can leave LIN or transmission inhibited. See [verification and open items](review/VALIDATION.md).
 
 Open the [offline HTML](review/schematic.html) from an extracted checkout or use the linked 13-page [A3 PDF](review/schematic.pdf). The overview links to twelve circuit drawings. Repeated symbols show different pins on the same device.
 

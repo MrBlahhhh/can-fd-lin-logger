@@ -1039,7 +1039,7 @@
   )
   (symbol "BL_U21" (pin_names (offset 0.7) ) (in_bom yes) (on_board yes)
     (property "Reference" "U" (at 0.000 7.620 0) (effects (font (size 1.27 1.27)) ))
-    (property "Value" "TLV803EA30" (at 0.000 -7.620 0) (effects (font (size 1.27 1.27)) ))
+    (property "Value" "TLV803S" (at 0.000 -7.620 0) (effects (font (size 1.27 1.27)) ))
     (symbol "BL_U21_0_1"
       (rectangle (start -11.430 5.080) (end 11.430 -5.080) (stroke (width 0.25) (type default)) (fill (type background)))
     )
@@ -2006,7 +2006,7 @@
   )
   (symbol "BL_R45" (pin_names (offset 0.7) hide) (in_bom yes) (on_board yes)
     (property "Reference" "R" (at 0.000 5.080 0) (effects (font (size 1.27 1.27)) ))
-    (property "Value" "63.4k" (at 0.000 -5.080 0) (effects (font (size 1.27 1.27)) ))
+    (property "Value" "62k" (at 0.000 -5.080 0) (effects (font (size 1.27 1.27)) ))
     (symbol "BL_R45_0_1"
       (rectangle (start -2.540 1.079) (end 2.540 -1.079) (stroke (width 0.25) (type default)) (fill (type background)))
     )

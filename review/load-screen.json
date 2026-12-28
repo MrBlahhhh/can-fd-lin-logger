@@ -983,7 +983,7 @@
           64.825307
         ],
         "ideal_uF_for_500ms_at_12V": 17528.906505,
-        "V3V3_time_us_from_U21_lowest_trip_to_3V": 3.538713,
+        "V3V3_time_us_from_U21_lowest_trip_to_2V8": 13.462495,
         "V3V3_time_us_from_3V3_to_3V": 57.696407
       },
       "logging": {
@@ -998,7 +998,7 @@
           55.303438
         ],
         "ideal_uF_for_500ms_at_12V": 20547.605033,
-        "V3V3_time_us_from_U21_lowest_trip_to_3V": 2.94725,
+        "V3V3_time_us_from_U21_lowest_trip_to_2V8": 11.212363,
         "V3V3_time_us_from_3V3_to_3V": 48.052983
       },
       "write": {
@@ -1013,7 +1013,7 @@
           41.187257
         ],
         "ideal_uF_for_500ms_at_12V": 27617.10041,
-        "V3V3_time_us_from_U21_lowest_trip_to_3V": 2.120331,
+        "V3V3_time_us_from_U21_lowest_trip_to_2V8": 8.066476,
         "V3V3_time_us_from_3V3_to_3V": 34.57061
       },
       "write_peak": {
@@ -1028,7 +1028,7 @@
           28.291781
         ],
         "ideal_uF_for_500ms_at_12V": 40332.133072,
-        "V3V3_time_us_from_U21_lowest_trip_to_3V": 1.41259,
+        "V3V3_time_us_from_U21_lowest_trip_to_2V8": 5.373984,
         "V3V3_time_us_from_3V3_to_3V": 23.031361
       },
       "rf_plus_card": {
@@ -1043,7 +1043,7 @@
           14.354553
         ],
         "ideal_uF_for_500ms_at_12V": 80541.131301,
-        "V3V3_time_us_from_U21_lowest_trip_to_3V": 0.84321,
+        "V3V3_time_us_from_U21_lowest_trip_to_2V8": 3.207865,
         "V3V3_time_us_from_3V3_to_3V": 13.747991
       }
     }

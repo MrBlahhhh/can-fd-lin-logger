@@ -3378,7 +3378,7 @@
 				)
 			)
 		)
-		(property "Value" "TLV803EA30"
+		(property "Value" "TLV803S"
 			(at 0 2.4 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3424,7 +3424,7 @@
 				)
 			)
 		)
-		(property "MPN" "TLV803EA30DBZR"
+		(property "MPN" "TLV803SDBZR"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -4284,7 +4284,7 @@
 				)
 			)
 		)
-		(property "MPN" "TPS3808G01DBVR"
+		(property "MPN" "TPS3808G01DBVR-TP"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -6840,7 +6840,7 @@
 				)
 			)
 		)
-		(property "Value" "63.4k"
+		(property "Value" "62k"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -6886,7 +6886,7 @@
 				)
 			)
 		)
-		(property "MPN" "63.4k 1% 0603"
+		(property "MPN" "62k 1% 0603"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -35925,7 +35925,7 @@
 				)
 			)
 		)
-		(property "MPN" "TPS3808G01DBVR"
+		(property "MPN" "TPS3808G01DBVR-TP"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)

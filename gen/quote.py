@@ -68,9 +68,9 @@ def build(tmp):
     module, = (r for r in rows if r["References"] == "U3")
     assert module["Catalog model"] == fit["U3"]["Manufacturer part or specification"] == "ESPS3-32E-N16R8"
     assert module["JLC code"] == "C49164661"
-    critical = {"D12": "C18905", "U16": "C19653", "U17": "C5593",
+    critical = {"D12": "C18905", "U16": "C42394092", "U17": "C5593",
                 "U18": "C5597", "U19": "C6085", "JP5": "C492401", "JP4": "C492401",
-                "C15": "C432311", "U20": "C19653", "U21": "C5218924",
+                "C15": "C432311", "U20": "C42394092", "U21": "C132016",
                 "Y1": "C2831465", "Y3": "C2831465", "J7": "C114218"}
     for r in rows:
         for ref in r["References"].split():
@@ -150,7 +150,8 @@ def build(tmp):
                 if manual else "Populate U3, DOIT ESPS3-32E-N16R8, C49164661.")
         (out/"README.txt").write_text(f"""Rev I logger • Standard PCBA quote • reflow profile verified • 4 layers • top assembly
 {note}
-Request JLC04161H-2116, 1.6 mm, confirm actual stack and via treatment.
+Prefer JLC04161H-2116, 1.6 mm. The default JLC04161H-7628 is acceptable.
+BOM of 28 Dec: U16/U20 C42394092, U21 C132016, R45 62k C23221.
 Prototype for review only. Unverified reset behavior, thermal margins and EMC.
 J1.4 is the only return. J2-J4.3 and J5.2 NC. Rev I firmware only.
 Use the inner Gerbers.zip for PCB geometry and the matching BOM.csv and CPL.csv.
@@ -165,7 +166,7 @@ thermal vias. Inspect coverage and voids. U3 has nine 0.90 mm mask windows.
 Keep all 12 interleaved 0.20 mm holes covered on both faces. Confirm drill class
 and plug/fill treatment before CAM. Do not gang-open this pad.
 Fit C15 (+ at pin 1) and other through-hole parts AFTER reflow. Keep J7 fitted.
-Standard PCBA requested (Economic 255+/-5 C fixed is blocked by U3/J7 250 C max).
+Standard PCBA requested (Economic 255+/-5 C fixed exceeds U3/J7 250 C max).
 Reflow target: SAC305 240-245 C peak (<=250 C max), 60-80 s >217 C, 90-120 s soak
 (150-200 C), <=3 C/s ramp. U3 is MSL 3 (bake if floor life exceeded).
 Check tooling rails and fiducials with overhang at both ends.

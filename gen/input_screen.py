@@ -12,7 +12,10 @@ COUT = CVEH + CLOAD
 # U13 OUT is VEH_OUT. The converters are downstream of the new series diode.
 BLEED = 2000.
 SENSE_TOP, SENSE_BOT = 180e3, 10e3
-LIN_TOP, LIN_BOT = 63.4e3, 10e3
+LIN_TOP, LIN_BOT = 62e3, 10e3
+# U2 worst cases from its data sheet: 3.3 V -4% at full load, and the bottom of
+# the 180 mV p-p ripple allowed below 400 mA on top of that.
+V3_MIN, V3_TROUGH = 3.3*.96, 3.3*.96-.09
 LIN_CHARGE, LIN_PULL = 33., 2200.
 V_DROP = .8  # steady-state sensitivity for D12, not a guaranteed drop
 
@@ -151,10 +154,10 @@ def check_design():
     assert pins('R29') == [vo, 'BLEED_MID'] and pins('R30') == ['BLEED_MID',g]
     assert all(parts[r]['mpn'] == '1k 1% 1206' for r in ('R29','R30'))
     assert pins('JP5') == ['USB_VBUS','USB_FEED'] and pins('Q5')[1] == 'USB_FEED'
-    assert parts['U16']['mpn'] == 'TPS3808G01DBVR'
+    assert parts['U16']['mpn'] == 'TPS3808G01DBVR-TP'
     assert pins('U16') == ['VEH_OK', g, 'EN', '', 'VEH_SENSE', 'V3V3']
-    assert parts['U21']['mpn'] == 'TLV803EA30DBZR' and pins('U21') == [g,'VEH_OK','V3V3']
-    assert parts['U20']['mpn'] == 'TPS3808G01DBVR'
+    assert parts['U21']['mpn'] == 'TLV803SDBZR' and pins('U21') == [g,'VEH_OK','V3V3']
+    assert parts['U20']['mpn'] == 'TPS3808G01DBVR-TP'
     assert pins('U20') == ['LIN_EN', g, 'LIN_WAKE', '', 'LOGIC_SENSE','V3V3']
     assert pins('U8')[1:4] == ['LIN_EN', '', 'LIN_TXD']
     assert pins('Q1') == ['TX_EN_LIN','LIN_TX','LIN_TXD']
@@ -303,13 +306,16 @@ def interlock():
     # U16 VOL <= 0.4 V at 1 mA above VDD 1.8 V. Bound the fault current
     # with GPIO44 actively high, VDD at its allowed upper end and pin at zero.
     fault = 2*3.6/9900
-    # U21 shares the open-drain VEH_OK line. The A30 option trips at 3.08 V.
+    # U21 shares the open-drain VEH_OK line. TLV803S trips at 2.87-2.99 V
+    # with 40 mV typical hysteresis and no stated maximum. Budget 80 mV.
     assert fault < .001 and 2*1.7/9900 < .0005
-    logic = dict(fall=[3.08*.98,3.08,3.08*1.02],
-                 rise=[3.08*.98*1.009,3.08*1.012,3.08*1.02*1.015])
-    assert logic['fall'][0] > 3 and logic['rise'][2] < 3.3
+    logic = dict(fall=[2.87,2.93,2.99],
+                 rise=[2.87,2.97,3.07])
+    # TJA1051T/3 VIO needs 2.8 V. Release must be certain on the lowest valid
+    # rail, and ripple must not trip the supervisor again.
+    assert logic['fall'][0] > 2.8 and logic['rise'][2] < V3_MIN and logic['fall'][2] < V3_TROUGH
     return dict(veh_trip_min_typ_max_V=ranges, U16_U21_sink_GPIO44_high_A=fault,
-                U21_trip_min_typ_max_V=logic, U21_rearm_min_typ_max_ms=[130,200,270],
+                U21_trip_min_typ_max_V=logic, U21_rearm_min_typ_max_ms=[120,200,280],
                 assumed_U13_on_1k_load_V_by_ms=loaded, D12_only_residual_V_by_C=residual,
                 isolated_feed_16V_decay_to_trip_ms=1e3*decay,
                 per_bleed_W_by_V={str(v): (v/2)**2/(.99*BLEED/2) for v in (12,16,19)})
@@ -318,6 +324,7 @@ def interlock():
 def lin_hold():
     """Charge, sleep entry and TXD high sensitivity with Q1 isolated."""
     trips = sense_limits(LIN_TOP,LIN_BOT)
+    assert trips['rise'][2] < V3_MIN and trips['fall'][2] < V3_TROUGH
     v0 = trips['fall'][0]
     # Open GPIO, using a 70 kΩ MR pull-up. U8 EN and TXD pulldowns can be
     # 125 kΩ. The additional leakage terms are budgets, not high-pin specs.

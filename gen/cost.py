@@ -111,7 +111,7 @@ def estimate(factory, loose, joints, n, tier, omit):
     extra = sum((quote_line(r, n)[2] for r in loose if r["Group"] in omit), D(0))
     subtotal = jlc + extra
     out = {"Assembled": n, "Bare boards": bare, "Tier": tier, "Fit at home": " ".join(omit) or "None",
-           "Process": "Verify local thermal profiles and rails" if standard else "Blocked by fixed reflow",
+           "Process": "Within published part limits" if standard else "Runs up to 10 C over U3 and J7 peak limits",
            "Feeders": feeders, "Feeder USD": cents(fee), "Order fees incl feeders USD": cents(fixed),
            "Bare USD": cents(BARE[bare]), "JLC parts USD": cents(parts), "Solder USD": cents(labor),
            "X-ray USD": cents(inspection), "Area packing USD": cents(packing_area),

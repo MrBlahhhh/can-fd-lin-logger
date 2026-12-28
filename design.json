@@ -1566,7 +1566,7 @@
         "5": "SENSE",
         "6": "VDD"
       },
-      "mpn": "TPS3808G01DBVR",
+      "mpn": "TPS3808G01DBVR-TP",
       "group": "Interlock",
       "dnp": false
     },
@@ -1658,7 +1658,7 @@
     {
       "source": "Package_TO_SOT_SMD:SOT-23",
       "ref": "U21",
-      "value": "TLV803EA30",
+      "value": "TLV803S",
       "footprint": "Package_TO_SOT_SMD:SOT-23",
       "x": 11.75,
       "y": 37.9,
@@ -1673,7 +1673,7 @@
         "2": "RESET_N",
         "3": "VDD"
       },
-      "mpn": "TLV803EA30DBZR",
+      "mpn": "TLV803SDBZR",
       "group": "Interlock",
       "dnp": false
     },
@@ -3239,14 +3239,14 @@
         "5": "SENSE",
         "6": "VDD"
       },
-      "mpn": "TPS3808G01DBVR",
+      "mpn": "TPS3808G01DBVR-TP",
       "group": "LIN",
       "dnp": false
     },
     {
       "source": "Resistor_SMD:R_0603_1608Metric",
       "ref": "R45",
-      "value": "63.4k",
+      "value": "62k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "x": 87.55,
       "y": 32.85,
@@ -3256,7 +3256,7 @@
         "2": "LOGIC_SENSE"
       },
       "names": {},
-      "mpn": "63.4k 1% 0603",
+      "mpn": "62k 1% 0603",
       "group": "LIN",
       "dnp": false
     },

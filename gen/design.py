@@ -143,7 +143,7 @@ group = "Interlock"
 # Sense VEH_OUT independently of the logic supply and USB converter.
 part("U16","TPS3808G01","Package_TO_SOT_SMD:SOT-23-6",
      ["VEH_OK",G,"EN","","VEH_SENSE",V],14.6,34.35,0,
-     "RESET_N GND MR_N CT SENSE VDD","TPS3808G01DBVR")
+     "RESET_N GND MR_N CT SENSE VDD","TPS3808G01DBVR-TP")
 res(31,"180k",veh,"VEH_SENSE",19.7,32.25,180)
 res(32,"10k","VEH_SENSE",G,19.7,34.5)
 res(33,"10k","VEH_OK",V,13,31.0)
@@ -151,8 +151,9 @@ cap(23,V,G,16.6,31.65)
 res(43,"10k","VEH_OK","VEH_MON",53.0,37.95)
 
 # No direct connection between the processor and any MOSFET gate.
-part("U21","TLV803EA30",SOT,[G,"VEH_OK",V],11.75,37.9,0,
-     "GND RESET_N VDD","TLV803EA30DBZR")
+# 2.93 V trip. A 3.08 V part can stay in reset at U2's 3.168 V tolerance floor.
+part("U21","TLV803S",SOT,[G,"VEH_OK",V],11.75,37.9,0,
+     "GND RESET_N VDD","TLV803SDBZR")
 cap(31,V,G,14.55,38.1,-90)
 permit = "TX_PERMIT"
 part("U17","74HC08",SO14,
@@ -245,8 +246,9 @@ part("R406","1k","Resistor_SMD:R_2512_6332Metric",["LIN_D","LIN_BIAS"],
 # Hold TXD recessive while a 3V3 fault pulls EN low in receive mode.
 part("U20","TPS3808G01","Package_TO_SOT_SMD:SOT-23-6",
      ["LIN_EN",G,"LIN_WAKE","","LOGIC_SENSE",V],83.4,34.4,0,
-     "RESET_N GND MR_N CT SENSE VDD","TPS3808G01DBVR")
-res(45,"63.4k",V,"LOGIC_SENSE",87.55,32.85)
+     "RESET_N GND MR_N CT SENSE VDD","TPS3808G01DBVR-TP")
+# 62k keeps the highest U20 release point below that same 3.168 V floor.
+res(45,"62k",V,"LOGIC_SENSE",87.55,32.85)
 res(46,"10k","LOGIC_SENSE",G,87.55,34.35)
 cap(29,V,G,83.5,31.85)
 res(47,"10k",V,"LIN_EN",79.7,33.1)

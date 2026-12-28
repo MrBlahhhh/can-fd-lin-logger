@@ -4,7 +4,7 @@
 
 ## Geometry and method
 
-[KiPI 9cf1fcc](https://github.com/drewsum/KiPI/tree/9cf1fcc) read filled zones, traces, pads, holes and vias from [the routed board](../bus-logger.kicad_pcb), SHA-256 `b66c6be4fe8f04a21dfa8e8d1994c8692e4d5638d986b5735f2c7a5199ad37e6`. The [driver](../gen/copper_heat.py) inserts the [study stack](../gen/study_stack.py) into a temporary copy. The assumed [JLC04161H-2116 stack](https://jlcpcb.com/impedance) has 35 µm external and 15.2 µm internal copper, 116.4 µm prepreg on each side, and a 1.265 mm core dielectric. Confirm these values with the fabricator.
+[KiPI 9cf1fcc](https://github.com/drewsum/KiPI/tree/9cf1fcc) read filled zones, traces, pads, holes and vias from [the routed board](../bus-logger.kicad_pcb), SHA-256 `b66c6be4fe8f04a21dfa8e8d1994c8692e4d5638d986b5735f2c7a5199ad37e6`. The current file (`972ff67e775d…`) differs from it only in the value and part-number text of U16, U20, U21 and R45. Copper is identical. The [driver](../gen/copper_heat.py) inserts the [study stack](../gen/study_stack.py) into a temporary copy. The assumed [JLC04161H-2116 stack](https://jlcpcb.com/impedance) has 35 µm external and 15.2 µm internal copper, 116.4 µm prepreg on each side, and a 1.265 mm core dielectric. Confirm these values with the fabricator.
 
 Put KiPI and its dependencies on the Python path and run `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -B gen/copper_heat.py` from the repository root. The [results](copper-heat.json) include the input board digest, modeled drops and peak via current for each DC case, and peak board temperatures and locations by thermal grid. All five DC solves completed without KiPI warnings. Use `--jobs 4` to process independent cases and grids in parallel.
 

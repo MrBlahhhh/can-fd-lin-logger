@@ -108,7 +108,7 @@ def loss_of_supply():
             TP2_to_6V8_us_by_J1_V={k:window(v) for k,v in rail.items()},
             TP2_to_6V8_us_at_U16_min_typ_max_trip=[window(v-V_DROP) for v in reset['veh_trip_min_typ_max_V']['fall']],
             ideal_uF_for_500ms_at_12V=CLOAD*1e6*500000/window(rail['12']),
-            V3V3_time_us_from_U21_lowest_trip_to_3V=logic_uf*(trip-3)/i3,
+            V3V3_time_us_from_U21_lowest_trip_to_2V8=logic_uf*(trip-2.8)/i3,
             V3V3_time_us_from_3V3_to_3V=logic_uf*.3/i3)
     assert by_case['write']['TP2_to_6V8_us_by_J1_V']['12'] < 1000
     return dict(TP2_nominal_uF=CLOAD*1e6, V3V3_nominal_uF=logic_uf, cases=by_case)

@@ -104,7 +104,7 @@ def read_board():
     assert nodes["TX_PERMIT"] == {("U18","5")} | {("U17", n) for n in ("2","5","10","13")}
     assert nodes["VEH_OK"] == {("U16","1"),("U21","2"),("U18","3"),("U18","11"),("R43","1"),("R33","1")}
     assert [parts[f"U{i}"]["mpn"] for i in range(16,22)] == [
-        "TPS3808G01DBVR","74HC08D,653","74HC123D,653","74LVC2G14GW,125","TPS3808G01DBVR","TLV803EA30DBZR"]
+        "TPS3808G01DBVR-TP","74HC08D,653","74HC123D,653","74LVC2G14GW,125","TPS3808G01DBVR-TP","TLV803SDBZR"]
 
     for i, port in enumerate(PORTS, 1):
         check(f"J{i}", *port)

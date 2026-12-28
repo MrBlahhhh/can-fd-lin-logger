@@ -1,8 +1,8 @@
 10.0.8
-b66c6be4fe8f04a21dfa8e8d1994c8692e4d5638d986b5735f2c7a5199ad37e6  bus-logger.kicad_pcb
+972ff67e775d31640cdbf9bfa93eb7595dcc911edfbd74eca76b209228fe956d  bus-logger.kicad_pcb
 4237a4e33e75224ac07e4fb4b5bac07697cc7835435a1a85b6bbe224bc15bd1d  gen/rev-i.ses
-704726efe3d183e52a96e293c2323f017f5cd68f6564a16546ef747267468854  release/Rev-I/rev-i-fit-U3-yourself.zip
-3d77623dad5e1c71ce7e58c6d85d94d83a6831ccd2f575245fe1dfecfec1e463  release/Rev-I/rev-i-full.zip
+1599b2a724ea14bf02ad0cb6cc6d6d73022daf4741983946db7fe21d651c2621  release/Rev-I/rev-i-fit-U3-yourself.zip
+64153a01fbef7f1aaa007a68c81da71dd34bac0ae8b1eef4298afb0a62a28d96  release/Rev-I/rev-i-full.zip
 Found 0 violations
 Saved ERC Report to .build/erc.txt
 Found 0 violations
@@ -40,3 +40,9 @@ clang++
 Rev I host tests passed: gating, timebase wrap, stream loss accounting, MCP2518FD READ_CRC, microSD recovery
 ASan and UBSan
 Rev I host tests passed: gating, timebase wrap, stream loss accounting, MCP2518FD READ_CRC, microSD recovery
+
+Supervisor and BOM revision, 28 December 2026
+KiCad 10.0.8 Linux rebuild from source and 10.0.9 Windows saved-file and refill checks: 0 ERC, 0 DRC, 0 unconnected, 0 parity.
+Gerbers, drills and CPL match the previous full package apart from plot dates. BOM changes: U16/U20, U21, R45.
+Checked divider corners, ramp loads and 16 input cases, including U20 and U21 release below 3.168 V.
+Host firmware tests repeated with g++, clang++ and ASan/UBSan.

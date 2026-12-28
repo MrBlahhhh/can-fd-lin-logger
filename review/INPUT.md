@@ -17,16 +17,16 @@ The [MDD SMA S2M](https://www.microdiode.com/file/products/pdf/MDD-S2A%20THRU%20
 
 For comparison with Rev G, the [input model](../gen/input_screen.py) opens a 12 V source and leaves 1 kΩ across the input. It assumes U13 stays on, a continuous 100 µA contribution, 2.02 kΩ bleeders and 6.96 µF from C12, C14 and C10 at +20%. With no external capacitance it predicts 7.83 V after 2 ms, 1.46 V after 10 ms, 86 mV after 30 ms and 67 mV steady. The first milliseconds can still contain charge. If U13 opens, C12 discharges separately through the harness, divider and eFuse. An open cable can retain voltage longer. Check loaded current as well as voltage. The model excludes D12 recovery, cable capacitance, contact bounce and alternate injection.
 
-U16 monitors VEH_OUT through R31 and R32. The [TPS3808G01 §§6.5–6.6](https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=6) has a nominal 405 mV falling trip. Applying ±2%, ±25 nA sense current, 1% divider extremes and 0/1.5/3% hysteresis gives the following estimates. Zero is used where no minimum hysteresis is specified.
+U16 monitors VEH_OUT through R31 and R32. The [TECH PUBLIC TPS3808G01, page 4](https://datasheet.lcsc.com/datasheet/pdf/7a5630d438498c2ace6ee7a43391840c.pdf?productCode=C42394092#page=4) has a nominal 405 mV falling trip. Applying ±2%, ±25 nA sense current, 1% divider extremes and 0/1.5/3% hysteresis gives the following estimates. Zero is used where no minimum hysteresis is specified.
 
 | VEH_OUT event | Low | Typical | High |
 |---|---:|---:|---:|
 | Falling trip | 7.395 V | 7.695 V | 8.004 V |
 | Rising threshold | 7.395 V | 7.810 V | 8.244 V |
 
-[U21 TLV803EA30DBZR, §§7.5–7.6 and 12.1](https://www.ti.com/lit/ds/symlink/tlv803e.pdf#page=8) shares the open-drain VEH_OK line with U16. Its 3.3 V falling trip is 3.018–3.142 V (3.080 nominal), and release needs 3.046–3.189 V (3.117 nominal) followed by 130–270 ms. Its 30 µs typical and 50 µs maximum falling delays refer to the specified +30% to −10% step, 10 pF and 10 kΩ test. A slow dip, fast collapse or heavy loading can behave differently. Check for nuisance inhibits at low converter output and light-load ripple.
+[U21 TLV803SDBZR, §§7.5–7.6](https://www.ti.com/lit/ds/symlink/tlv803.pdf#page=6) shares the open-drain VEH_OK line with U16. Its 3.3 V falling trip is 2.87–2.99 V (2.93 nominal) over temperature. TI lists 40 mV typical hysteresis with no maximum, so this screen budgets 80 mV and takes 3.07 V as the highest release point, followed by 120–280 ms. That sits below U2's 3.168 V floor. A 10 µs typical pulse from 1.08 to 0.92 times the threshold is enough to trip it. There is no maximum. A slow dip, fast collapse or heavy loading can behave differently.
 
-GPIO44 observes VEH_OK through R43. Keep it input-only without pulls. If driven high against reset, R43 and R33 together demand at most 0.728 mA at 3.6 V, within U16's 1 mA low-level test above 1.8 V. At 1.7 V the same fault demands under 0.344 mA against U21's 0.5 mA low-level test. A forced low with both devices released puts the node near mid-rail. Scope it through startup, UART boot, slow edges and partial power.
+GPIO44 observes VEH_OK through R43. Keep it input-only without pulls. If driven high against reset, R43 and R33 together demand at most 0.728 mA at 3.6 V, within U16's 1 mA low-level test above 1.8 V. At 2 V the same fault demands about 0.40 mA against U21's 0.5 mA low-level test. A forced low with both devices released puts the node near mid-rail. Scope it through startup, UART boot, slow edges and partial power.
 
 U16 pin 3 (MR) follows U3 EN. Its [internal 90 kΩ typical pull-up](https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=6) is in parallel with R2. With nominal C7, the reset time constant is 9 ms and an ideal 3.3 V step reaches the 0.7 VDD MR high level in 10.84 ms. These exclude rail slew, U3 loading and component tolerance. With CT open, U16 releases 12–28 ms after both MR and VEH_OUT become valid. VEH_OK waits for the later of U16 and U21. The two 180 kΩ / 100 nF timing networks at U18 control the subsequent heartbeat timeout independently.
 
@@ -34,15 +34,17 @@ With just the bleeders, C12 plus C14 and C10 at +20%, U13 held on and 100 µA as
 
 ## LIN receiver during a logic brownout
 
-U20 monitors 3.3 V through R45/R46 and requires LIN_WAKE high on its manual reset input. R18 holds the undriven request near 0.069 VDD with a 70 kΩ internal pull-up. With the same divider tolerances as U16, U20 trips at 2.862–3.087 V (2.973 nominal) and rearms at 2.862–3.179 V (3.017 nominal) after 12–28 ms. Allow for [U8 mode initialization, §7.8](https://www.ti.com/lit/ds/symlink/tlin1029a-q1.pdf#page=10) as well. The U20 and U21 ranges overlap. Neither is guaranteed to operate first.
+U20 monitors 3.3 V through R45/R46 and requires LIN_WAKE high on its manual reset input. R18 holds the undriven request near 0.069 VDD with a 70 kΩ internal pull-up. With the same divider tolerances as U16, U20 trips at 2.807–3.028 V (2.916 nominal) and rearms at 2.807–3.118 V (2.960 nominal) after 12–28 ms. Allow for [U8 mode initialization, §7.8](https://www.ti.com/lit/ds/symlink/tlin1029a-q1.pdf#page=10) as well. The U20 and U21 ranges overlap. Neither is guaranteed to operate first.
 
-In receive mode Q1 must stay open. R48/D13 charge C30 separately so R404 can keep TXD high while LIN_EN falls. The model tests a 35 µs interruption, combining the [20 µs SENSE test step](https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=7) with U8's 15 µs maximum sleep transition. It starts at the low trip, budgets 0.60 V for D13 and the R48 drop at 1.66 mA prior dominant load, then retains that load throughout the interruption. For 5 µF effective C30 the starting hold voltage is 2.207 V. With R404 at +1%, 125 kΩ U8 pulldown and an extra 15 µA TXD leakage allowance, 2.069 V is needed at C30 to maintain the 2 V TXD high threshold.
+In receive mode Q1 must stay open. R48/D13 charge C30 separately so R404 can keep TXD high while LIN_EN falls. The model tests a 35 µs interruption, combining the [20 µs SENSE test step](https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=7) with U8's 15 µs maximum sleep transition. It starts at the low trip, budgets 0.60 V for D13 and the R48 drop at 1.66 mA prior dominant load, then retains that load throughout the interruption. For 5 µF effective C30 the starting hold voltage is 2.152 V. With R404 at +1%, 125 kΩ U8 pulldown and an extra 15 µA TXD leakage allowance, 2.069 V is needed at C30 to maintain the 2 V TXD high threshold.
 
 | D13 reverse leakage probe | TXD after 15 µs | TXD after 35 µs | TXD after 65 µs | Time to 2 V |
 |---|---:|---:|---:|---:|
-| 1 mA | 2.127 V | 2.117 V | 2.101 V | 259 µs |
-| 5 mA | 2.116 V | 2.090 V | 2.050 V | 103 µs |
-| 10 mA | 2.101 V | 2.055 V | 1.986 V | 59 µs |
+| 1 mA | 2.074 V | 2.064 V | 2.048 V | 157 µs |
+| 5 mA | 2.062 V | 2.036 V | 1.997 V | 63 µs |
+| 10 mA | 2.047 V | 2.002 V | 1.933 V | 36 µs |
+
+The 10 mA row passes 35 µs by 2 mV. It stacks ten times D13's 25 °C, 40 V leakage limit on a forward drop specified at 1 A, when the real charging current is under 2 mA.
 
 [D13](https://datasheet.lcsc.com/datasheet/pdf/4ac2c059be7c462694ab0715ce987a85.pdf?productCode=C8598) specifies 0.60 V at 1 A and 1 mA reverse leakage at 40 V at 25 °C. Characterize the actual hot leakage, cold forward drop and biased C30. An ideal 3.6 V step with no diode drop gives 110 mA and 397 mW initially in R48 with up to 78 µJ per charge at +20% capacitance. Five RC time constants take 2 ms. Verify resistor pulse capability and repeated starts.
 
@@ -54,7 +56,7 @@ Check slow and abrupt 3.3 V falls with vehicle voltage held high, including shor
 
 For a 200 mA card write, the [energy calculation](load-screen.json) gives about 147, 568 and 1,328 µs respectively from a 9, 12 or 16 V feed to the 6.8 V U1 input floor. It uses the energy difference ½C(Vstart² − Vend²) in the 31.4 µF nominal C1/C3/C15 bank at TP2 with JP5 open and constant converter input power. At 12 V, 500 ms would require about 27,600 µF even under these assumptions. If TP2 follows VEH_OUT minus 0.8 V on a slow fall, the nominal U16 trip leaves 9.5 µs and its low trip leaves none. U2 may continue regulating longer. Wiring, U13, D12, converter shutdown, effective capacitance and rail loads change the timing.
 
-With U2 abruptly off and only the nominal 57.5 µF on 3.3 V carrying the write load, 3.3 to 3.0 V takes 35 µs. From U21's lowest trip to 3.0 V takes just 2.1 µs. Measure actual time to gate isolation, use recoverable records and check existing data after random power cuts. A supervisor cannot guarantee flash integrity during an interrupted write.
+With U2 abruptly off and only the nominal 57.5 µF on 3.3 V carrying the write load, 3.3 to 3.0 V takes 35 µs. From U21's lowest trip to the CAN transceivers' 2.8 V VIO minimum takes 8.1 µs. Measure actual time to gate isolation, use recoverable records and check existing data after random power cuts. A supervisor cannot guarantee flash integrity during an interrupted write.
 
 ## Input thresholds and startup
 

@@ -52,7 +52,7 @@ At 9 V during simultaneous RF and SD peaks, assume 65 mΩ for F1 and 250 mΩ for
 
 For the intended input range U1 starts derating around 80 °C, U2 around 71 °C. U2's still-air curve falls to 0.8 A at 85 °C, about 5 mA below the sustained SD stress case and 455 mA below the combined burst probe. Even 0.6 m/s airflow only gives 1.2 A at 85 °C. Do not infer pulse capability from continuous ratings. Measure local air, case temperatures and burst timing.
 
-[U2's manual, pp. 2–4](https://datasheet.lcsc.com/datasheet/pdf/73f111cb54c6627c4e04adebee24da72.pdf?productCode=C46641459#page=2) allows 180 mV peak-to-peak ripple below 400 mA, including the live and logging estimates. Separately, −4% full-load accuracy gives 3.168 V, below both the 3.189 V worst-case U21 and 3.179 V worst-case U20 rising thresholds. A low unit may keep transmission or LIN inhibited. Check both releases and droop at the supervisors, U3, U14 and J7. A 150 mV negative step from 3.168 V could also cross U14's 3.1 V lower electrical test limit. These sensitivities combine separate test conditions.
+[U2's manual, pp. 2–4](https://datasheet.lcsc.com/datasheet/pdf/73f111cb54c6627c4e04adebee24da72.pdf?productCode=C46641459#page=2) allows 180 mV peak-to-peak ripple below 400 mA, including the live and logging estimates. Separately, −4% full-load accuracy gives 3.168 V, above both the 3.07 V budgeted U21 and 3.118 V worst-case U20 rising thresholds. Check both releases and droop at the supervisors, U3, U14 and J7. A 150 mV negative step from 3.168 V could also cross U14's 3.1 V lower electrical test limit. These sensitivities combine separate test conditions.
 
 ## Thermal sensitivity
 

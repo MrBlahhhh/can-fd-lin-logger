@@ -104,7 +104,7 @@ check("R47",v,"LIN_EN")
 check("R48",v,"LIN_CHARGE")
 check("D13","LIN_HOLD","LIN_CHARGE")
 check("C30","LIN_HOLD",g)
-assert [parts[f"R{i}"].GetValue() for i in (45,46,47,48)]==["63.4k","10k","10k","33"]
+assert [parts[f"R{i}"].GetValue() for i in (45,46,47,48)]==["62k","10k","10k","33"]
 check("U16","VEH_OK",g,"EN","","VEH_SENSE",v)
 check("U17","REQ1","TX_PERMIT","TX_EN1","REQ2","TX_PERMIT","TX_EN2",g,
       "TX_EN3","REQ3","TX_PERMIT","TX_EN_LIN","REQ_LIN","TX_PERMIT",v)

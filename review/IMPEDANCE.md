@@ -15,6 +15,8 @@ The comparisons use a 90 Ω differential design target for full-speed USB. USB t
 | **2116** | **116.4** | **4.16** | **87.8 / 89.7** | **92.6 / 92.8** | **96.0** |
 | 7628 | 210.4 | 4.40 | 107.9 / 111.8 | 119.0 / 119.7 | 129.2 |
 
+**The stack is a preference.** Full-speed USB edges take at least 4 ns and each leg is about 44 mm end to end, so the default 7628 stack works electrically too. Use it if 2116 costs extra or the Economic tier refuses it.
+
 The 2116 result is closest overall. The traces do not have a fixed gap. The far-separated limit is twice the modeled impedance of an isolated 0.20 mm line. It illustrates weaker coupling at the tuning bends. It does not bound the impedance of pads or other discontinuities.
 
 [JLCPCB’s stack table](https://jlcpcb.com/impedance) supplies the copper thickness, dielectric constants and coating values. Its [four-layer comparison](https://jlcpcb.com/blog/pcb-layout-parasitic-capacitance) independently lists the prepreg heights for those suffixes. The current table gives 1.2 mil mask on the laminate and in the gap, 0.6 mil above traces and Dk 3.8. The [older calculator template](https://cart.jlcpcb.com/client/template/placeOrder/impedance.html) instead lists 0.8 and 0.5 mil. This model uses the current values with a rectangular 0.6 mil side coating assumption. Removing mask in the 2116 calculation gives 93.5–98.1 Ω across the selected USB sections. Confirm mask and etch profile with the factory.

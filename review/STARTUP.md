@@ -13,17 +13,19 @@
 
 ## Supervisor release and supply margin
 
-[U16 and U20](https://www.ti.com/lit/ds/symlink/tps3808.pdf#page=7) have open CT pins. [U21](https://www.ti.com/lit/ds/symlink/tlv803e.pdf#page=8) supervises the 3.3 V rail independently. The [input calculation](INPUT.md) screens divider tolerance, threshold accuracy and hysteresis. Release times start only after the relevant inputs qualify.
+[U16 and U20](https://datasheet.lcsc.com/datasheet/pdf/7a5630d438498c2ace6ee7a43391840c.pdf?productCode=C42394092#page=4) have open CT pins. [U21](https://www.ti.com/lit/ds/symlink/tlv803.pdf#page=6) supervises the 3.3 V rail independently. The [input calculation](INPUT.md) screens divider tolerance, threshold accuracy and hysteresis. Release times start only after the relevant inputs qualify.
 
 | Supervisor | Conditions for release | Screened rising threshold | Release delay | Effect while asserted |
 | --- | --- | --- | --- | --- |
 | U16 | VEH_OUT before D12 and ESP EN high | 7.395–8.244 V on VEH_OUT | 12–28 ms | Clears both U18 timers |
-| U21 | Logic supply healthy | 3.046–3.189 V | 130–270 ms | Clears both U18 timers |
-| U20 | Logic supply healthy and GPIO4 high | 2.862–3.179 V | 12–28 ms | Holds U8 LIN_EN low |
+| U21 | Logic supply healthy | 2.87–3.07 V | 120–280 ms | Clears both U18 timers |
+| U20 | Logic supply healthy and GPIO4 high | 2.807–3.118 V | 12–28 ms | Holds U8 LIN_EN low |
 
-U16 and U21 share the open-drain VEH_OK node. R33 pulls it high only after both release. Their delays can overlap. U16’s nominal falling trip is 7.695 V. U21’s falling trip spans 3.018–3.142 V and U20’s spans 2.862–3.087 V. Either logic supervisor can operate first. U20 has no direct readback. A high VEH_OK cannot establish that LIN_EN is high, that 5 V is valid or that TX_PERMIT is active. Driving GPIO44 low with both supervisors released puts VEH_OK near midrail. Never drive this input to force a state.
+U16 and U21 share the open-drain VEH_OK node. R33 pulls it high only after both release. Their delays can overlap. U16’s nominal falling trip is 7.695 V. U21’s falling trip spans 2.87–2.99 V and U20’s spans 2.807–3.028 V. Either logic supervisor can operate first. U20 has no direct readback. A high VEH_OK cannot establish that LIN_EN is high, that 5 V is valid or that TX_PERMIT is active. Driving GPIO44 low with both supervisors released puts VEH_OK near midrail. Never drive this input to force a state.
 
-**A running processor can still have transmission or LIN inhibited.** At the [U2 converter’s −4% full-load accuracy limit](https://datasheet.lcsc.com/datasheet/pdf/73f111cb54c6627c4e04adebee24da72.pdf?productCode=C46641459#page=2), 3.3 V becomes 3.168 V. This is 21 mV below the highest U21 release point and 11 mV below the highest U20 release point. Separately, below 400 mA the specified ripple allowance rises to 180 mV peak-to-peak. The [live and logging estimates](THERMAL.md) fall in that light-load region. The two limits come from different tests. Measure DC level, ripple and transient dips at both supervisors, U3, U14 and J7 over load and temperature.
+**Both supervisors release on any in-spec 3.3 V rail.** The [U2 converter's −4% full-load limit](https://datasheet.lcsc.com/datasheet/pdf/73f111cb54c6627c4e04adebee24da72.pdf?productCode=C46641459#page=2) is 3.168 V. The highest screened release points are 98 mV below that for U21 and 50 mV for U20. The first Rev I BOM had them 21 and 11 mV above it, so a low but in-spec converter could have blocked transmission or LIN for good. Below 400 mA the module may also ripple 180 mV peak-to-peak. A trough 90 mV under the 3.168 V floor is 3.078 V, still above both highest falling trips. TI gives only a 40 mV typical hysteresis for U21, so the 3.07 V figure budgets 80 mV. Measure DC level, ripple and transient dips at both supervisors, U3, U14 and J7 over load and temperature.
+
+The cost of the lower trip is that permission can persist between 3.0 V, the ESP32 module's rated minimum, and 2.87 V. No supervisor with ±2% accuracy fits between 3.0 V and that ripple trough. The heartbeat timeout covers a processor that stops there, and the CAN transceivers' VIO is rated to 2.8 V.
 
 The intended hardware response to failed qualification is to keep the affected path disabled. On a low or unstable VEH_OK, hold all requests, heartbeat and LIN_WAKE low and stop card submissions. Report the inhibit. If LIN_EN fails to rise, leave LIN disabled. Never bypass a supervisor. A collapsing rail can move outside logic specifications before an output settles, so measure the actual pins and buses during faults.
 

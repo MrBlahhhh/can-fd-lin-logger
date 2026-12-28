@@ -1,0 +1,42 @@
+10.0.8
+b66c6be4fe8f04a21dfa8e8d1994c8692e4d5638d986b5735f2c7a5199ad37e6  bus-logger.kicad_pcb
+4237a4e33e75224ac07e4fb4b5bac07697cc7835435a1a85b6bbe224bc15bd1d  gen/rev-i.ses
+3ab6521737c25af122ea933fd8bf85f00731d6c1c98bdd2235d9d12473922ca8  release/Rev-I/rev-i-fit-U3-yourself.zip
+a5782b64116c673844a14752ab709512d1d932d628d3aae597605eb7ec2a5e5d  release/Rev-I/rev-i-full.zip
+Found 0 violations
+Saved ERC Report to .build/erc.txt
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to .build/drc.txt
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to .build/drc--refill-zones.txt
+Clamp and LIN bypass pad distances (mm) 4.05 1.975633 LIN direct returns 2
+SDMMC (mm) {'SD_CMD': 16.698387078612623, 'SD_D0': 16.69769119345812, 'SD_CLK_SRC': 2.725, 'SD_CLK': 12.319782463805517, 'R24 span': 1.65, 'CLK total': 16.694782463805517}
+USB D+/D− (mm) {'J6 A': (23.66828593143547, 23.66829392642822), 'J6 B': (20.278600506486242, 20.278293926428223), 'U3': (19.55396796259651, 19.554258996972656)}
+Verified 165 components, 532 pins, one-way isolated USB supply, two independent SPI buses, native TWAI, silent-by-default CAN, gated LIN, bypass returns and CAN/USB/SD layers.
+Header body gaps (mm) [5.25, 4.6, 4.6, 1.55]
+Ground samples 5578 missing {}
+Rev I fault screen passed topology checks. See review/FAULTS.md for limits.
+Checked 12 function drawings against design.json and KiCad, 165 parts, 532 pins (36 NC), 103 named nets with wire and port continuity.
+Verified 165 parts and 532 pins in KiCad export
+Reproduced all 1341 track segments and vias.
+Web widths [4.85, 4.2, 4.2, 1.15]
+5 matched, 20 cross-port and 25 inverted blocked/accepted as intended; 4.10 mm nose stand-off when leading key hits panel.
+Seven STL meshes have closed, paired edges.
+rev-i-full verified with 53 codes, 161 placements, 511 paste flashes
+rev-i-fit-U3-yourself verified with 52 codes, 160 placements, 462 paste flashes
+Shared copper, mask, silk, outline and drills match. U13 print and 49 omissions checked.
+rev-i-full verified with 53 codes, 161 placements, 511 paste flashes
+rev-i-fit-U3-yourself verified with 52 codes, 160 placements, 462 paste flashes
+Shared copper, mask, silk, outline and drills match. U13 print and 49 omissions checked.
+rev-i-full.zip matches freshly plotted manufacturing data and notes.
+rev-i-fit-U3-yourself.zip matches freshly plotted manufacturing data and notes.
+g++
+Rev I host tests passed: gating, timebase wrap, stream loss accounting, MCP2518FD READ_CRC, microSD recovery
+clang++
+Rev I host tests passed: gating, timebase wrap, stream loss accounting, MCP2518FD READ_CRC, microSD recovery
+ASan and UBSan
+Rev I host tests passed: gating, timebase wrap, stream loss accounting, MCP2518FD READ_CRC, microSD recovery

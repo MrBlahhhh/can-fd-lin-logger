@@ -16,7 +16,7 @@ assert json.loads((ROOT/"design.json").read_text())["parts"] == PARTS
 assert pcb.GetCopperLayerCount() == 4
 assert set(parts) == set(manifest) | {"H1","H2","H3","H4","LOGO1"}
 logo.verify(pcb)
-assert len(PARTS) == 144
+assert len(PARTS) == 165
 pins = {}
 for ref, f in parts.items():
     for p in f.Pads():
@@ -26,7 +26,7 @@ for ref, f in parts.items():
             pin = (ref,p.GetNumber())
             assert pins.setdefault(pin,name) == name, pin
             assert manifest[ref]["pins"][pin[1]] == name, pin
-assert len(pins) == 476
+assert len(pins) == 532
 
 
 def check(ref, *nets, start=1):
@@ -58,7 +58,7 @@ for t in pcb.GetTracks():
         if planes.recthit(planes.mmxy(t.GetStart()),planes.mmxy(t.GetEnd()),box,0):
             assert t.GetLayer()==k.F_Cu and t.IsLocked() and not isinstance(t,k.PCB_VIA)
             assert t.GetNetname() in allowed and k.ToMM(t.GetLength()) < 4
-check("U3","B_MISO_CPU","B_MOSI","B_SCK","A_MOSI","",start=7)
+check("U3","B_MISO_CPU","CS3_REQ","B_SCK","A_MOSI","B_MOSI","CS1_REQ",start=7)
 check("U3","IRQ1_N","","",start=23)
 # Leave GPIO47 and GPIO48 open regardless of the installed memory variant.
 module = "ESPS3-32E-N16R8"
@@ -66,9 +66,9 @@ assert parts["U3"].GetValue() == parts["U3"].GetField("MPN").GetText() == module
 assert manifest["U3"]["mpn"] == module
 check("U3","A_SCK","A_MISO","TWAI_TX","TWAI_RX","IRQ3_N",start=31)
 check("R23","B_MISO_CPU","B_MISO")
-check("U3","TX_HEART",start=12)
+check("U3","TX_HEART",start=5)
 assert parts["R23"].GetValue()=="220"
-check("U3",g,v,"EN","LIN_EN")
+check("U3",g,v,"EN","LIN_WAKE")
 check("U3",g,g,start=40)
 check("R25","JTAG_SEL",v)
 check("R5","CC1","USB_GND")
@@ -77,22 +77,41 @@ check("R7","UD_P","DP_PORT")
 check("R8","UD_M","DM_PORT")
 assert all(parts[f"R{i}"].GetValue()=="24" for i in range(7,11))
 check("R17","LIN_RX",v)
-check("R18","LIN_EN",g)
+check("R18","LIN_WAKE",g)
 assert all(parts[f"R{i}"].GetValue()=="5.1k" for i in (5,6,17,18))
 check("U1",vin,g,"V5")
 check("U2",vin,g,v)
 check("U3","USB_DM","USB_DP",start=13)
-check("U3","VEH_MON","CS1_REQ","CS3_REQ","REQ1","REQ2","REQ3",start=17)
+check("U3","SD_D0","SD_CLK_SRC","SD_CMD","REQ1","REQ2","REQ3",start=17)
 check("U3","REQ_LIN","LIN_TX",start=38)
 check("U3","LIN_RX",start=6)
-assert "J7" not in parts
+check("U3","VEH_MON","SD_CD_CPU",start=36)
+check("J7","SD_D2","SD_D3","SD_CMD",v,"SD_CLK",g,"SD_D0","SD_D1","SD_DETECT",g)
+assert pins["J7","SH"]==g
+for i,net in enumerate(("SD_D2","SD_D3","SD_CMD","SD_D0","SD_D1","SD_DETECT"),11):
+    check(f"R{i}",net,v)
+    assert parts[f"R{i}"].GetValue()=="10k"
+check("R24","SD_CLK_SRC","SD_CLK")
+check("R44","SD_DETECT","SD_CD_CPU")
+check("R4",v,"LED_ACT")
+check("D4","SD_DETECT","LED_ACT")
+assert parts["R44"].GetValue()==parts["R4"].GetValue()=="2.2k"
+check("U20","LIN_EN",g,"LIN_WAKE","","LOGIC_SENSE",v)
+check("U21",g,"VEH_OK",v)
+check("R45",v,"LOGIC_SENSE")
+check("R46","LOGIC_SENSE",g)
+check("R47",v,"LIN_EN")
+check("R48",v,"LIN_CHARGE")
+check("D13","LIN_HOLD","LIN_CHARGE")
+check("C30","LIN_HOLD",g)
+assert [parts[f"R{i}"].GetValue() for i in (45,46,47,48)]==["63.4k","10k","10k","33"]
 check("U16","VEH_OK",g,"EN","","VEH_SENSE",v)
 check("U17","REQ1","TX_PERMIT","TX_EN1","REQ2","TX_PERMIT","TX_EN2",g,
       "TX_EN3","REQ3","TX_PERMIT","TX_EN_LIN","REQ_LIN","TX_PERMIT",v)
 check("U18",g,"TX_HEART","VEH_OK","","TX_PERMIT","GND","WD_RC2",g,
       "TX_HEART","WD_ARM","VEH_OK","","WD_ARM","GND","WD_RC1",v)
 check("U19","CS1_REQ",g,"CS3_REQ","CS3_N",v,"CS1_N")
-for n in (23,24,25,27):
+for n in (23,24,25,27,29,31):
     check(f"C{n}",v,g)
     assert parts[f"C{n}"].GetValue()=="100nF"
 check("J5","LIN","")
@@ -121,26 +140,47 @@ check("R10","DD_M","USB_DM")
 # LIN transmit gate: gate, source, drain.
 check("Q1","TX_EN_LIN","LIN_TX","LIN_TXD")
 check("R403","TX_EN_LIN",g)
-check("R404","LIN_TXD",v)
-assert parts["R403"].GetValue() == "5.1k" and parts["R404"].GetValue() == "10k"
+check("R404","LIN_TXD","LIN_HOLD")
+assert parts["R403"].GetValue() == "5.1k" and parts["R404"].GetValue() == "2.2k"
 check("D9",veh,"","LIN_D")
 check("R406","LIN_D","LIN_BIAS")
 check("JP4","LIN_BIAS","LIN")
 
 
-def own_via(ref, number):
+def ground_exits(ref, number):
     """A top-side track from this ground pad straight to a ground via."""
     pad = parts[ref].FindPadByNumber(number).GetPosition()
     near = lambda a, b: (a-b).EuclideanNorm() < 1000  # 1 um, the importer rounds to 1 nm.
     ground = [t for t in pcb.GetTracks() if t.GetNetname()==g]
     vias = [t.GetPosition() for t in ground if isinstance(t,k.PCB_VIA)]
+    exits = set()
     for t in ground:
         if isinstance(t,k.PCB_VIA) or t.GetLayer()!=k.F_Cu:
             continue
         for a,b in ((t.GetStart(),t.GetEnd()),(t.GetEnd(),t.GetStart())):
             if near(a,pad) and any(near(b,v) for v in vias):
-                return True
-    return False
+                exits.add(tuple(b))
+    return exits
+
+
+def own_via(ref, number):
+    return bool(ground_exits(ref,number))
+
+
+def distance(ref1,num1,ref2,num2):
+    a = parts[ref1].FindPadByNumber(num1).GetPosition()
+    b = parts[ref2].FindPadByNumber(num2).GetPosition()
+    return (a-b).EuclideanNorm()/k.FromMM(1)
+
+
+assert len(ground_exits("U8","5")) >= 2
+assert own_via("C10","2") and own_via("D1","2")
+assert distance("U13","16","D1","1") <= 4.1
+assert distance("U8","7","C10","1") <= 2
+assert parts["U19"].GetField("MPN").GetText()=="74LVC2G14GW,125"
+assert pcb.GetTitleBlock().GetRevision()=="I"
+print("Clamp and LIN bypass pad distances (mm)", distance("U13","16","D1","1"),
+      distance("U8","7","C10","1"), "LIN direct returns", len(ground_exits("U8","5")))
 
 
 for i in (1,2,3):
@@ -176,11 +216,14 @@ for i in (1,2,3):
     check(f"R{i}01",f"CS{i}_N",v)
     check(f"R{i}02",f"IRQ{i}_N",v)
     check(f"C{i}02",v,g)
-    check(f"C{i}05",f"OSC{i}_IN",g)
-    check(f"C{i}06",f"OSC{i}_OUT",g)
-    assert parts[f"C{i}05"].GetValue()==parts[f"C{i}06"].GetValue()=="18pF"
-    check(f"Y{i}",f"OSC{i}_IN",g,f"OSC{i}_OUT",g)
-    check(m,tx,rx,"",f"IRQ{i}_N",f"OSC{i}_OUT",f"OSC{i}_IN",g,"","",
+    check(f"C{i}05",v,g)
+    check(f"R{i}05",f"CLK{i}_SRC",f"OSC{i}_IN")
+    assert parts[f"C{i}05"].GetValue()=="100nF" and parts[f"R{i}05"].GetValue()=="33"
+    check(f"Y{i}",v,g,f"CLK{i}_SRC",v)
+    assert manifest[f"Y{i}"]["mpn"]=="YF4040M00033T8188097"
+    assert distance(f"Y{i}","4",f"C{i}05","1") < 2
+    assert own_via(f"Y{i}","2") and own_via(f"C{i}05","2")
+    check(m,tx,rx,"",f"IRQ{i}_N","",f"OSC{i}_IN",g,"","",
           bus+"_SCK",bus+"_MOSI",bus+"_MISO",f"CS{i}_N",v)
     assert len(list(parts[m].Pads()))==14 and manifest[m]["mpn"]=="MCP2518FDT-E/SL"
     assert own_via(m,"7") and own_via(f"C{i}02","2")
@@ -189,7 +232,9 @@ for i in (1,2,3):
 for net, expected in {
     "USB_VBUS":{"J6","U4","U14","C16","JP5"}, "USB_FEED":{"JP5","Q5","C21"}, "USB_SW":{"Q5","C20","U15"},
     "USB_GATE":{"Q5","C21","R26"}, "VUSB_ISO":{"U15","C22","R27","R28","D11"},
-    "TX_PERMIT":{"U17","U18"}, "WD_ARM":{"U18"}, "VEH_OK":{"U16","U18","R33","R43"}, "VEH_MON":{"R43","U3"},
+    "TX_PERMIT":{"U17","U18"}, "WD_ARM":{"U18"}, "VEH_OK":{"U16","U18","U21","R33","R43"},
+    "LIN_HOLD":{"R404","D13","C30"}, "LIN_EN":{"U20","R47","U8"}, "LIN_WAKE":{"U20","R18","U3"},
+    "SD_CD_CPU":{"R44","U3"}, "SD_DETECT":{"J7","R44","R16","D4"}, "VEH_MON":{"R43","U3"},
     "CS1_N":{"U19","R101","U9"}, "CS3_N":{"U19","R301","U11"},
     "VEH_OUT":{"U13","C14","D1","D10","D12","R29","R31","U8","C10","D9"},
     "VIN_PROTECTED":{"D11","D12","C15","C1","C3","U1","U2","TP2"},
@@ -208,7 +253,7 @@ for net, expected in {
 # Individual CAN and USB trace pairs remain on the top.
 pairs = {f"CAN{i}_{p}" for i in (1,2,3) for p in "HL"}
 pairs |= {"USB_DM","USB_DP","DM_PORT","DP_PORT"}
-pairs |= {f"OSC{i}_{suffix}" for i in (1,3) for suffix in ("IN","OUT")}
+pairs |= {net for i in (1,3) for net in (f"OSC{i}_IN",f"CLK{i}_SRC")}
 seen = set()
 for track in pcb.GetTracks():
     if track.GetNetname() in pairs:
@@ -217,6 +262,8 @@ for track in pcb.GetTracks():
     if not isinstance(track,k.PCB_VIA):
         assert track.GetLayer() in (k.F_Cu,k.B_Cu)
 assert seen == pairs
+import sd_f
+print("SDMMC (mm)",sd_f.check(pcb))
 import usb_lengths
 usb = usb_lengths.check(pcb)
 print("USB D+/D− (mm)",usb)
@@ -245,5 +292,5 @@ with (ROOT/"review/bom.csv").open("w",newline="") as file:
         writer.writerow([*row,len(refs)," ".join(refs)])
     for plug, refs in (("KF2EDGKD-3.5-4P","J1"),("KF2EDGKD-3.5-3P","J2 J3 J4"),("KF2EDGKD-3.5-2P","J5")):
         writer.writerow([plug,"KEFA push-in spring plug","removable cable plug","harness",len(refs.split()),refs])
-print("Verified 144 components, 476 pins, one-way isolated USB supply, two independent SPI buses, native TWAI, silent-by-default CAN, gated LIN, bypass returns and CAN/USB layers.")
+print("Verified 165 components, 532 pins, one-way isolated USB supply, two independent SPI buses, native TWAI, silent-by-default CAN, gated LIN, bypass returns and CAN/USB/SD layers.")
 print("Header body gaps (mm)",clearances)

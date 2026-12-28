@@ -54,6 +54,7 @@ def connect(B,FPS,NETS,track,skip=()):
                 for a in [0,math.pi,math.pi/2,-math.pi/2]+[ang+math.radians(da) for da in [0,45,-45,90,-90,135,-135,180]]:
                     a=a;v=(round(pos[0]+dist*math.cos(a),3),round(pos[1]+dist*math.sin(a),3))
                     if not (.65<=v[0]<=BOARD_W-1.4 and .65<=v[1]<=BOARD_H-1.4):continue
+                    if 27.65<v[0]<42.92 and 0<v[1]<16.6:continue
                     blocked=False
                     for q,box in pads:
                         if (min(pos[0],v[0])>box[0]+box[2]+1 or max(pos[0],v[0])<box[0]-1 or

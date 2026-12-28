@@ -14,7 +14,7 @@ def outer_copper(board):
     # Add these after DSN routing: the router must not treat copper floods as obstacles.
     nets = board.GetNetsByName()
     for layer, net, bounds, gap in [
-        (k.B_Cu,"EF_RTN",(17.5,30,29,45.0),.35),
+        (k.B_Cu,"EF_RTN",(17.5,46,29,61.0),.35),
         (k.F_Cu,"GND",(1,1,BOARD_W-1,BOARD_H-1),.45),
         (k.B_Cu,"GND",(1,1,BOARD_W-1,BOARD_H-1),.45)]:
         z = k.ZONE(board)

@@ -1,8 +1,8 @@
-# Rev H wiring fault review
+# Rev I wiring fault review
 
 **Arbitrary miswiring can still damage the board, wiring or another node.** J1.4 connects directly to logger ground. A positive lead there and any other conductive return to chassis form a short outside both F1 and U13. Fuse the positive feed at its source. Keep the enclosure, antenna hardware and the USB shell isolated from unintended returns. Leave JP4 open on a vehicle network. Check the [wire map](../HARNESS.md) and continuity before powering anything.
 
-This is a static review of the saved Rev H board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
+This is a static review of the saved Rev I board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
 
 ## Transmit interlock
 
@@ -75,5 +75,7 @@ The [TJA1051, Tables 5 and 7](https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf
 The opposing-source case needs more than 1 W of **derated** capability at the actual pad temperature. Verify exact fitted rating, copper area and temperature rise. Hot plugging, stored rail energy and arbitrary chained faults can exceed these assumptions. The reversed-battery bias path can disturb another node even if R406 survives.
 
 ### Remaining validation
+
+Keep the card out during power-fault tests. A falling VEH_OK inhibits transmission and requests a stop. There is no guaranteed write time after power loss.
 
 Inspect the assembled insulation and connector polarity with every harness disconnected. Check continuity to chassis, antenna, mounting hardware and USB shell with the enclosure closed. Use isolated, current-limited dummy loads and instrumentation for subsequent bench characterization. Verify startup and off-state leakage, source fuse coordination, transceiver and resistor temperatures, alternate returns, repeat mating and recovery. Never perform fault injection on a vehicle, a host computer or a connected network. Exclude combinations beyond device limits from powered tests.

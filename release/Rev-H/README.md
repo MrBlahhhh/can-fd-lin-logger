@@ -1,5 +1,7 @@
 # Rev H quote packages
 
+**Superseded by [Rev I](../Rev-I/README.md).** Retained for history. Use the matching Rev H commit for the old checks. Do not order this revision.
+
 **Quotation only. No manufacturing approval.** Start with [full factory assembly](rev-h-full.zip), including U3, C15 and through-hole parts. Request a component-level profile review. Keep JP4 and JP5 open. Loose plugs are separate.
 
 | Package | Catalog codes | Top placements | Paste flashes |

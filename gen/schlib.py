@@ -154,13 +154,14 @@ class Sheet:
             body.append(path("M-30 0H-10M10 0H30M-4 -10h4v20h4"))
             body.append(path("M-10 -8V8L0 0ZM10 -8V8L0 0Z", "f"))
         elif ref.startswith("D"):
-            # Pins 1/2 are K/A on D1, D3, D4, D10, D11 and D12. D9 has A/NC/K.
+            # Pins 1/2 are K/A on D1, D3, D4, D10, D11, D12 and D13. D9 has A/NC/K.
             if ref == "D9":
                 body.append('<g transform="rotate(180)">')
             body.append(path("M-30 0H-7M7 0H30"))
             body.append(path("M7 -9V9L-7 0Z", "f"))
             body.append(path({"D1": "M-11 -6v-4h4v20h4v-4",
                               "D11": "M-11 -6v-4h4v20h4v-4",
+                              "D13": "M-11 -6v-4h4v20h4v-4",
                               "D10": "M-11 -10h4v20h4"}
                              .get(ref, "M-7 -10V10")))
             if ref in ("D3", "D4"):

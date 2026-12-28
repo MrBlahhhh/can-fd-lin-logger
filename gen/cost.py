@@ -1,4 +1,4 @@
-"""Reprice Rev H offline from the dated, public catalog snapshots. See review/COST.md."""
+"""Reprice Rev I offline from the dated, public catalog snapshots. See review/COST.md."""
 import argparse
 import csv
 from decimal import Decimal as D, ROUND_HALF_UP
@@ -8,14 +8,15 @@ from pathlib import Path
 from design import BOARD_H, BOARD_W, PARTS
 
 REVIEW = Path(__file__).resolve().parents[1] / "review"
-PREFIX = "parts-estimate-rev-h-"
+PREFIX = "parts-estimate-rev-i-"
 QUANTITIES = (2, 3, 5, 10)
-BARE = {5: D("31.50"), 10: D("38.00")}  # Budget allowances, not quoted prices.
-# Economic estimates with U3 or C15 in the oven need a local temperature
-# profile. Only the combined omission has its own self-fit quote package.
-OPTIONS = (("Economic", ()), ("Standard", ()), ("Economic", ("U3",)),
-           ("Economic", ("U3", "C15")), ("Economic", ("U3", "C15", "U14")))
-SELF_FIT_JOINTS = {"U3": 41, "C15": 2, "U14": 16}
+# Scale Rev H's bare-board allowances by 80/64. Get a quote including rails.
+BARE = {5: D("39.38"), 10: D("47.50")}
+# U3 can be omitted for local assembly. J7 and the oscillators still limit reflow.
+# The additional U14 omission is only a sensitivity calculation.
+OPTIONS = tuple((tier, omit) for omit in ((), ("U3",), ("U3", "U14"))
+                for tier in ("Standard", "Economic"))
+SELF_FIT_JOINTS = {"U3": 41, "U14": 16}
 
 
 def read(suffix):
@@ -78,11 +79,13 @@ def validate(factory, loose):
     # Count physical joints, not paste apertures, thermal vias or logical pins.
     # The two pushbuttons each have four lands for two contacts. J6 has four
     # shared pairs of power/return pin numbers and four hand-soldered shell tabs.
-    assert len(fit["J6"]["pins"]) == 17 and "J7" not in refs
+    # J7 has four separate shield lands. C15 is a two-lead radial capacitor.
+    assert len(fit["J6"]["pins"]) == 17 and len(fit["J7"]["pins"]) == 11
+    assert refs["C15"]["Mount"] == "THT" and refs["J7"]["Mount"] == "SMT"
     assert all(len(fit[s]["pins"]) == 2 for s in ("SW1", "SW2"))
-    smt = sum(len(fit[r]["pins"]) for r in refs if refs[r]["Mount"] == "SMT") + 4 - 4 - 1
+    smt = sum(len(fit[r]["pins"]) for r in refs if refs[r]["Mount"] == "SMT") + 4 + 3 - 4 - 1
     hand = sum(len(fit[r]["pins"]) for r in refs if refs[r]["Mount"] == "THT") + 4
-    assert (smt, hand) == (442, 33), "Recount physical pads after design changes"
+    assert (smt, hand) == (499, 35), "Recount physical pads after design changes"
     return smt, hand
 
 
@@ -108,6 +111,7 @@ def estimate(factory, loose, joints, n, tier, omit):
     extra = sum((quote_line(r, n)[2] for r in loose if r["Group"] in omit), D(0))
     subtotal = jlc + extra
     out = {"Assembled": n, "Bare boards": bare, "Tier": tier, "Fit at home": " ".join(omit) or "None",
+           "Process": "Verify local thermal profiles and rails" if standard else "Blocked by fixed reflow",
            "Feeders": feeders, "Feeder USD": cents(fee), "Order fees incl feeders USD": cents(fixed),
            "Bare USD": cents(BARE[bare]), "JLC parts USD": cents(parts), "Solder USD": cents(labor),
            "X-ray USD": cents(inspection), "Area packing USD": cents(packing_area),
@@ -136,7 +140,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="refresh batch and purchase-quantity reports")
     args = parser.parse_args()
-    factory, loose = read("20261227"), read("loose")
+    factory, loose = read("20261228"), read("loose")
     joints = validate(factory, loose)
     quantities = []
     for row in factory + loose:

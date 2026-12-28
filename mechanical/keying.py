@@ -106,8 +106,8 @@ def verify():
     for ref,n,x,*_ in PORTS:
         p = board[ref]
         assert p['mpn'] == f'KF2EDGR-3.5-{n}P' and p['rotation'] == 0
-        assert abs(p['x']+(n-1)*PITCH/2 - x) < 1e-6 and p['y']==56.5
-        assert abs(p['y'] + 9.20 - 1.30 - 64 - STANDOFF) < 1e-6
+        assert abs(p['x']+(n-1)*PITCH/2 - x) < 1e-6 and p['y']==72.5
+        assert abs(p['y'] + 9.20 - 1.30 - 80 - STANDOFF) < 1e-6
     for a,b in zip(PORTS,PORTS[1:]):
         gaps.append(round(b[2]-a[2]-(width(a)+width(b))/2 - 2*XY,3))
     assert min(gaps)>=1

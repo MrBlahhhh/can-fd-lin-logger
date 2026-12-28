@@ -1,4 +1,4 @@
-# Rev H USB impedance screen
+# Rev I USB and microSD impedance screen
 
 Request **JLC04161H-2116**, 1.6 mm overall, with 35 µm outer copper and 116.4 µm between F.Cu and In1.Cu. Ask JLCPCB to confirm the exact stack and finished trace geometry before release. Check availability and cost in the chosen assembly tier. Another four-layer stack can give very different results.
 
@@ -21,7 +21,9 @@ The 2116 result is closest overall. The traces do not have a fixed gap. The far-
 
 ## What was checked
 
-The [script](../gen/impedance.py) reads the saved KiCad tracks and filled zones, verifies the USB path lengths and extracts parallel USB segments with at least 0.50 mm overlap and at most 0.80 mm edge gap. It models constant cross sections at those gaps. The host has 1.04 and 1.09 mm overlaps at 0.25 mm. The device has 5.50 and 4.77 mm overlaps at 0.45 and 0.472 mm. All 3,595 centerline samples at intervals of at most 25 µm landed over the intended In1.Cu return, USB_GND on the host and GND on the logger. This sampling does not verify the width or inductance of the return path.
+The [script](../gen/impedance.py) reads the saved KiCad tracks and filled zones, verifies the USB path lengths and extracts parallel USB segments with at least 0.50 mm overlap and at most 0.80 mm edge gap. It models constant cross sections at those gaps. The host has 1.04 and 1.09 mm overlaps at 0.25 mm. The device has 5.50 and 4.77 mm overlaps at 0.45 and 0.472 mm. All 3,595 USB centerline samples at intervals of at most 25 µm landed over the intended In1.Cu return, USB_GND on the host and GND on the logger. This sampling does not verify the width or inductance of the return path.
+
+The one-bit SDMMC paths use 0.22 mm top copper. The 2116 cross-section estimate is 45.75 Ω single-ended with coating and 48.17 Ω bare. All 1,983 additional card samples hit GND on In1.Cu. Including the 1.650 mm span across R24, the clock path is 16.695 mm. CMD and DAT0 are each 16.698 mm. These pad-center lengths omit package delays, resistor and socket loading and card behavior. Verify the actual clock and data eye with selected cards.
 
 A two-dimensional finite-volume solution of the electrostatic potential uses a grounded reference plane, rectangular conductors and a graded grid. A grounded symmetry boundary represents opposite drive for the pair. A zero-flux symmetry boundary represents half a single line. Charge and field energy independently give capacitance per unit length. The solver repeats each section in vacuum and evaluates `1/(c sqrt(C C_air))`, doubled for differential drive. Reducing the interface mesh from 4 to 2 µm moved results by at most 0.16 Ω. Increasing the air box from 4 to 8 mm moved them by at most 0.08 Ω.
 

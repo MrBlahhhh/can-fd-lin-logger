@@ -4,7 +4,7 @@
 #include <cstdint>
 
 // Board-level policy only. No peripheral, GPIO or transport dependencies.
-namespace rev_h {
+namespace rev_i {
 
 enum class Bus : std::uint8_t { can1, can2, can3, lin };
 constexpr unsigned index(Bus bus) { return static_cast<unsigned>(bus); }
@@ -12,8 +12,9 @@ constexpr bool external(Bus bus) { return bus == Bus::can1 || bus == Bus::can3; 
 
 namespace pin {
 constexpr std::array<unsigned, 4> request{12, 13, 14, 2};
-constexpr unsigned heart = 8, vehicle_monitor = 9, lin_en = 4;
-constexpr unsigned cs1_request = 10, cs3_request = 11;
+constexpr unsigned heart = 5, vehicle_monitor = 44, lin_wake = 4;
+constexpr unsigned cs1_request = 8, cs3_request = 15;
+constexpr unsigned sd_d0 = 9, sd_clk = 10, sd_cmd = 11, sd_cd_n = 43;
 } // namespace pin
 
 enum class Mode : std::uint8_t { passive, pressure_ack, transmit };
@@ -21,7 +22,7 @@ using Plan = std::array<Mode, 4>;
 
 // The adapter checks these against actual controller state. ready[i] means
 // configured for this plan and bitrate, stale work cleared, TX recessive.
-// GPIO9 senses VEH_OK via R43. Include any latched drop in fault.
+// GPIO44 senses VEH_OK via R43. Include any latched drop in fault.
 struct Checks {
     bool vehicle_ok = false;
     bool fault = true;
@@ -96,4 +97,4 @@ private:
     bool running_ = false, enabled_ = false, high_ = false;
 };
 
-} // namespace rev_h
+} // namespace rev_i

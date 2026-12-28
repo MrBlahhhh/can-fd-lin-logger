@@ -1,6 +1,12 @@
-# Rev F, G and H keyed cable guide
+# Rev F through I keyed cable guide
 
 **Fit prototype.** This guide uses the two front M3 mounting holes and five different fins permanently attached to the removable KEFA spring plugs. The three CAN cables each have their own key. The guide does nothing for incorrectly landed wires, bare plugs, missing fins, excessive force or exposed circuitry. The parts have not been printed, fitted or qualified for a vehicle.
+
+## Rev I envelope
+
+The 92 × 80 mm board keeps the J1–J5 row 7.5 mm from the harness edge and the two front M3 centers 4 mm from each adjacent edge. Rear holes and the USB and card edge move 16 mm farther away from this guide than on Rev H. Update the enclosure. Allow for the U2 body (17.5 mm), C15 (reserve Ø5.5 × 12.5 mm above the board) and solder tails. The KiCad radial example shows 7 mm. The installed part is nominally 11 mm.
+
+Leave clearance for both USB orientations, the microSD push and eject travel and finger access. Check case clearance and strain relief for the antenna lead, JP4/JP5 access and the clips and cable exits with all harnesses installed. The guide controls the plug edge only.
 
 ## Parts and orientation
 

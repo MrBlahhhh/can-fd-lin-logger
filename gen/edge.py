@@ -1,4 +1,4 @@
-"""Clip overhanging stock silk lines and widen the plug holes. Fab outlines stay stock."""
+"""Build the logger library from package drawings and KiCad 10 land patterns."""
 import os
 import re
 from pathlib import Path
@@ -12,7 +12,42 @@ for p in PARTS:
         continue
     src, origin = p["source"].split(":")
     base = Path(os.environ["KICAD10_FOOTPRINT_DIR"])/(src+".pretty")
+    if src == "Oscillator":
+        # JWT 3225 land pattern, pin one at lower left (top view).
+        txt = f'(footprint "{name}" (version 20240108) (generator "logger") (layer "F.Cu") (attr smd)\n'
+        for field,value,dy in (("Reference","REF**",-2.35),("Value",p["value"],2.35)):
+            txt += f' (property "{field}" "{value}" (at 0 {dy}) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))\n'
+        for layer,x,y,width in (("F.Fab",1.6,1.25,.1),("F.CrtYd",1.95,1.65,.05)):
+            txt+=f' (fp_rect (start {-x} {-y}) (end {x} {y}) (stroke (width {width}) (type default)) (fill none) (layer "{layer}"))\n'
+        txt+=' (fp_line (start -1.55 1.6) (end -.7 1.6) (stroke (width 0.15) (type default)) (layer "F.SilkS"))\n'
+        for i,(x,y) in enumerate(((-1.05,.8),(1.05,.8),(1.05,-.8),(-1.05,-.8)),1):
+            txt+=f' (pad "{i}" smd rect (at {x} {y}) (size 1.2 1.1) (layers "F.Cu" "F.Mask" "F.Paste"))\n'
+        txt+=f' (model "${{KIPRJMOD}}/LoggerEdge.pretty/{name}.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n)\n'
+        (lib/(name+".kicad_mod")).write_text(txt)
+        from render import prism
+        model="#VRML V2.0 utf8\n"+prism([(-1.6,-1.25),(1.6,-1.25),(1.6,1.25),(-1.6,1.25)],.05,.95,".65 .65 .62")
+        (lib/(name+".wrl")).write_text(model)
+        continue
     original = (base/(origin+".kicad_mod")).read_text() if p["ref"] != "U15" else ""
+    if p["ref"] == "J6":
+        assert original.count("(drill oval 0.6 1.2)")==original.count("(size 1 1.6)")==2
+        original=original.replace("(drill oval 0.6 1.2)","(drill oval 0.6 1.4)").replace("(size 1 1.6)","(size 1 1.8)")
+    if p["ref"] in ("U3","JP4","JP5"):
+        if p["ref"]=="U3":
+            # Continuous ground copper, individually masked DOIT lands.
+            def window(match):
+                # The last paste row in the stock part is offset 0.004394 mm.
+                # Align it to the same 1.4 mm grid as the first two rows.
+                pad=match[0].replace("04394 0.71"," 0.71")
+                return (pad.replace(' "F.Mask")',')')
+                           .replace('(layers "F.Paste")','(layers "F.Mask" "F.Paste")'))
+            txt=re.sub(r'(?ms)^\t\(pad "(?:41|)".*?^\t\)\n',window,original)
+            assert txt.count('(layers "F.Mask" "F.Paste")')==9 and txt.count('(layers "*.Cu")')==12
+        else:
+            assert original.count("(drill 1)")==2
+            txt=original.replace("(drill 1)","(drill 1.1)")
+        (lib/(name+".kicad_mod")).write_text(txt.replace(f'(footprint "{origin}"',f'(footprint "{name}"',1))
+        continue
     if p["ref"] == "U13":
         # TI PWP0016A example 0.125 mm stencil. Keep six peripheral
         # thermal barrels outside the 3.3 mm square mask/paste aperture.
@@ -26,6 +61,10 @@ for p in PARTS:
             return pad.replace('(size 3 3)', '(size 3.3 3.3)').replace(
                 '(layers "F.Mask")', '(layers "F.Mask" "F.Paste")')
         txt = re.sub(r'(?ms)^\t\(pad (?:"" smd rect|"17" thru_hole circle).*?^\t\)\n',thermal,original)
+        txt=(txt.replace('(size 1.05 0.45)','(size 1.5 0.45)')
+                .replace('(at -2.775 ','(at -2.9 ').replace('(at 2.775 ','(at 2.9 ')
+                .replace('(xy -3.6 -2.275)','(xy -4.0 -2.275)').replace('(xy -3.93 -2.','(xy -4.33 -2.'))
+        assert txt.count('(size 1.5 0.45)') == 16
         assert txt.count('(drill 0.2)') == 6 and txt.count('"F.Paste"') == 17
         (lib/(name+".kicad_mod")).write_text(txt.replace(f'(footprint "{origin}"',f'(footprint "{name}"',1))
         continue

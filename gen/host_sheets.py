@@ -1,4 +1,4 @@
-"""Reset, isolated USB, source selection and the live logger's transmit interlock."""
+"""Reset, microSD, isolated USB, source selection and the live logger's transmit interlock."""
 from schlib import Sheet, path, text
 
 
@@ -9,15 +9,14 @@ def host_ground(s, x, y):
 
 
 def startup():
-    s = Sheet("startup", 3, "Reset, boot selection and log indicator", 612,
+    s = Sheet("startup", 3, "Reset, boot selection and module supplies", 612,
               "Press RESET to pull EN low. Hold BOOT while releasing RESET to select the ROM loader. "
-              "GPIO5 sinks current through D4 when the firmware asserts ACT_N. The power LED is on sheet 2.")
+              "The power LED is on sheet 2. The card switch drives D4 on sheet 12.")
     s.ic("U3", 446, 177, 328, 335, [
         ("t", 151, 2, "3V3"), ("l", 94, 3, "EN"), ("l", 264, 27, "IO0"),
-        ("b", 146, "1,40,41", "GND + EP"), ("r", 94, 5, "IO5"),
-        ("r", 154, "11,24,25", "IO18, 47, 48"), ("r", 181, 15, "IO3"), ("r", 208, 16, "IO46"),
-        ("r", 235, 26, "IO45"), ("r", 262, "28,29,30", "IO35–37"),
-        ("r", 289, "36,37", "RXD0 / TXD0")], label=(610, 224))
+        ("b", 146, "1,40,41", "GND + EP"),
+        ("r", 154, "24,25", "IO47, 48"), ("r", 181, 15, "IO3"), ("r", 208, 16, "IO46"),
+        ("r", 235, 26, "IO45"), ("r", 262, "28,29,30", "IO35–37")], label=(610, 224))
     s.t("note", 481, 331, "16 MB flash")
     s.t("note", 481, 356, "8 MB PSRAM")
     s.t("note", 481, 381, "ESP32-S3")
@@ -51,20 +50,17 @@ def startup():
     s.gnd(204, 365)
     s.t("sub", 53, 62, "Manual reset and boot selection")
     s.t("note", 53, 91, "R2 and C7 delay the rising EN edge.")
-    s.rail("V3V3", 971, 62)
-    s.two("R4", 971, 113)
-    s.two("D4", 971, 203, "u", label=(1004, 200, "start"))
-    s.w("V3V3", (971, 62), (971, 83))
-    s.w("LED_ACT", (971, 143), (971, 173))
-    s.w("ACT_N", (971, 233), (971, 271), (794, 271))
-    s.t("net", 862, 261, "ACT_N")
+    s.t("sub", 841, 97, "Native USB for programming")
+    s.t("note", 841, 125, "GPIO43 becomes card detect after boot.")
+    s.t("note", 841, 148, "GPIO44 reads vehicle power status.")
+    s.t("note", 841, 171, "Keep both UART0 pins as inputs in use.")
     s.rail("V3V3", 1066, 298)
     s.two("R25", 1066, 328, "u")
     s.w("JTAG_SEL", (794, 358), (1066, 358))
     s.t("net", 894, 348, "JTAG_SEL")
     s.t("sub", 881, 413, "Pins left open")
     s.t("note", 881, 442, "IO35–37 are reserved for PSRAM.")
-    s.t("note", 881, 465, "The UART0 pads are unused.")
+    s.t("note", 881, 465, "IO45 and IO46 use internal straps.")
     s.t("note", 881, 488, "IO47 and IO48 have no pull-ups.")
     s.t("note", 881, 511, "See sheet 5 for chip selects.")
     return s
@@ -159,12 +155,12 @@ def usb():
 
 def controls():
     s = Sheet("controls", 5, "Select CAN controllers and gate transmission", 644,
-              "A high chip select request pulls the corresponding SPI select low. U17 passes a transmit request only "
+              "U19 uses Schmitt inputs. A high request pulls its SPI select low. U17 passes a transmit request only "
               "while TX_PERMIT is high. See sheet 11 for the interlock and sheets 6–9 for the individual drivers.")
     s.t("sub", 32, 37, "Active-high requests from the ESP32")
     s.t("note", 32, 60, "R34–R37, R40 and R41 hold the requests low if U3 releases its pins.")
     s.ic("U3", 32, 77, 160, 429, [
-        ("r", 58, 18, "IO10"), ("r", 108, 19, "IO11"),
+        ("r", 58, 12, "IO8"), ("r", 108, 8, "IO15"),
         ("r", 272, 20, "IO12"), ("r", 317, 21, "IO13"),
         ("r", 362, 22, "IO14"), ("r", 407, 38, "IO2")],
         title="ESP32-S3", label=(112, 273))
@@ -218,8 +214,9 @@ def controls():
 
 def watchdog():
     s = Sheet("watchdog", 11, "Monitor vehicle power and time the heartbeat", 652,
-              "U16 clears both timers when EN or the vehicle sense input is low. A rising heartbeat arms the first timer. "
-              "A falling edge while WD_ARM is high starts the second. TX_PERMIT expires if the heartbeat stops.")
+              "U16 checks EN and vehicle voltage. U21 checks 3.3 V. Either can clear both timers. "
+              "A rising heartbeat arms U18. A falling edge while WD_ARM is high starts TX_PERMIT. "
+              "Permission expires when the heartbeat stops.")
     s.t("sub", 34, 35, "Vehicle supply and reset")
     s.ic("U16", 200, 96, 196, 154, [
         ("t", 49, 6, "VDD"), ("b", 98, 2, "GND"),
@@ -247,23 +244,33 @@ def watchdog():
     s.w("VEH_OK", (416, 166), (492, 166))
     s.tag("VEH_OK", 492, 166)
     s.t("note", 434, 218, "CT stays open.")
+    s.ic("U21", 338, 311, 145, 78, [
+        ("t", 34, 3, "VDD"), ("l", 55, 1, "GND"),
+        ("r", 55, 2, "RESET_N")], label=(431, 328))
+    s.rail("V3V3", 372, 291)
+    s.gnd(318, 366)
+    s.w("VEH_OK", (503, 366), (514, 366))
+    s.tag("VEH_OK", 514, 366)
+    s.rail("V3V3", 244, 313)
+    s.two("C31", 244, 343)
+    s.gnd(244, 373)
 
-    s.ic("U3", 40, 335, 170, 161, [
-        ("r", 69, 17, "IO9"), ("r", 122, 12, "IO8")], title="ESP32-S3")
-    s.w("VEH_MON", (230, 404), (342, 404))
-    s.t("net", 245, 395, "VEH_MON")
-    s.two("R43", 372, 404, "l")
-    s.w("VEH_OK", (402, 404), (433, 404))
-    s.tag("VEH_OK", 433, 404)
-    s.w("TX_HEART", (230, 457), (371, 457))
-    s.tag("TX_HEART", 371, 457)
-    s.w("TX_HEART", (295, 457), (295, 474))
-    s.dot("TX_HEART", 295, 457)
-    s.two("R38", 295, 504)
-    s.gnd(295, 534)
+    s.ic("U3", 40, 355, 170, 161, [
+        ("r", 69, 36, "IO44"), ("r", 122, 5, "IO5")], title="ESP32-S3")
+    s.w("VEH_MON", (230, 424), (342, 424))
+    s.t("net", 245, 415, "VEH_MON")
+    s.two("R43", 372, 424, "l", label=(380, 448, "middle"))
+    s.w("VEH_OK", (402, 424), (433, 424))
+    s.tag("VEH_OK", 433, 424)
+    s.w("TX_HEART", (230, 477), (411, 477))
+    s.tag("TX_HEART", 411, 477)
+    s.w("TX_HEART", (295, 477), (295, 494))
+    s.dot("TX_HEART", 295, 477)
+    s.two("R38", 295, 524)
+    s.gnd(295, 554)
     s.t("sub", 40, 580, "Sense before D12")
-    s.t("note", 40, 605, "Keep GPIO9 as an input. Allow for the supervisor release delay.")
-    s.t("note", 40, 627, "Toggle GPIO8 only under live control. Bench-check the timeout.")
+    s.t("note", 40, 605, "Keep GPIO44 as an input. Allow for the supervisor release delay.")
+    s.t("note", 40, 627, "Toggle GPIO5 only under live control. Bench-check the timeout.")
 
     s.t("sub", 635, 35, "Two retriggerable timers")
     s.ic("U18", 744, 171, 257, 342, [
@@ -352,4 +359,74 @@ def usb_power():
     s.t("sub", 660, 415, "3 W converter limit")
     s.t("note", 660, 442, "R27 and R28 preload U15. Budget for radio startup.")
     s.t("note", 660, 465, "USB alone cannot enable transmission or supply LIN bias.")
+    return s
+
+
+def storage():
+    s = Sheet("storage", 12, "microSD storage and card detection", 625,
+              "Use one-bit SDMMC. D4 reports card switch closure. "
+              "GPIO43 is ROM TXD0 during boot. Configure it as an input before reading the switch. "
+              "Key-off can interrupt a write.")
+    s.ic("U3", 42, 138, 154, 240, [
+        ("r", 68, 18, "IO10"), ("r", 114, 19, "IO11"),
+        ("r", 160, 17, "IO9"), ("r", 206, 37, "IO43")], title="ESP32-S3")
+    s.ic("J7", 1006, 166, 155, 369, [
+        ("t", 79, 4, "VDD"), ("l", 40, 5, "CLK"), ("l", 86, 3, "CMD"),
+        ("l", 132, 7, "DAT0"), ("l", 178, 9, "CD"), ("l", 231, 8, "DAT1"),
+        ("l", 277, 1, "DAT2"), ("l", 323, 2, "DAT3"),
+        ("b", 41, "6,SH", "GND"), ("b", 114, 10, "COMMON")], label=(1110, 228))
+    s.gnd(1047, 555)
+    s.gnd(1120, 555)
+    s.two("R24", 348, 206, "h")
+    s.w("SD_CLK_SRC", (216, 206), (318, 206))
+    s.t("net", 230, 196, "SD_CLK_SRC")
+    s.w("SD_CLK", (378, 206), (986, 206))
+    s.t("net", 891, 196, "SD_CLK →")
+    s.rail("V3V3", 612, 47)
+    s.w("V3V3", (397, 64), (1085, 64), (1085, 146))
+    s.w("V3V3", (612, 47), (612, 64))
+    s.dot("V3V3", 612, 64)
+    for ref, x in [("C8", 947), ("C9", 1023)]:
+        s.two(ref, x, 105)
+        s.w("V3V3", (x, 64), (x, 75))
+        s.dot("V3V3", x, 64)
+        s.gnd(x, 135)
+    for i, (res, name, y) in enumerate([(13, "CMD", 252), (14, "D0", 298), (16, "DETECT", 344),
+                                       (15, "D1", 397), (11, "D2", 443), (12, "D3", 489)]):
+        x = 397+82*i
+        s.two(f"R{res}", x, 121, "u")
+        s.w("V3V3", (x, 64), (x, 91))
+        if i:
+            s.dot("V3V3", x, 64)
+        net = "SD_"+name
+        for row in (206, 252, 298, 344, 397, 443):
+            if row < y:
+                s.crossover(x, row)
+        if i < 3:
+            if name == "DETECT":
+                s.w("SD_CD_CPU", (216, y), (318, y))
+                s.t("net", 230, y-10, "SD_CD_CPU")
+                s.two("R44", 348, y, "l", label=(348, y+25, "middle"))
+                s.w(net, (378, y), (986, y))
+            else:
+                s.w(net, (216, y), (986, y))
+            s.w(net, (x, 151), (x, y))
+            s.dot(net, x, y)
+        else:
+            s.w(net, (x, 151), (x, y), (986, y))
+        s.t("net", 891, y-10, net)
+    s.dot("V3V3", 872, 64)
+    s.w("V3V3", (872, 64), (872, 68))
+    s.two("R4", 872, 98)
+    s.w("LED_ACT", (872, 128), (872, 134))
+    s.two("D4", 872, 164, "u", label=(900, 161, "start"))
+    s.w("SD_DETECT", (872, 194), (872, 344))
+    for y in (206, 252, 298):
+        s.crossover(872, y)
+    s.dot("SD_DETECT", 872, 344)
+    s.t("sub", 55, 445, "Clock and card detect")
+    s.t("note", 55, 473, "R24 damps the clock at its source.")
+    s.t("note", 55, 498, "R16 pulls CD high with no card inserted.")
+    s.t("note", 55, 523, "R44 limits ROM TX current when CD closes.")
+    s.t("note", 55, 548, "R11, R12 and R15 bias the unused data pins.")
     return s

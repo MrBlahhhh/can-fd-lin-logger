@@ -1,4 +1,4 @@
-"""Rev H DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
+"""Rev I DC demand and board heat spreading. Assumptions in review/THERMAL.md."""
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -7,19 +7,21 @@ import numpy as np
 import usb_f
 
 from design import BOARD_H, BOARD_W, PARTS
-from input_screen import (BLEED, SENSE_TOP, SENSE_BOT, V_DROP, CC_W, CASES, CONTROLLER_A, CONTROLLERS, ETA3, ETA5, HOST_W, MODULE_BIAS,
-                          PULLS, PULL_A, TRANSCEIVERS, USB_A, check_can_rails)
+from input_screen import (BLEED, SENSE_TOP, SENSE_BOT, V_DROP, CC_W, CASES, CONTROLLER_A,
+                          CONTROLLERS, ETA3, ETA5, HOST_W, MODULE_BIAS, OSC_A, OSCILLATORS,
+                          CLOAD, LOGIC_PINS, PULLS, PULL_A, STEADY, TRANSCEIVERS, USB_A,
+                          check_rails, interlock)
 
 ROOT = Path(__file__).resolve().parents[1]
 parts = {p["ref"]: p for p in PARTS}
 assert parts['F1']['mpn'] == '0468002.NRHF'
 assert parts['U13']['mpn'] == 'TPS26600PWPR' and parts['R22']['value'] == '10k'
-assert parts['U3']['footprint'] == 'RF_Module:ESP32-S3-WROOM-1U'
+assert parts['U3']['footprint'] == 'LoggerEdge:DOIT_ESPS3_32E'
 assert parts['U3']['pins']['41'] == 'GND' and parts['U3']['rotation'] == -90
 for ref, model, out in [('U1', 'K7805-1000R3', 'V5'), ('U2', 'K7803-2000R3', 'V3V3')]:
     assert parts[ref]['mpn'] == model
     assert list(parts[ref]['pins'].values()) == ['VIN_PROTECTED', 'GND', out]
-check_can_rails(parts)
+check_rails(parts)
 assert all(parts[ref]['rotation'] % 180 == 90 for ref in (*TRANSCEIVERS, *CONTROLLERS))
 fuse_ohm, switch_ohm = .0325, .150
 input_limit = 1.2  # Nominal A, R22 = 10 kΩ. See input_screen.py for tolerances.
@@ -32,8 +34,11 @@ def logic_heat(heat, load):
         heat[ref] = 3.3 * load.can_vio + 5 * load.can_vcc
     for ref in CONTROLLERS:
         heat[ref] = 3.3 * CONTROLLER_A
-    for ref in ('U16', 'U17', 'U18', 'U19'):
-        heat[ref] = 3.3 * load.logic / 4
+    for ref in OSCILLATORS:
+        heat[ref] = 3.3 * OSC_A
+    heat['J7'] = 3.3 * load.sd
+    for ref in LOGIC_PINS:
+        heat[ref] = 3.3 * load.logic / len(LOGIC_PINS)
     for ref in ('R1', 'D3', 'R4', 'D4'):
         heat[ref] = 3.3 * load.aux / 4
     for ref in PULLS:
@@ -72,10 +77,41 @@ def loads(case, vin, drop=V_DROP, fuse=fuse_ohm, switch=switch_ohm):
     result = dict(input_V=vin, fused_V=fused, vehicle_V=vehicle, protected_V=protected,
                   input_A=current, D12_A=rectifier, D12_W=heat['D12'], D12_drop_V=drop,
                   rail3_A=i3, rail5_A=i5, input_W=vin * current,
+                  sd_A=load.sd, clocks_A=OSC_A*len(OSCILLATORS),
+                  J7_contact_pair_mV=200*load.sd, J7_contact_pair_mW=200*load.sd**2,
+                  rail3_margin_A_at_85C_still=.8-i3,
                   usb_host_W=HOST_W, modeled_total_W=sum(heat.values()),
                   rail3_nominal_margin_A=2-i3, rail5_nominal_margin_A=1-i5,
                   nominal_input_margin_A=input_limit-current)
     return result, heat
+
+
+def loss_of_supply():
+    # Ideal energy in C1/C3/C15 only, JP5 open. Holding both U1 and U2 in
+    # regulation needs TP2 above 6.8 V. Ignore ESR, C bias and converter dynamics.
+    # Do not infer a write deadline from this calculation.
+    logic_caps = [p for ref,p in parts.items() if ref.startswith('C')
+                  and set(p['pins'].values()) == {'V3V3','GND'}]
+    logic_uf = sum(float(p['value'][:-2])*{'nF':.001,'uF':1}[p['value'][-2:]] for p in logic_caps)
+    reset = interlock()
+    trip = reset['U21_trip_min_typ_max_V']['fall'][0]
+    by_case = {}
+    for case in ('live','logging','write','write_peak','rf_plus_card'):
+        i3, i5 = CASES[case].rails()
+        watts = 3.3*i3/ETA3 + 5*i5/ETA5
+        def window(start):
+            power = watts + start*MODULE_BIAS
+            delta = max(0, start**2 - 6.8**2)
+            return 1e6*CLOAD*delta/(2*power)
+        rail = {str(v): loads(case,v)[0]['protected_V'] for v in (9,12,16)}
+        by_case[case] = dict(
+            TP2_to_6V8_us_by_J1_V={k:window(v) for k,v in rail.items()},
+            TP2_to_6V8_us_at_U16_min_typ_max_trip=[window(v-V_DROP) for v in reset['veh_trip_min_typ_max_V']['fall']],
+            ideal_uF_for_500ms_at_12V=CLOAD*1e6*500000/window(rail['12']),
+            V3V3_time_us_from_U21_lowest_trip_to_3V=logic_uf*(trip-3)/i3,
+            V3V3_time_us_from_3V3_to_3V=logic_uf*.3/i3)
+    assert by_case['write']['TP2_to_6V8_us_by_J1_V']['12'] < 1000
+    return dict(TP2_nominal_uF=CLOAD*1e6, V3V3_nominal_uF=logic_uf, cases=by_case)
 
 
 def usb_loads(case):
@@ -116,6 +152,7 @@ def sources(heat, x, y, step, perimeter):
     # Heat enters the top sheet, over approximate package areas in mm.
     q = np.zeros((len(y), len(x)))
     sizes = {'U3': (19.2, 18), 'D12': (4.5, 2.8), 'U13': (6, 6), 'F1': (4, 2),
+             'J7': (14, 14), **dict.fromkeys(OSCILLATORS, (3.2, 2.5)),
              'U1': (11.6, 7.55), 'U2': (11.5, 9), 'U8': (5, 5),
              'D11': (3.6, 1.6), **dict.fromkeys(('R27','R28','R29','R30'), (3.2, 1.6)),
              'U16': (3, 3), 'U17': (3.9, 8.7), 'U18': (3.9, 9.9), 'U19': (2, 2),
@@ -261,8 +298,8 @@ def run():
         sweep[case] = [loads(case, v)[0] for v in (7, 9, 12, 14.4, 16, 20)]
         assert all(sweep[case][j]['input_A'] > sweep[case][j+1]['input_A'] for j in (1, 2, 3))
         print(case, '12 V', sweep[case][2])
-        if case == 'rf_peak':
-            continue  # Demand sensitivity, no assumption about pulse duration.
+        if case not in STEADY:
+            continue  # Demand only. No assumption that bursts persist.
         _, heat = loads(case, 12)
         thermal[case] = []
         for h in (6, 12, 20):
@@ -293,13 +330,14 @@ def run():
                 usb_thermal.append(t)
                 print(f"  USB live, h={h}, top rise {t['top_peak_K']:.2f} K at {t['top_peak_xy_mm']}")
     assert usb['live']['within_U15_rating'] and usb['live']['within_500mA_port']
+    assert not usb['write']['within_500mA_port'] and not usb['write_peak']['within_U15_rating']
     assert not usb['stress']['within_500mA_port']
     assert not usb['rf_peak']['within_U15_rating']
     corners = {}
     # Combine the 25°C, 2 A Vf limit with pessimistic power-path resistances
     # as a sensitivity only. Neither a simultaneous corner nor a cold guarantee.
     for label, drop, fuse, switch in [('high_drop',1.1,.065,.25),('cold_probe',1.3,.065,.25)]:
-        corners[label],_ = loads('rf_peak',9,drop,fuse,switch)
+        corners[label],_ = loads('rf_plus_card',9,drop,fuse,switch)
         assert corners[label]['vehicle_V'] > 8.25
     assert all('state' in sweep[k][i] for k in CASES for i in (0, -1))
 
@@ -311,7 +349,8 @@ def run():
         if isinstance(v, dict):
             return {k: rounded(x) for k, x in v.items()}
         return v
-    data = rounded(dict(dc=sweep, low_voltage_sensitivity=corners, steady_state_12V=thermal, usb_only=usb,
+    data = rounded(dict(dc=sweep, low_voltage_sensitivity=corners, loss_of_supply=loss_of_supply(),
+                       steady_state_12V=thermal, usb_only=usb,
                        usb_live_steady_state=usb_thermal))
     (ROOT / 'review' / 'load-screen.json').write_text(json.dumps(data, indent=2) + '\n')
 

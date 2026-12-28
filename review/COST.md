@@ -1,67 +1,73 @@
-# Rev H assembly estimate · 27 December 2026
+# Rev I assembly estimate · 28 December 2026
 
-**Full assembly with detachable spring plugs for three costs an estimated $210.77 ($70.26 each) on Economic, subject to thermal approval.** This includes $201.33 at JLCPCB and $9.43 for the loose cable plugs. Full Standard with the same plugs is **$244.33 ($81.44 each)** before any required tooling edges. Request a process review and favor the cheaper tier only if it satisfies the following limits. None of these figures is a binding quote. Nothing has been ordered.
+**Budget $256.90 at JLCPCB to assemble three complete boards on Standard.** With five detachable plugs per board, that is **$262.46 ($87.49 each)** for screw terminals or **$266.33 ($88.78 each)** for the tool-free spring set. Keep the spring set for the existing harness unless the screw housings pass the fit check. Standard includes fitting the radial C15 and the other through-hole parts after SMT. Installing U3 yourself saves only $1.57 across three.
 
-- [JLCPCB](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) lists 255 ± 5 °C fixed for Economic and 240 ± 5 °C for Standard. Check the temperature **at the components**, solder time, paste, voiding, via treatment and any second heat exposure. The oven setting alone cannot qualify the board.
-- [DOIT U3, section 8](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661#page=13) recommends a 240–250 °C peak and a maximum of two reflows. [Panasonic C15, FK table](https://industrial.panasonic.com/cdbs/www-data/pdf/RDE0000/ABA0000C1181.pdf#page=4) specifies [profile 1](https://industrial.panasonic.com/cdbs/www-data/pdf/RDE0000/DME0000COL48.pdf) with a case-top peak of 250 °C, 5 s at peak, 60 s at or above 200 °C and one cycle. J7 and the entire SD circuit have been removed.
-- Standard is the better starting profile for a full factory build. Verify that U3 reaches the specified range and C15 stays within its limits. A 92 × 64 mm board falls below Standard’s 70 × 70 mm single-board minimum. Confirm added rails or panel processing and reprice. No tier has been cleared for manufacture.
-- If full Economic fails the thermal review, fitting **both U3 and C15** at home brings the same three builds to **$204.58**, saving about **$39.76 per batch or $13.25 each** versus Standard. Standard remains preferable for a full factory build if process and tooling are approved. Hand-fitting saves only $6.19 per batch against full Economic if that option is approved.
+These are estimates before rails, any special processing, shipping and taxes. No order, price reservation or assembly approval is implied. **Confirm the thermal process first.** The new 92 × 80 mm outline meets Standard's single-board minimum. The board still needs tooling edges and fiducials agreed with JLC.
+
+## Process review
+
+[JLCPCB capabilities](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) list 255 ± 5 °C fixed for Economic and 240 ± 5 °C for Standard. Treat Economic as **blocked** on the published profiles, including the hand-fit option. Every fitted part appears in both catalogs, but J7 stays in the oven even with U3 omitted. Request an actual component-temperature profile from Standard. The proposed 240–245 °C peak at U3 and J7 is a starting point for that review.
+
+- [DOIT U3, section 8](https://datasheet.lcsc.com/datasheet/pdf/91526386e499bed82a740e5aa2bd91c0.pdf?productCode=C49164661#page=13) recommends 240–250 °C peak and at most two reflows. Verify preheat, 60–120 s above 217 °C, wetting and the concealed ground joint.
+- [Hirose J7, page 11](https://datasheet.lcsc.com/datasheet/pdf/ed7c38214cbd45158a701879217600e9.pdf?productCode=C114218#page=11) shows 90–120 s preheat, 50 s at or above 230 °C and 250 °C maximum. Verify at the connector, including any later heat exposure.
+- [JWT Y1/Y3, PDF page 7](https://datasheet.lcsc.com/datasheet/pdf/41fbc54e19cdf342bd08307e0e826d54.pdf?productCode=C2831465#page=7) recommends a hotter 260 ± 5 °C lead-free peak for at most 10 s and at least 60 s above 217 °C. Ask JLC and JWT to confirm a lower peak with adequate time above liquidus and acceptable joint quality. Do not assume the recommendations overlap.
+- [Rubycon C15](https://datasheet.lcsc.com/datasheet/pdf/a54885e1d9b389f1a3c2897018605990.pdf?productCode=C432311) is a polarized radial part. Confirm factory insertion, lead forming and manual soldering after reflow. Check positive pad 1, clearance, support and proximity to the converters. This removes the prior SMD electrolytic from the shared reflow profile.
 
 ## Factory assembly
 
-All prices are USD before shipping, duties, tax and temporary promotions. Bare boards, fabricated parts, soldering, setup and tooling allowances are included in each JLC subtotal. Add one loose plug set column. The spring version preserves tool-free wire insertion. The screw version has a different housing and requires a fit check with the keying guide.
+All values are USD. JLC subtotals include the bare-board budget, parts and assembly. Add one plug set column. Each set includes one 2-way, three 3-way and one 4-way plug per board.
 
-| Assembled | Bare | Economic JLC | Standard JLC | Loose spring | Loose screw |
+| Assembled | Bare | Standard JLC | Economic JLC, blocked | Loose spring | Loose screw |
 |---:|---:|---:|---:|---:|---:|
-| 2 | 5 | 173.15 | 206.71 | 6.29 | 5.14 |
-| 3 | 5 | 201.33 | 234.90 | 9.43 | 5.56 |
-| 5 | 5 | 255.09 | 288.66 | 13.87 | 7.97 |
-| 10 | 10 | 380.06 | 413.64 | 23.23 | 15.11 |
+| 2 | 5 | 224.91 | 192.89 | 6.29 | 5.14 |
+| 3 | 5 | 256.90 | 224.88 | 9.43 | 5.56 |
+| 5 | 5 | 318.82 | 286.80 | 13.87 | 7.97 |
+| 10 | 10 | 462.88 | 430.85 | 23.23 | 15.11 |
 
-| Assembled | Economic + spring, batch / each | Economic + screw | Standard + spring | Standard + screw |
+| Assembled | Standard + spring, batch / each | Standard + screw | Economic + spring, blocked | Economic + screw, blocked |
 |---:|---:|---:|---:|---:|
-| 2 | 179.44 / 89.72 | 178.29 / 89.15 | 213.00 / 106.50 | 211.85 / 105.93 |
-| 3 | 210.77 / 70.26 | 206.89 / 68.96 | 244.33 / 81.44 | 240.46 / 80.15 |
-| 5 | 268.97 / 53.79 | 263.07 / 52.61 | 302.53 / 60.51 | 296.63 / 59.33 |
-| 10 | 403.29 / 40.33 | 395.17 / 39.52 | 436.86 / 43.69 | 428.74 / 42.87 |
+| 2 | 231.20 / 115.60 | 230.05 / 115.03 | 199.18 / 99.59 | 198.04 / 99.02 |
+| 3 | 266.33 / 88.78 | 262.46 / 87.49 | 234.32 / 78.11 | 230.44 / 76.81 |
+| 5 | 332.69 / 66.54 | 326.79 / 65.36 | 300.67 / 60.13 | 294.77 / 58.95 |
+| 10 | 486.11 / 48.61 | 477.99 / 47.80 | 454.08 / 45.41 | 445.96 / 44.60 |
 
-The [four-way spring plug](https://www.lcsc.com/product-detail/C441073.html) has just 10 pieces available. There is no allowance for spares at ten builds. If that supply runs short, price the [four-way screw version](https://www.lcsc.com/product-detail/C440849.html) or wait for stock. The other four plugs can remain spring types. Labels and unpowered physical fit checks still apply.
+The [four-way spring plug](https://www.lcsc.com/product-detail/C441073.html) showed exactly ten available, leaving no spare at ten builds. If stock falls short, verify the [four-way screw version](https://www.lcsc.com/product-detail/C440849.html) against the guide and strain relief or wait for stock. The other four plugs may remain spring types.
 
 ## Cost basis
 
-The [JLC fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) supplies the unit rates. The [Preferred exemption](https://jlcpcb.com/help/article/pcb-assembly-faqs) applies to Economic. Where the FAQ quotes different solder rates, the model uses the dedicated price table. Fees recur per order.
+The [JLC assembly fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) supplies the rates. The [Preferred exemption](https://jlcpcb.com/help/article/pcb-assembly-faqs) applies only to Economic. Where the FAQ quotes different solder rates, the dedicated price table takes precedence here. Fees recur per order.
 
-| Fixed USD per full order | Economic | Standard |
+| Fixed USD per full order | Standard | Economic |
 |---|---:|---:|
-| Single-side setup | 8.18 | 25.56 |
-| Stencil | 1.53 | 8.21 |
-| SMT feeders | 18 × 3.07 = 55.26 | 42 × 1.53 = 64.26 |
+| Single-side setup | 25.56 | 8.18 |
+| Stencil | 8.21 | 1.53 |
+| SMT feeders | 45 × 1.53 = 68.85 | 20 × 3.07 = 61.40 |
 | Manual solder setup | 3.58 | 3.58 |
 | Placement review | 0.45 | 0.45 |
-| Fixed packing | 0.00 | 0.50 |
-| **Total** | **69.00** | **102.56** |
+| Fixed packing | 0.50 | 0.00 |
+| **Total** | **107.15** | **75.14** |
 
-- **Parts** cost $97.09 for three including placement loss and minimums. The model takes the larger of the order minimum and fitted count plus per-code loss, rounds loose lines up to purchase increments, and prices that quantity. It includes no separate repair reserve. The 49 codes for 140 placements comprise 17 Basic, seven Preferred and 18 Extended SMT lines plus seven through-hole lines.
-- **Soldering** adds $1.2484 per board. Count 442 physical SMT joints at $0.0016 and 33 manual joints at $0.0164. The latter cover 15 KEFA contacts, 10 converter pins, four jumper pins and four USB shell tabs. J6 shares four lands across eight logical power and ground pins. Paste subdivisions and thermal vias add no placements. If JLC bills feeders on seven manually loaded codes as well, add $21.49 Economic or $10.71 Standard per order.
-- **Inspection and packing** use zero flagged X-ray devices in the listing snapshot. If the factory requires X-ray on a concealed pad, a single such device per board adds $1.64 per board through ten. Check the actual stepped fee for multiple devices. Standard adds $0.00003 per cm² and the $0.48 SMT floor is covered by the joint charge.
-- **Bare boards** use $31.50 for five and $38.00 for ten as planning allowances, carried from the same-size Rev G model. [JLC’s four-layer starting price](https://jlcpcb.com/features/4-layer-pcb) covers a smaller board. Confirm the 2116 stack, the three-of-five option, rails and quoted fabrication charges. Totals use unrounded costs, so rounded columns can differ by one cent.
-- **Excluded** are surcharges for panel edges, fixtures, special surface treatment, filled vias or process changes, tools, repair parts, wiring, antenna, terminations, optional JP4 and JP5 shunts, keying, enclosure, programming, functional tests and rework. The through-hole parts are budgeted for factory installation. None has confirmed factory acceptance.
+- **Components** cost $106.25 at three. The 161 placements use 53 codes, with 18 Basic, seven Preferred and 20 Extended SMT lines plus eight manually loaded codes. Use the larger of the order minimum and fitted count plus per-code placement loss. Round loose quantities to purchase increments. Apply the price break at that quantity. There is no separate repair reserve. The [independent Preferred index](https://lrks.github.io/jlcpcb-economic-parts/active.html) agrees with the previous seven fee exemptions. Verify in the quote, since the public detail pages group these with Extended. Losing all seven exemptions adds $21.49 to Economic before any adjustment to the Standard price floor.
+- **Soldering** adds $1.3724 per board. There are 499 SMT joints at $0.0016 and 35 manual joints at $0.0164. Manual work covers 15 KEFA contacts, ten converter pins, four jumper pins, four USB shell tabs and two C15 leads. J6 shares four lands across eight power and ground pins. J7 has four separate shield lands. Paste subdivisions and thermal vias add no placements. If JLC bills feeders for the eight manually loaded codes too, add $12.24 Standard or $24.56 Economic per batch.
+- **Inspection and packing** use no mandatory X-ray flags in the component listings. One inspected part per board adds $1.64 per board through ten, with stepped pricing for more. Confirm inspection of U3 and U13. Standard adds $0.00003/cm². Its $0.48 SMT minimum per board and the $14.93 minimum difference between eligible tiers are exceeded by the calculated fees in every modeled case.
+- **Bare boards** use $39.38 for five and $47.50 for ten. This scales the Rev H planning allowances by 80/64 for the larger outline. [JLC's advertised four-layer starting price](https://jlcpcb.com/features/4-layer-pcb) is for a smaller board. Confirm the 2116 stack, partial assembly and actual fabrication price. Totals use unrounded amounts and may differ by a cent from rounded columns.
+- **Excluded** are extra rails, fixtures, surface treatment, via fill, process changes, shipping, tax, duty, coupons, tools, spares, wiring, antenna, microSD cards, external terminations, optional JP4/JP5 shunts, keying, enclosure, programming, functional tests and rework. Factory acceptance of the through-hole work remains open.
 
 ## Selective hand installation
 
-The hand-fit archive removes U3 and C15 from placement, BOM and stencil. All other parts including through-hole parts stay with the factory. The one- and three-part omissions below are sensitivity calculations only. Omitting U3 alone leaves the C15 issue. Removing U14 too saves only about $3 more on three and adds soldering across the isolation boundary.
+The hand-fit package omits U3 alone from placement, BOM and paste. All other parts stay with JLC. Omitting U14 as well is a calculation only. The extra saving of about $1.48 on three adds a 16-pin soldering operation across the isolation boundary.
 
-| Assembled | U3 only, spring batch / each | U3 + C15, spring batch / each | Saving vs full Standard, batch / each | U3 + C15 + U14, spring batch / each |
+| Assembled | Standard, fit U3, spring batch / each | Saving vs full Standard, batch / each | Standard, fit U3 + U14 | Economic, fit U3, blocked |
 |---:|---:|---:|---:|---:|
-| 2 | 176.33 / 88.17 | 173.26 / 86.63 | 39.74 / 19.87 | 170.23 / 85.12 |
-| 3 | 207.65 / 69.22 | 204.58 / 68.19 | 39.76 / 13.25 | 201.56 / 67.19 |
-| 5 | 265.82 / 53.16 | 262.74 / 52.55 | 39.80 / 7.96 | 259.76 / 51.95 |
-| 10 | 399.99 / 40.00 | 396.90 / 39.69 | 39.97 / 4.00 | 393.96 / 39.40 |
+| 2 | 229.64 / 114.82 | 1.56 / 0.78 | 228.14 / 114.07 | 196.08 / 98.04 |
+| 3 | 264.76 / 88.25 | 1.57 / 0.52 | 263.28 / 87.76 | 231.20 / 77.07 |
+| 5 | 331.08 / 66.22 | 1.61 / 0.32 | 329.64 / 65.93 | 297.52 / 59.50 |
+| 10 | 484.35 / 48.44 | 1.76 / 0.18 | 482.95 / 48.30 | 450.78 / 45.08 |
 
-For three, allow $178.65 at JLC plus $16.49 for three [U3 modules](https://www.lcsc.com/product-detail/C49164661.html) and five [C15 capacitors](https://www.lcsc.com/product-detail/C128458.html), then $9.43 for plugs. The module has 40 edge pads and a central ground pad. Use a controlled paste application, preheat, local heat with a thermocouple and magnification. Inspect the center joint and install C15 last with correct polarity, avoiding another reflow over the board. Account for the time, risk of poor ground soldering, heat damage and any second shipping charge before taking the saving.
+For three, allow $239.79 at JLC plus $15.54 for three [U3 modules](https://www.lcsc.com/product-detail/C49164661.html) and $9.43 for the spring plugs. U3 has 40 edge pads and a concealed ground pad. Budget controlled paste application, preheat, local heat with a thermocouple, shielding, magnification and center-joint inspection for each board. The time, rework risk, possible damage to adjacent parts and an extra shipment can outweigh the saving.
 
-## Checks before requesting a quote
+## Before requesting a quote
 
-1. Run `python3 -B gen/cost.py` from the repository root to check the price snapshots against the generated and routed BOM. Use `--write` after review to regenerate the two derived reports. The script works offline.
-2. Refresh [JLC quantities, prices and tiers](parts-estimate-rev-h-20261227.csv) and [LCSC loose parts](parts-estimate-rev-h-loose.csv). Check the [quantity breakdown](parts-estimate-rev-h-quantities.csv) and [all batch scenarios](parts-estimate-rev-h-batches.csv). Confirm no substitutions without reviewing the [alternatives](ALTERNATIVES.md).
-3. Request the appropriate top-only assembly package for green, 1.6 mm JLC04161H-2116. Check all parts, polarity, package origins, U13 thermal pad and paste, U3 ground, USB shell, switch access and J1–J5 overhang in the factory preview. Check [harness fit](../HARNESS.md). The two archives have different paste images. Keep each with its own BOM and placement file.
+1. Run `python -B gen/cost.py` to check the dated [JLC catalog](parts-estimate-rev-i-20261228.csv), [LCSC loose parts](parts-estimate-rev-i-loose.csv) and generated reports against the design and routed BOM. After reviewing changes, use `--write` to refresh the [quantities](parts-estimate-rev-i-quantities.csv) and [all batch scenarios](parts-estimate-rev-i-batches.csv).
+2. Refresh exact stock, part tiers, minimums and price breaks before ordering. Review [alternatives](ALTERNATIVES.md) for shortages. Confirm lead forming, heat limits, concealed pads and quotes for rails and tooling.
+3. Use top-only green, 1.6 mm JLC04161H-2116. Match each archive to its own paste artwork, BOM and placement file. Check all pin-one marks, polarity, U3 and U13 ground/thermal lands, orientations of Y1/Y3, card travel, J6 shell, switch access and header overhang in the factory preview. Check [harness fit](../HARNESS.md).

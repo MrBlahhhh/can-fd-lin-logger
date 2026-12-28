@@ -63,6 +63,22 @@ def prism(shape, z, height, color):
             f"coordIndex [ {indices} ] }} }}\n")
 
 
+RADIAL = "Capacitor_THT.3dshapes/CP_Radial_D5.0mm_P2.00mm.step"
+
+
+def rubycon_mesh():
+    # Replace KiCad's generic 7 mm example with the nominal 5 x 11 mm can.
+    body = [(1+2.5*math.cos(i*math.pi/24),2.5*math.sin(i*math.pi/24)) for i in range(48)]
+    mesh = "#VRML V2.0 utf8\n" + prism(body, 0, 10.85, ".07 .08 .11")
+    mesh += prism(body,10.85,.15,".67 .68 .69")
+    # Light polarity stripe over the negative lead.
+    stripe = [(1+2.51*math.cos(i*math.pi/24),2.51*math.sin(i*math.pi/24)) for i in range(-3,4)]
+    mesh += prism(stripe,0,10.85,".65 .67 .68")
+    for x in (0,2):
+        mesh += prism([(x-.2,-.2),(x+.2,-.2),(x+.2,.2),(x-.2,.2)],-2,2.2,".65 .65 .62")
+    return mesh
+
+
 def button_mesh():
     body = [(-1.4,-2.4), (1.4,-2.4), (2.4,-1.4), (2.4,1.4),
             (1.4,2.4), (-1.4,2.4), (-2.4,1.4), (-2.4,-1.4)]
@@ -101,11 +117,11 @@ def render(folder, out):
     for row in (HERE / "render-models.sha256").read_text().splitlines():
         sha, name = row.split()
         manifest[name] = sha
-    for model_name in ("EVISUN_K7803-2000R3", "EVISUN_K7805-1000R3", "EVISUN_B0509S-3WR2"):
+    for model_name in ("EVISUN_K7803-2000R3", "EVISUN_K7805-1000R3", "EVISUN_B0509S-3WR2", "JWT_3225"):
         file = f"LoggerEdge.pretty/{model_name}.wrl"
         src = src.replace("${KIPRJMOD}/" + file, str(PCB.parent / file))
     refs = re.findall(r'\(model "([^"]+)"', src)
-    unknown = {x for x in refs if not x.startswith(str(PCB.parent / "LoggerEdge.pretty"))} - {PREFIX + name for name in (*manifest, BUTTON)}
+    unknown = {x for x in refs if not x.startswith(str(PCB.parent / "LoggerEdge.pretty"))} - {PREFIX + name for name in (*manifest, BUTTON, RADIAL)}
     if unknown:
         raise ValueError(f"Unverified model names {unknown}")
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -114,6 +130,9 @@ def render(folder, out):
     mesh.parent.mkdir(parents=True, exist_ok=True)
     mesh.write_text(button_mesh())
     src = src.replace(PREFIX + BUTTON, str(mesh))
+    radial = folder / "Rubycon.wrl"
+    radial.write_text(rubycon_mesh())
+    src = src.replace(PREFIX + RADIAL, str(radial))
     # Espressif's STEP extents are [0,18] x [0,19.2] mm. The footprint is centered.
     pattern = re.escape(PREFIX + MODULE) + r'"\s+\(offset\s+\(xyz 0 0 0\)'
     src, count = re.subn(pattern, lambda m: m[0].replace("xyz 0 0 0", "xyz -9 -9.6 0"), src)
@@ -128,12 +147,12 @@ def render(folder, out):
               "--use-board-stackup-colors"]
     for filename, view in [
         ("hero.png", ["--light-top", ".31", "--light-side", ".32", "--light-camera", ".46",
-                      "--light-side-elevation", "26", "--perspective", "--rotate", "-49,0,13", "--zoom", "1.08",
-                      "--pan", "-0.32,0.75,0", "-w", "2200", "-h", "1340"]),
+                      "--light-side-elevation", "26", "--perspective", "--rotate", "-49,0,13", "--zoom", "1.00",
+                      "--pan", "-0.32,0.75,0", "-w", "2200", "-h", "1530"]),
         ("back.png", ["--light-top", ".13", "--light-side", ".4", "--light-camera", ".05",
-                      "--light-side-elevation", "45", "--side", "bottom", "--zoom", "1.37", "-w", "2200", "-h", "1375"]),
+                      "--light-side-elevation", "45", "--side", "bottom", "--zoom", "1.13", "-w", "2200", "-h", "1820"]),
         ("top.png", ["--light-top", ".13", "--light-side", ".4", "--light-camera", ".05",
-                     "--light-side-elevation", "45", "--side", "top", "--zoom", "1.37", "-w", "2200", "-h", "1375"]),
+                     "--light-side-elevation", "45", "--side", "top", "--zoom", "1.13", "-w", "2200", "-h", "1820"]),
     ]:
         subprocess.run([*common, *view, "-o", str(out / filename), str(tmp)], check=True, env=env)
         print(out / filename, flush=True)

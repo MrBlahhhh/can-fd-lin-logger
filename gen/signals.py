@@ -11,9 +11,9 @@ def isolation(pcb):
     """Separate projected copper on every layer. This is functional isolation only."""
     island = [(56,1),(85,1),(85,7.7),(79.2,7.7),(79.2,19.9),(77.4,19.9),(77.4,22.9),(71,22.9),(71,12),(56,12)]
     main = [(1,1),(55,1),(55,13),(70,13),(70,23.9),(78.4,23.9),(78.4,20.9),(80.2,20.9),(80.2,8.7),(86,8.7),(86,1),
-            (91,1),(91,63),(1,63)]
+            (91,1),(91,79),(1,79)]
     outlines={(k.In1_Cu,"USB_GND"):island, (k.In2_Cu,"USB_VBUS"):island,
-              (k.B_Cu,"EF_RTN"):[(17.5,30),(29,30),(29,45),(17.5,45)],
+              (k.B_Cu,"EF_RTN"):[(17.5,46),(29,46),(29,61),(17.5,61)],
               (k.In2_Cu,"V3V3"):main,
               **{(layer,"GND"):main for layer in (k.F_Cu,k.B_Cu,k.In1_Cu)}}
     for z in pcb.Zones():
@@ -54,7 +54,7 @@ def check(pcb):
     isolation(pcb)
     mm = k.FromMM
     groups = {"USB_GND":{"UD_P","UD_M","DP_PORT","DM_PORT"},
-              "GND":{"USB_DP","USB_DM","DD_P","DD_M"}}
+              "GND":{"USB_DP","USB_DM","DD_P","DD_M","SD_CLK","SD_CLK_SRC","SD_CMD","SD_D0"}}
     refs = {z.GetNetname():z.GetFilledPolysList(k.In1_Cu)
             for z in pcb.Zones() if z.GetLayer()==k.In1_Cu}
     counts = Counter()

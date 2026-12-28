@@ -1,4 +1,4 @@
-# Rev H bus logger detachable plugs
+# Rev I bus logger detachable plugs
 
 Wire the five cable plugs once. To remove the logger, pull each **plug housing** straight out with the wires still clamped. The push buttons or screws release individual wires. **The wiring matches Rev F and G. Coming from Rev E or earlier, the 3.50 mm housings still fit but J2 through J5 no longer have grounds.** Remove and individually insulate any previous return wires at the logger. The old 5.08 mm plugs will not fit.
 
@@ -32,7 +32,7 @@ The [cost review](review/COST.md) accounts for purchase increments. The four-way
 
 The board holes are 1.4 mm, which also fits the Phoenix MC 1,5 headers used on Rev D (1844236, 1844223 and 1844210) with their FMC 1,5 plugs. Use one maker's plug in the same maker's header. Mixing the two hasn't been checked.
 
-Check finger clearance, straight withdrawal and cable bends on a real sample with all five plugs fitted and the enclosure closed. In the vehicle the logger still needs a fused, surge-suppressed 12 V accessory feed. **JP5 ships open.** Leave it open for normal laptop data and power the logger through J1. To power the logic from a dedicated, adequately rated 5 V bench source, remove all power and fit a 2.54 mm shunt on JP5 (BENCH). Leave vehicle wiring disconnected. The USB converter has a 3 W ceiling. USB-only operation is intended to inhibit transmission and leave LIN unpowered. Check partial-power leakage on a bench fixture. Never bridge JP5 to logger ground or operate it live. D12 separates the USB-fed rail from the vehicle input. Allow for stored charge after disconnect and verify actual reverse current on a fixture before installing.
+Check finger clearance, straight withdrawal and cable bends on a real sample with all five plugs fitted and the enclosure closed. In the vehicle the logger still needs a fused, surge-suppressed 12 V accessory feed. **JP5 ships open.** Leave it open for normal laptop data and power the logger through J1. To power the logic from a dedicated, adequately rated 5 V bench source, remove all power and fit a 2.54 mm shunt on JP5 (BENCH). Leave vehicle wiring disconnected. The USB converter has a 3 W ceiling. Leave the radio off and J7 empty on USB-only power. Stop optional recording before switching off J1 or ejecting the card. USB-only operation is intended to inhibit transmission and leave LIN unpowered. Check partial-power leakage on a bench fixture. Never bridge JP5 to logger ground or operate it live. D12 separates the USB-fed rail from the vehicle input. Allow for stored charge after disconnect and verify actual reverse current on a fixture before installing.
 
 ## Standalone sensor bus
 

@@ -1,8 +1,9 @@
 #include "mcp2518.hpp"
+#include "card.hpp"
 #include <cassert>
 #include <cstdio>
 
-using namespace rev_h;
+using namespace rev_i;
 
 #ifdef NDEBUG
 #error Run tests with assertions enabled.
@@ -14,7 +15,7 @@ static void interlock_test() {
     pins.fill(true);
     bool stopping = true;
     auto drive = [&](unsigned gpio, bool high) {
-        if (stopping && gpio == 8 && !high)
+        if (stopping && gpio == 5 && !high)
             assert(!pins[12] && !pins[13] && !pins[14] && !pins[2]);
         pins.at(gpio) = high;
     };
@@ -22,20 +23,20 @@ static void interlock_test() {
     const Checks valid{true, false, {true, true, true, true}};
     tx.stop(drive);
     stopping = false;
-    assert(!pins[8] && !pins[12] && !pins[13] && !pins[14] && !pins[2]);
+    assert(!pins[5] && !pins[12] && !pins[13] && !pins[14] && !pins[2]);
     assert(!tx.arm({}, valid, 0, drive));
     assert(!tx.arm({Mode::pressure_ack}, valid, 0, drive));
     assert(!tx.arm(one, Checks{}, 0, drive));
     assert(!tx.arm(one, {true, false, {}}, 0, drive));
     assert(tx.arm(one, valid, 0, drive));
-    assert(pins[8] && !pins[12] && !tx.may_queue(Bus::can1));
+    assert(pins[5] && !pins[12] && !tx.may_queue(Bus::can1));
     assert(tx.service(1499, true, false, drive) && !pins[12]);
-    assert(tx.service(1500, true, false, drive) && !pins[8] && pins[12]);
+    assert(tx.service(1500, true, false, drive) && !pins[5] && pins[12]);
     assert(!pins[13] && !pins[14] && !pins[2]);
     assert(tx.may_queue(Bus::can1) && !tx.may_queue(Bus::can2));
     for (unsigned i = 2; i <= 4; ++i) {
         assert(tx.service(1500*i, true, false, drive) && pins[12]);
-        assert(pins[8] == (i % 2 == 0));
+        assert(pins[5] == (i % 2 == 0));
     }
     stopping = true;
     assert(!tx.service(8001, false, false, drive));
@@ -124,11 +125,96 @@ static void stream_test() {
     assert(!stream.push(first));
 }
 
+static void card_test() {
+    static_assert(pin::sd_d0 == 9 && pin::sd_clk == 10 && pin::sd_cmd == 11 && pin::sd_cd_n == 43);
+    static_assert(pin::vehicle_monitor == 44 && pin::lin_wake == 4);
+    CardPermit permit;
+    assert(!permit.may_write(true, true, false));
+    assert(!permit.start(false, true, false));
+    assert(!permit.start(true, false, false));
+    assert(!permit.start(true, true, true));
+    assert(permit.start(true, true, false) && permit.may_write(true, true, false));
+    assert(!permit.may_write(true, false, false) && !permit.may_write(true, true, false));
+    assert(permit.start(true, true, false) && !permit.may_write(false, true, false));
+    assert(!permit.may_write(true, true, false));
+    assert(permit.start(true, true, false) && !permit.may_write(true, true, true));
+    assert(!permit.may_write(true, true, false));
+    const std::uint8_t check[] = "123456789";
+    assert(card_crc32(check, 9) == 0xcbf43926U);
+
+    constexpr std::uint64_t session = 0x0102030405060708ULL;
+    constexpr unsigned number = 17;
+    Stream<2> stream;
+    Frame frame{};
+    frame.flags = Fd;
+    frame.dlc = 15;
+    frame.data[63] = 37;
+    assert(stream.push(frame));
+    const Packet full = *stream.front();
+    stream.pop();
+    frame.dlc = 0;
+    assert(stream.push(frame));
+    CardSector sector(session, number);
+    assert(!sector.seal());
+    assert(!sector.append(Packet{}));
+    auto malformed = full;
+    malformed.length = 93;
+    assert(!sector.append(malformed));
+    CardSector zero(0, number);
+    assert(zero.append(full) && !zero.seal());
+    assert(sector.append(*stream.front()));
+    for (unsigned i = 0; i < 4; ++i) assert(sector.append(full));
+    assert(!sector.append(full)); // 29 + 5*93 would cross the CRC field
+    const auto out = sector.seal();
+    assert(out && (*out)[4] == 8 && (*out)[11] == 1 && (*out)[12] == 17);
+    unsigned seen = 0;
+    auto visit = [&](const Packet& p) {
+        const auto& expect = seen++ ? full : *stream.front();
+        assert(p.length == expect.length &&
+               std::equal(p.bytes.begin(), p.bytes.begin() + p.length, expect.bytes.begin()));
+    };
+    assert(CardSector::recover(*out, session, number, visit) && seen == 5);
+    assert(!CardSector::recover(*out, session + 1, number, visit));
+    assert(!CardSector::recover(*out, session, number + 1, visit));
+    auto broken = *out;
+    broken[105] ^= 73;
+    assert(!CardSector::recover(broken, session, number, visit));
+    for (unsigned n = 0; n < out->size(); ++n) {
+        broken = *out;
+        for (unsigned i = n; i < out->size(); ++i) broken[i] ^= 0xff;
+        assert(!CardSector::recover(broken, session, number, visit));
+    }
+    for (unsigned i : {0U, 45U, 46U, 47U, 507U}) {
+        broken = *out;
+        broken[i] = 255; // malformed header, length, version, channel or padding
+        const auto crc = card_crc32(broken.data(), 508);
+        for (unsigned j = 0; j < 4; ++j) broken[508+j] = std::uint8_t(crc >> (8*j));
+        assert(!CardSector::recover(broken, session, number, visit));
+    }
+    assert(seen == 5); // no partial delivery
+
+    // Exactly 492 bytes of records, with no padding to terminate the loop.
+    CardSector packed(session, number);
+    stream.pop();
+    for (auto dlc : {0, 1, 13, 15, 15, 15, 15}) {
+        frame.dlc = std::uint8_t(dlc);
+        assert(stream.push(frame) && packed.append(*stream.front()));
+        stream.pop();
+    }
+    const auto exact = packed.seal();
+    assert(exact && (*exact)[507] == 37 && !packed.append(full));
+    unsigned count = 0;
+    assert(CardSector::recover(*exact, session, number, [&](const Packet&) { ++count; }));
+    assert(count == 7);
+}
+
 struct Port {
-    unsigned sck = 16000000, sysclk = 40000000, selects = 0, expected_cs = 10;
+    unsigned sck = 16000000, sysclk = 40000000, selects = 0, expected_cs = 8;
     unsigned bad_crc = 0, statuses = 0, messages = 0, offset = 76;
     std::array<unsigned, 3> indices{4, 5, 5};
     bool selected = false, fail = false;
+    enum class Phase { idle, setup, transfer, hold, deselect, release };
+    Phase phase = Phase::idle;
     std::uint8_t status = 1;
     std::uint64_t now = 1000;
     unsigned sck_hz() const { return sck; }
@@ -136,11 +222,29 @@ struct Port {
     std::uint64_t now_us() const { return now; }
     void write(unsigned pin, bool value) {
         assert(pin == expected_cs && value != selected);
+        assert(phase == (value ? Phase::idle : Phase::deselect));
         selected = value;
+        phase = value ? Phase::setup : Phase::release;
         if (value) ++selects;
     }
+    void delay_ns(unsigned ns) {
+        // Check real setup/hold limits including a nominal 10 ns path allowance.
+        assert(ns >= 10);
+        const auto scaled = std::uint64_t(ns - 10) * sck;
+        if (phase == Phase::setup) {
+            assert(selected && scaled >= 500000000);
+            phase = Phase::transfer;
+        } else if (phase == Phase::hold) {
+            assert(selected && scaled >= 1000000000);
+            phase = Phase::deselect;
+        } else {
+            assert(!selected && phase == Phase::release && scaled >= 2000000000);
+            phase = Phase::idle;
+        }
+    }
     bool transfer(const std::uint8_t* tx, std::uint8_t* rx, unsigned n) {
-        assert(selected && (tx[0] & 0xf0) == 0xb0);
+        assert(selected && phase == Phase::transfer && (tx[0] & 0xf0) == 0xb0);
+        phase = Phase::hold;
         if (fail) return false;
         const unsigned addr = (tx[0] & 15) * 256 + tx[1];
         std::fill_n(rx, n, 0);
@@ -175,11 +279,16 @@ struct Port {
 static void spi_test() {
     Port p;
     Mcp2518<Bus::can1, Port> a(p);
-    assert(a.safe_clock(17000000, 40000000));
-    assert(!a.safe_clock(17000001, 40000000));
+    assert(a.safe_clock(16000000, 40000000));
+    assert(!a.safe_clock(16000001, 40000000));
+    assert(!a.safe_clock(17000000, 40000000));
+    assert(a.safe_clock(8500000, 20000000));
+    assert(!a.safe_clock(8500001, 20000000));
+    assert(!a.safe_clock(16000000, 40000001));
+    assert(!a.safe_clock(16000000, 0));
     assert(!a.safe_clock(16000000, 20000000));
     assert(!a.safe_clock(0, 40000000));
-    p.sck = 20000000;
+    p.sck = 17000000;
     assert(!a.sync() && p.selects == 0);
     p.sck = 16000000;
     p.bad_crc = 1;
@@ -208,10 +317,14 @@ static void spi_test() {
     assert(a.peek(f) == Rx::fault && !p.selected && f.us == 1019);
     p.fail = true;
     assert(!a.sync() && !p.selected);
+    assert(p.phase == Port::Phase::idle);
     p.fail = false;
-    p.expected_cs = 11;
+    p.sck = 8500000;
+    p.sysclk = 20000000;
+    p.expected_cs = 15;
     Mcp2518<Bus::can3, Port> b(p);
     assert(b.peek(f) == Rx::ready && f.bus == Bus::can3 && f.us == 1100 && (f.flags & HostTime));
+    assert(p.phase == Port::Phase::idle);
 }
 
 int main() {
@@ -219,5 +332,6 @@ int main() {
     clock_test();
     stream_test();
     spi_test();
-    std::puts("Rev H host tests passed: gating, timebase wrap, stream loss accounting, MCP2518FD READ_CRC");
+    card_test();
+    std::puts("Rev I host tests passed: gating, timebase wrap, stream loss accounting, MCP2518FD READ_CRC, microSD recovery");
 }

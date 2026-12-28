@@ -11,12 +11,13 @@ import pcbnew as k
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / ".build"
-PASTE = 454  # Flashes on the full build.
+PASTE = 511  # Flashes on the full build.
 BOARD = ROOT / "bus-logger.kicad_pcb"
 REVIEW = ROOT / "review"
 # Offset from footprint origin to the F.Fab body center in KiCad board mm.
 # J1-J5 use the fitted KEFA body, 9.2 mm deep with its pins 1.3 mm from the back.
-CENTERS = {"U1": (2.54, -1.175), "U2": (2.54, 2.35), "U15": (-2.6, 7.615),
+# J7 uses the connector envelope, excluding the illustrated removable card.
+CENTERS = {"C15": (0,1), "J7": (0,-.25), "U1": (2.54, -1.175), "U2": (2.54, 2.35), "U15": (-2.6, 7.615),
            **{f"J{i}": (1.75*(n-1), 3.3) for i,n in enumerate([4,3,3,3,2], 1)},
            **{f"JP{i}": (1.27, 0) for i in range(1,6)}}
 
@@ -58,17 +59,19 @@ def position(r):
 
 
 def build(tmp):
-    rows = read(REVIEW/"parts-estimate-rev-h-20261227.csv")
+    rows = read(REVIEW/"parts-estimate-rev-i-20261228.csv")
     fit = {ref:r for r in read(REVIEW/"bom.csv") if r["Fit"]=="fit"
            for ref in r["References"].split()}
     refs = [ref for r in rows for ref in r["References"].split()]
-    assert len(set(r["JLC code"] for r in rows)) == len(rows) == 49
-    assert len(refs) == len(fit) == 140 and set(refs) == set(fit)
+    assert len(set(r["JLC code"] for r in rows)) == len(rows) == 53
+    assert len(refs) == len(fit) == 161 and set(refs) == set(fit)
     module, = (r for r in rows if r["References"] == "U3")
     assert module["Catalog model"] == fit["U3"]["Manufacturer part or specification"] == "ESPS3-32E-N16R8"
     assert module["JLC code"] == "C49164661"
     critical = {"D12": "C18905", "U16": "C19653", "U17": "C5593",
-                "U18": "C5597", "U19": "C192549", "JP5": "C492401"}
+                "U18": "C5597", "U19": "C6085", "JP5": "C492401", "JP4": "C492401",
+                "C15": "C432311", "U20": "C19653", "U21": "C5218924",
+                "Y1": "C2831465", "Y3": "C2831465", "J7": "C114218"}
     for r in rows:
         for ref in r["References"].split():
             if ref in critical:
@@ -114,43 +117,42 @@ def build(tmp):
     c15 = pcb.FindFootprintByReference("C15")
     cap = Counter((p.GetPosition().x, -p.GetPosition().y)
                   for p in c15.Pads() if p.GetLayerSet().Contains(k.F_Paste))
-    assert cap.total() == 2 and cap <= hits
+    assert not cap and all(p.GetAttribute()==k.PAD_ATTRIB_PTH for p in c15.Pads())
     # Suppress only these paste apertures on the disposable copy. Keep
     # footprint ownership with the board in KiCad's Python bindings.
-    for footprint in (module, c15):
-        for pad in footprint.Pads():
-            layers = pad.GetLayerSet()
-            if layers.Contains(k.F_Paste):
-                layers.RemoveLayer(k.F_Paste)
-                pad.SetLayerSet(layers)
+    for pad in module.Pads():
+        layers = pad.GetLayerSet()
+        if layers.Contains(k.F_Paste):
+            layers.RemoveLayer(k.F_Paste)
+            pad.SetLayerSet(layers)
     copy = tmp/BOARD.name
     assert k.SaveBoard(str(copy), pcb)
     omit, remaining = paste(copy, tmp/"omit-paste")
-    assert remaining == hits - u3 - cap and remaining.total()==PASTE-51 and not ((u3+cap) & remaining)
+    assert remaining == hits - u3 and remaining.total()==PASTE-49 and not (u3 & remaining)
 
     for manual, layer in [(False, full), (True, omit)]:
-        name = "rev-h-fit-U3-C15-yourself" if manual else "rev-h-full"
+        name = "rev-i-fit-U3-yourself" if manual else "rev-i-full"
         out = tmp/name
         out.mkdir()
-        selected = [r for r in rows if not manual or r["References"] not in ("U3","C15")]
+        selected = [r for r in rows if not manual or r["References"] != "U3"]
         bom = [(r["Catalog model"], ",".join(r["References"].split()),
                 fit[r["References"].split()[0]]["Footprint"].split(":")[-1], r["JLC code"])
                for r in selected]
-        cpl = [position(p) for p in placements if not manual or p["Ref"] not in ("U3","C15")]
+        cpl = [position(p) for p in placements if not manual or p["Ref"] != "U3"]
         assert {ref for b in bom for ref in b[1].split(",")} == {p[0] for p in cpl}
-        assert len(cpl)==140-2*manual and len(bom)==49-2*manual
+        assert len(cpl)==161-manual and len(bom)==53-manual
         write(out/"BOM.csv", ["Comment","Designator","Footprint","LCSC Part #"], bom)
         write(out/"CPL.csv", ["Designator","Mid X","Mid Y","Layer","Rotation"], cpl)
         with ZipFile(out/"Gerbers.zip","w",ZIP_DEFLATED) as z:
             for p in files+[layer]:
                 z.write(p,p.name)
-        note = ("Leave U3 and C15 bare. No paste, placement or solder on either. Owner fits both."
+        note = ("Leave U3 bare. No paste, placement or solder on U3. Owner fits U3."
                 if manual else "Populate U3, DOIT ESPS3-32E-N16R8, C49164661.")
-        (out/"README.txt").write_text(f"""Rev H logger • quote only • confirm reflow profile and eligibility • 4 layers • top assembly
+        (out/"README.txt").write_text(f"""Rev I logger • quote only • confirm reflow profile and eligibility • 4 layers • top assembly
 {note}
 Request JLC04161H-2116, 1.6 mm, confirm actual stack and via treatment.
 Prototype for review only. Unverified reset behavior, thermal margins and EMC.
-J1.4 is the only return. J2-J4.3 and J5.2 NC. Rev H firmware only.
+J1.4 is the only return. J2-J4.3 and J5.2 NC. Rev I firmware only.
 Use the inner Gerbers.zip for PCB geometry and the matching BOM.csv and CPL.csv.
 Check stencil treatment, via-in-pad processing, rotations, polarity, THT placement,
 stock and all matched models before approving production. Leave JP4 and JP5 open.
@@ -159,8 +161,13 @@ U15 is a 5 V to 9 V isolated module, pin 1 at the board edge next to J6.
 U2 stands 17.5 mm tall. J1-J5 overhang the lower board edge.
 GPIO47/48 are NC. D12 stripe at pad 1, VIN_PROTECTED. JP5 is for bench power only.
 U13 pad 17 uses a 3.3 mm square print for 0.125 mm stencil and six peripheral
-thermal vias. Verify coverage and voids. Verify U3 and C15 part temperatures
-on a full assembly. Standard may need panel tooling rails.
+thermal vias. Inspect coverage and voids. U3 has nine 0.90 mm mask windows.
+Keep all 12 interleaved 0.20 mm holes covered on both faces. Confirm drill class
+and plug/fill treatment before CAM. Do not gang-open this pad.
+Fit C15 (+ at pin 1) and other through-hole parts AFTER reflow. Keep J7 fitted.
+Standard PCBA requested. Confirm component profiles including J7, U3 if fitted,
+and Y1/Y3. Check tooling rails and fiducials with overhang at both ends.
+Confirm HRO front slots 0.60 x 1.40 and rear 0.60 x 1.70 mm finished sizes.
 See COST.md for unresolved sourcing and assembly details. No substitutions approved.
 """)
         bundle = BUILD/(name+".zip")

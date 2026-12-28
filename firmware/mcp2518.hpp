@@ -2,7 +2,7 @@
 
 #include "live.hpp"
 
-namespace rev_h {
+namespace rev_i {
 
 // DS20006027B §4.3. Shift C/A/N and payload MSB first, seed 0xffff.
 // No reflected bits or final XOR. This is the controller's SPI checksum.
@@ -14,11 +14,6 @@ inline std::uint16_t crc16(const std::uint8_t* bytes, unsigned count) {
             crc = std::uint16_t((crc << 1) ^ ((crc & 0x8000) ? 0x8005 : 0));
     }
     return crc;
-}
-
-inline std::uint32_t le32(const std::uint8_t* p) {
-    return std::uint32_t(p[0]) | (std::uint32_t(p[1]) << 8) |
-           (std::uint32_t(p[2]) << 16) | (std::uint32_t(p[3]) << 24);
 }
 
 enum class Rx { empty, overflow, fault, ready };
@@ -44,11 +39,17 @@ template<Bus Channel, class Port> class Mcp2518 {
         tx[1] = std::uint8_t(address);
         tx[2] = std::uint8_t(ram ? bytes / 4 : bytes);
         for (unsigned retry = 0; retry < 3; ++retry) {
-            if (!safe_clock(port_.sck_hz(), port_.sysclk_hz())) return false;
-            // U19 inverts the request. The port must not apply native CS.
-            port_.write(cs, true);
+            const unsigned sck = port_.sck_hz();
+            if (!safe_clock(sck, port_.sysclk_hz())) return false;
+            // DS20006027B table 7-6, measured at the controller. Include
+            // 10 ns for U19 (6.7 ns max at 3.0–3.6 V) and trace skew.
+            const unsigned period_ns = (1000000000U + sck - 1) / sck;
+            port_.write(cs, true); // active-high request, no native CS
+            port_.delay_ns((period_ns + 1) / 2 + 10);
             const bool ok = port_.transfer(tx, rx, bytes + 5);
+            port_.delay_ns(period_ns + 10);
             port_.write(cs, false);
+            port_.delay_ns(2 * period_ns + 10); // SDO high-Z even on failure
             if (!ok) return false; // incomplete transaction needs transport recovery
             std::copy_n(tx, 3, rx);
             const auto check = (rx[bytes + 3] << 8) | rx[bytes + 4];
@@ -64,8 +65,10 @@ public:
     explicit Mcp2518(Port& port) : port_(port) {}
 
     static constexpr bool safe_clock(unsigned sck, unsigned sysclk) {
-        // DS80000789F #4. Apply on the whole port, including writes elsewhere.
-        return sck && sysclk && sysclk <= 40000000 && 200ULL*sck <= 85ULL*sysclk;
+        // 17 MHz rounds below the 59 ns minimum period. Keep margin
+        // and enforce DS80000789F #4 even at a reduced system clock.
+        return sck && sck <= 16000000 && sysclk && sysclk <= 40000000 &&
+               200ULL * sck <= 85ULL * sysclk;
     }
 
     void reset_clock() { clock_.reset(); }
@@ -118,4 +121,4 @@ public:
     }
 };
 
-} // namespace rev_h
+} // namespace rev_i

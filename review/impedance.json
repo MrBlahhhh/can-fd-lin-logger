@@ -36,6 +36,20 @@
         ]
       ]
     },
+    "sd": {
+      "width_mm": 0.22,
+      "reference": "GND",
+      "samples": 1983,
+      "outside_reference": 0
+    },
+    "sd_lengths_mm": {
+      "SD_CMD": 16.698387078612623,
+      "SD_D0": 16.69769119345812,
+      "SD_CLK_SRC": 2.725,
+      "SD_CLK": 12.319782463805517,
+      "R24 span": 1.65,
+      "CLK total": 16.694782463805517
+    },
     "usb_lengths_mm": {
       "J6 A": [
         23.66828593143547,
@@ -103,6 +117,15 @@
           "domain_change_ohm": 0.001,
           "mesh_change_ohm": 0.111
         }
+      ],
+      "sd": [
+        {
+          "gap_mm": null,
+          "ohm": 35.936,
+          "bare_ohm": 37.9,
+          "domain_change_ohm": 0.012,
+          "mesh_change_ohm": 0.05
+        }
       ]
     },
     "3313": {
@@ -137,6 +160,15 @@
           "bare_ohm": 90.424,
           "domain_change_ohm": 0.002,
           "mesh_change_ohm": 0.12
+        }
+      ],
+      "sd": [
+        {
+          "gap_mm": null,
+          "ohm": 41.771,
+          "bare_ohm": 44.008,
+          "domain_change_ohm": 0.019,
+          "mesh_change_ohm": 0.054
         }
       ]
     },
@@ -173,6 +205,15 @@
           "domain_change_ohm": 0.002,
           "mesh_change_ohm": 0.14
         }
+      ],
+      "sd": [
+        {
+          "gap_mm": null,
+          "ohm": 45.748,
+          "bare_ohm": 48.17,
+          "domain_change_ohm": 0.025,
+          "mesh_change_ohm": 0.063
+        }
       ]
     },
     "7628": {
@@ -207,6 +248,15 @@
           "bare_ohm": 126.284,
           "domain_change_ohm": 0.005,
           "mesh_change_ohm": 0.151
+        }
+      ],
+      "sd": [
+        {
+          "gap_mm": null,
+          "ohm": 62.079,
+          "bare_ohm": 65.064,
+          "domain_change_ohm": 0.075,
+          "mesh_change_ohm": 0.069
         }
       ]
     }

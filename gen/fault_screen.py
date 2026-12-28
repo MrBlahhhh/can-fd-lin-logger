@@ -1,4 +1,4 @@
-"""Reproduce Rev H harness fault review from the saved KiCad pin assignments."""
+"""Reproduce Rev I harness fault review from the saved KiCad pin assignments."""
 from collections import Counter, defaultdict
 from itertools import chain, permutations, product
 from math import perm
@@ -19,7 +19,7 @@ HOST = {"USB_FEED", "USB_VBUS", "USB_GND", "USB_3V3", "USB_SW", "USB_GATE", "CC1
 
 def read_board():
     board = k.LoadBoard(str(ROOT / "bus-logger.kicad_pcb"))
-    assert board.GetTitleBlock().GetRevision() == "H"
+    assert board.GetTitleBlock().GetRevision() == "I"
     parts = {p["ref"]: p for p in json.loads((ROOT / "design.json").read_text())["parts"]}
     nodes, nc, seen = defaultdict(set), set(), set()
     for fp in board.GetFootprints():
@@ -63,11 +63,11 @@ def read_board():
         assert parts[ref]["mpn"] == "AO3400A", ref
 
     assert parts["U3"]["mpn"] == "ESPS3-32E-N16R8"
-    check("U3", G, "V3V3", "EN", "LIN_EN", "ACT_N", "LIN_RX", "B_MISO_CPU",
-          "B_MOSI", "B_SCK", "A_MOSI", "", "TX_HEART", "USB_DM", "USB_DP",
-          "JTAG_SEL", "", "VEH_MON", "CS1_REQ", "CS3_REQ", "REQ1", "REQ2",
+    check("U3", G, "V3V3", "EN", "LIN_WAKE", "TX_HEART", "LIN_RX", "B_MISO_CPU",
+          "CS3_REQ", "B_SCK", "A_MOSI", "B_MOSI", "CS1_REQ", "USB_DM", "USB_DP",
+          "JTAG_SEL", "", "SD_D0", "SD_CLK_SRC", "SD_CMD", "REQ1", "REQ2",
           "REQ3", "IRQ1_N", "", "", "", "BOOT_N", "", "", "",
-          "A_SCK", "A_MISO", "TWAI_TX", "TWAI_RX", "IRQ3_N", "", "",
+          "A_SCK", "A_MISO", "TWAI_TX", "TWAI_RX", "IRQ3_N", "VEH_MON", "SD_CD_CPU",
           "REQ_LIN", "LIN_TX", G, G)
     pull("R25", "JTAG_SEL", "V3V3", "10k")
     pull("R2", "EN", "V3V3", "10k")
@@ -102,9 +102,9 @@ def read_board():
           "TX_HEART","WD_ARM","VEH_OK","","WD_ARM","GND","WD_RC1","V3V3")
     check("U19","CS1_REQ",G,"CS3_REQ","CS3_N","V3V3","CS1_N")
     assert nodes["TX_PERMIT"] == {("U18","5")} | {("U17", n) for n in ("2","5","10","13")}
-    assert nodes["VEH_OK"] == {("U16","1"),("U18","3"),("U18","11"),("R43","1"),("R33","1")}
-    assert [parts[f"U{i}"]["mpn"] for i in range(16,20)] == [
-        "TPS3808G01DBVR","74HC08D,653","74HC123D,653","74LVC2G04GW,125"]
+    assert nodes["VEH_OK"] == {("U16","1"),("U21","2"),("U18","3"),("U18","11"),("R43","1"),("R33","1")}
+    assert [parts[f"U{i}"]["mpn"] for i in range(16,22)] == [
+        "TPS3808G01DBVR","74HC08D,653","74HC123D,653","74LVC2G14GW,125","TPS3808G01DBVR","TLV803EA30DBZR"]
 
     for i, port in enumerate(PORTS, 1):
         check(f"J{i}", *port)
@@ -131,9 +131,15 @@ def read_board():
     assert parts["U8"]["mpn"] == "TLIN1029ADRQ1"
     gate("Q1", "TX_EN_LIN", "LIN_TX", "LIN_TXD")
     pull("R17", "LIN_RX", "V3V3")
-    pull("R18", "LIN_EN", G)
+    pull("R18", "LIN_WAKE", G)
+    check("U21", G, "VEH_OK", "V3V3")
+    check("U20","LIN_EN",G,"LIN_WAKE","","LOGIC_SENSE","V3V3")
+    check("D13", "LIN_HOLD", "LIN_CHARGE")
+    check("C30", "LIN_HOLD", G)
+    pull("R47","V3V3","LIN_EN","10k")
+    pull("R48","V3V3","LIN_CHARGE","33")
     pull("R403", "TX_EN_LIN", G)
-    pull("R404", "LIN_TXD", "V3V3", "10k")
+    pull("R404", "LIN_TXD", "LIN_HOLD", "2.2k")
     check("D8", "LIN", "", G)
     check("C11", "LIN", G)
     assert nodes["LIN"] == {("J5", "1"), ("U8", "6"), ("D8", "1"),
@@ -175,7 +181,9 @@ def read_board():
     assert nodes["USB_SW"] == {("Q5", "3"), ("C20", "1"), ("U15", "1")}
     assert nodes["VUSB_ISO"] == {("U15", "6"), ("C22", "1"), ("R27", "1"),
                                  ("R28", "1"), ("D11", "2")}
-    assert "J7" not in parts
+    assert parts["J7"]["mpn"] == "DM3AT-SF-PEJM5"
+    assert nodes["SD_DETECT"] == {("J7","9"),("R16","1"),("D4","1"),("R44","1")}
+    pull("R44","SD_DETECT","SD_CD_CPU","2.2k")
     assert all(parts["U3"]["pins"][p] == G for p in ("1", "40", "41"))
     check("TP1", G)
     return parts["R406"]["mpn"]
@@ -311,11 +319,11 @@ def report():
     stress = sum(n for (over, _), n in hard.items() if over)
     assert len(SIGNALS) == 7
     current = lambda v: f"{1000*v/990:.2f} mA, {v*v/990:.3f} W"
-    return f"""# Rev H wiring fault review
+    return f"""# Rev I wiring fault review
 
 **Arbitrary miswiring can still damage the board, wiring or another node.** J1.4 connects directly to logger ground. A positive lead there and any other conductive return to chassis form a short outside both F1 and U13. Fuse the positive feed at its source. Keep the enclosure, antenna hardware and the USB shell isolated from unintended returns. Leave JP4 open on a vehicle network. Check the [wire map](../HARNESS.md) and continuity before powering anything.
 
-This is a static review of the saved Rev H board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
+This is a static review of the saved Rev I board. Reproduce with `kicad-python gen/fault_screen.py`. The script compares all numbered pads and component values to the design manifest, then independently checks port assignments, bus loads, return paths, bias and USB domains. It also rejects routed tracks or zones assigned to named no-connects. It cannot detect every unintended physical connection. Run copper and schematic checks separately and verify an assembled sample. No live faults or environmental tests have been performed.
 
 ## Transmit interlock
 
@@ -385,7 +393,7 @@ The opposing-source case needs more than 1 W of **derated** capability at the ac
 
 ### Remaining validation
 
-Inspect the assembled insulation and connector polarity with every harness disconnected. Check continuity to chassis, antenna, mounting hardware and USB shell with the enclosure closed. Use isolated, current-limited dummy loads and instrumentation for subsequent bench characterization. Verify startup and off-state leakage, source fuse coordination, transceiver and resistor temperatures, alternate returns, repeat mating and recovery. Never perform fault injection on a vehicle, a host computer or a connected network. Exclude combinations beyond device limits from powered tests.
+Keep the card out during power-fault tests. A falling VEH_OK inhibits transmission and requests a stop. There is no guaranteed write time after power loss.\n\nInspect the assembled insulation and connector polarity with every harness disconnected. Check continuity to chassis, antenna, mounting hardware and USB shell with the enclosure closed. Use isolated, current-limited dummy loads and instrumentation for subsequent bench characterization. Verify startup and off-state leakage, source fuse coordination, transceiver and resistor temperatures, alternate returns, repeat mating and recovery. Never perform fault injection on a vehicle, a host computer or a connected network. Exclude combinations beyond device limits from powered tests.
 """
 
 
@@ -396,4 +404,4 @@ if __name__ == "__main__":
     target = ROOT / "review" / "FAULTS.md"
     target.parent.mkdir(exist_ok=True)
     target.write_text(result)
-    print("Rev H fault screen passed topology checks. See review/FAULTS.md for limits.")
+    print("Rev I fault screen passed topology checks. See review/FAULTS.md for limits.")

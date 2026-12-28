@@ -30,7 +30,24 @@
         8.24363673
       ]
     },
-    "U16_reset_sink_GPIO9_high_A": 0.00072727,
+    "U16_U21_sink_GPIO44_high_A": 0.00072727,
+    "U21_trip_min_typ_max_V": {
+      "fall": [
+        3.0184,
+        3.08,
+        3.1416
+      ],
+      "rise": [
+        3.0455656,
+        3.11696,
+        3.188724
+      ]
+    },
+    "U21_rearm_min_typ_max_ms": [
+      130,
+      200,
+      270
+    ],
     "assumed_U13_on_1k_load_V_by_ms": {
       "0": 12.0,
       "2": 7.83249872,
@@ -49,10 +66,83 @@
       "19": 0.09116162
     }
   },
-  "low_efficiency_rf_peak": {
-    "peak_demand_A": 0.88395091,
-    "margin_to_limit_A": 0.24476196,
-    "ramp_rectangle_A2s": 0.01582763
+  "lin_hold": {
+    "U20_trip_min_typ_max_V": {
+      "fall": [
+        2.86184822,
+        2.9727,
+        3.08666503
+      ],
+      "rise": [
+        2.86184822,
+        3.0172905,
+        3.17921696
+      ]
+    },
+    "U20_rearm_min_typ_max_ms": [
+      12,
+      20,
+      28
+    ],
+    "MR_fraction_VDD": 0.068542,
+    "EN_high_V": 2.59836993,
+    "R48_step_peak_A": 0.11019284,
+    "R48_step_peak_W": 0.39669421,
+    "R48_step_uJ": 77.76,
+    "five_time_constants_ms": 1.9998,
+    "C30_effective_uF": 5.0,
+    "prior_discharge_A": 0.00165789,
+    "VF_V": 0.6,
+    "TXD_leak_uA": 15.0,
+    "initial_hold_V": 2.20659066,
+    "hold_needed_V": 2.068882,
+    "by_reverse_leak_mA": {
+      "1": {
+        "time_to_2V_us": 259.05610184,
+        "TXD_V_by_us": {
+          "0": 2.1353035,
+          "15": 2.12746909,
+          "20": 2.12485762,
+          "35": 2.1170232,
+          "65": 2.10135438,
+          "100": 2.08307408
+        }
+      },
+      "5": {
+        "time_to_2V_us": 103.41760246,
+        "TXD_V_by_us": {
+          "0": 2.1353035,
+          "15": 2.11567868,
+          "20": 2.10913707,
+          "35": 2.08951224,
+          "65": 2.05026259,
+          "100": 2.00447132
+        }
+      },
+      "10": {
+        "time_to_2V_us": 59.0624148,
+        "TXD_V_by_us": {
+          "0": 2.1353035,
+          "15": 2.10094066,
+          "20": 2.08948638,
+          "35": 2.05512353,
+          "65": 1.98639785,
+          "100": 1.90621788
+        }
+      }
+    }
+  },
+  "low_efficiency_ramp": {
+    "rf_peak": {
+      "peak_demand_A": 0.8984564,
+      "margin_to_limit_A": 0.23025647,
+      "ramp_rectangle_A2s": 0.01635076
+    },
+    "rf_plus_card": {
+      "peak_demand_A": 1.32933245,
+      "margin_to_limit_A": -0.20061958,
+      "ramp_rectangle_A2s": 0.03576827
+    }
   },
   "thresholds_min_typ_max_V": {
     "uv_on": [
@@ -105,19 +195,49 @@
   "ramp_capacitor_peak_A": 0.06837187,
   "ramp_16V": {
     "live": {
-      "peak_demand_A": 0.31042206,
-      "margin_to_limit_A": 0.81829082,
-      "ramp_rectangle_A2s": 0.00196009
+      "peak_demand_A": 0.32696341,
+      "margin_to_limit_A": 0.80174946,
+      "ramp_rectangle_A2s": 0.00217384
+    },
+    "card_idle": {
+      "peak_demand_A": 0.33109875,
+      "margin_to_limit_A": 0.79761412,
+      "ramp_rectangle_A2s": 0.00222901
+    },
+    "logging": {
+      "peak_demand_A": 0.37658747,
+      "margin_to_limit_A": 0.7521254,
+      "ramp_rectangle_A2s": 0.00288146
+    },
+    "write": {
+      "peak_demand_A": 0.49237694,
+      "margin_to_limit_A": 0.63633593,
+      "ramp_rectangle_A2s": 0.00491966
+    },
+    "write_peak": {
+      "peak_demand_A": 0.69914386,
+      "margin_to_limit_A": 0.42956901,
+      "ramp_rectangle_A2s": 0.00990723
+    },
+    "stress_empty": {
+      "peak_demand_A": 0.6395784,
+      "margin_to_limit_A": 0.48913447,
+      "ramp_rectangle_A2s": 0.0082932
     },
     "stress": {
-      "peak_demand_A": 0.62749048,
-      "margin_to_limit_A": 0.50122239,
-      "ramp_rectangle_A2s": 0.00798316
+      "peak_demand_A": 0.76045752,
+      "margin_to_limit_A": 0.36825535,
+      "ramp_rectangle_A2s": 0.01171842
     },
     "rf_peak": {
-      "peak_demand_A": 0.74836961,
-      "margin_to_limit_A": 0.38034327,
-      "ramp_rectangle_A2s": 0.01134932
+      "peak_demand_A": 0.76045752,
+      "margin_to_limit_A": 0.36825535,
+      "ramp_rectangle_A2s": 0.01171842
+    },
+    "rf_plus_card": {
+      "peak_demand_A": 1.12178333,
+      "margin_to_limit_A": 0.00692954,
+      "ramp_rectangle_A2s": 0.02547825
     }
   },
   "pulses": [

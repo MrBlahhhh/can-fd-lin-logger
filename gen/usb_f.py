@@ -1,4 +1,4 @@
-"""Rev H fixed full-speed peripheral. The USB connector and shield float with the host.
+"""Rev I fixed full-speed peripheral. The USB connector and shield float with the host.
 
 ADuM3160 Rev D pp. 9, 11–12. VBUS1 uses the internal regulator, VBUS2
 and VDD2 use the logger's 3V3 directly. PIN is strapped to VDD2. Hardware reset
@@ -24,12 +24,12 @@ def add(part, cap, res):
     cap(6, v, g, 67.7, 14.55, 0, "22uF", "Capacitor_SMD:C_1206_3216Metric")
     res(2, "10k", "EN", v, 72.5, 24.93)
     cap(7, "EN", g, 69, 24.93, 180, "1uF")
-    res(3, "10k", "BOOT_N", v, 44.6, 34.8, 90)
+    res(3, "10k", "BOOT_N", v, 46.6, 37.75, 90)
     for i, (net, tag) in enumerate((("EN", "RESET"), ("BOOT_N", "BOOT"))):
         part(f"SW{i+1}", tag, "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A",
              [net, g], 87.3, 12.6+9.0*i, 90, "A B", "TS-1187A-B-A-B")
-    res(4, "220", v, "LED_ACT", 19.9, 5.8)
-    part("D4", "LOG", "LED_SMD:LED_0805_2012Metric", ["ACT_N", "LED_ACT"],
+    res(4, "2.2k", v, "LED_ACT", 19.9, 5.8)
+    part("D4", "CARD", "LED_SMD:LED_0805_2012Metric", ["SD_DETECT", "LED_ACT"],
          22.5, 2.6, 180, "K A", "KT-0805G")
 
     usb = {a: HOST_VBUS for a in ("A4", "A9", "B4", "B9")}
@@ -103,7 +103,7 @@ def lock(board):
         b.Add(zone)
     text("RESET", 87.3, 17.1, .8)
     text("BOOT", 87.3, 26.3, .8)
-    text("LOG", 22.05, 4.6, .85)
+    text("CARD", 22.05, 4.6, .85)
     text("USB", 63.3, 1.1, .8)
 
     join("R23", 1, "U3", 7, width=.22)

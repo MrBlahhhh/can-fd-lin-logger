@@ -1,4 +1,4 @@
-"""Rev H input sensitivity analysis. Run python3 gen/input_screen.py. See review/INPUT.md."""
+"""Rev I input sensitivity analysis. Run python3 gen/input_screen.py. See review/INPUT.md."""
 import json
 import math
 from itertools import product
@@ -12,6 +12,8 @@ COUT = CVEH + CLOAD
 # U13 OUT is VEH_OUT. The converters are downstream of the new series diode.
 BLEED = 2000.
 SENSE_TOP, SENSE_BOT = 180e3, 10e3
+LIN_TOP, LIN_BOT = 63.4e3, 10e3
+LIN_CHARGE, LIN_PULL = 33., 2200.
 V_DROP = .8  # steady-state sensitivity for D12, not a guaranteed drop
 
 # Interpolate TI's 8k and 12k 5% rows. 10k has no separately guaranteed row.
@@ -23,6 +25,10 @@ SLEW = 4.7e-6 * 24.6 / 100e-9
 # Shared rail demand for startup and the steady-state solver. Currents in A.
 CONTROLLERS = ('U9', 'U11')            # MCP2518FD, 3.3 V
 TRANSCEIVERS = ('U5', 'U6', 'U7')     # TJA1051T/3, 5 V with 3.3 V VIO
+OSCILLATORS = ('Y1', 'Y3')            # Independent 40 MHz CMOS clocks
+OSC_A = .010
+LOGIC_PINS = {'U16':('6','2'), 'U17':('14','7'), 'U18':('16','8'),
+              'U19':('5','2'), 'U20':('6','2'), 'U21':('3','1')}
 CONTROLLER_A = .020
 # EVISUN lists typical full-load values only. These are modeling assumptions.
 USB_A = .008  # ADuM3160 Table 1 maximum per side at 12 Mb/s
@@ -41,38 +47,63 @@ class Demand(NamedTuple):
     can_vio: float
     can_vcc: float
     lin: float
+    sd: float = 0.
 
     # Logic allowance includes interlock ICs, pulls and chip-select inverters.
     def rails(self):
-        i3 = (self.esp + self.logic + self.aux + len(CONTROLLERS)*CONTROLLER_A
+        i3 = (self.esp + self.logic + self.aux + self.sd + len(OSCILLATORS)*OSC_A
+              + len(CONTROLLERS)*CONTROLLER_A
               + len(TRANSCEIVERS)*self.can_vio + USB_A + len(PULLS)*PULL_A)
         return i3, len(TRANSCEIVERS)*self.can_vcc
 
 
 # Table 7: S low in normal mode. USB-only uses silent-mode VCC, U8 unpowered.
+LIVE = Demand(.200, .005, .020, .00025, .010, .00065)
+STRESS = Demand(.500, .005, .025, .00050, .070, .005)
 CASES = {
-    'live': Demand(.200, .005, .020, .00025, .010, .00065),
-    'stress': Demand(.500, .005, .025, .00050, .070, .005),
+    'live': LIVE,                              # card absent
+    'card_idle': LIVE._replace(sd=.005),
+    'logging': LIVE._replace(sd=.060),
+    'write': LIVE._replace(sd=.200),
+    'write_peak': LIVE._replace(sd=.450),
+    'stress_empty': STRESS,
+    'stress': STRESS._replace(sd=.200),
     # DOIT warns of >500 mA RF calibration peaks. No maximum or duration is given.
-    'rf_peak': Demand(.700, .005, .025, .00050, .070, .005),
+    'rf_peak': STRESS._replace(esp=.700),
+    'rf_plus_card': STRESS._replace(esp=.700, sd=.450),
 }
+STEADY = ('live', 'logging', 'stress_empty', 'stress')
 
 
-def check_can_rails(parts):
+def check_rails(parts):
+    for ref, pins in LOGIC_PINS.items():
+        assert [parts[ref]['pins'][p] for p in pins] == ['V3V3', 'GND']
     for ref in CONTROLLERS:
         assert parts[ref]['mpn'] == 'MCP2518FDT-E/SL'
         assert [parts[ref]['pins'][n] for n in ('14', '7')] == ['V3V3', 'GND']
-    assert 'Y2' not in parts and 'J7' not in parts
+    assert 'Y2' not in parts
+    for n, osc, controller in zip((1,3), OSCILLATORS, CONTROLLERS):
+        source, clock = f'CLK{n}_SRC', f'OSC{n}_IN'
+        assert parts[osc]['mpn'] == 'YF4040M00033T8188097'
+        assert [parts[osc]['pins'][p] for p in '1234'] == ['V3V3','GND',source,'V3V3']
+        assert parts[controller]['pins']['5'] == '' and parts[controller]['pins']['6'] == clock
+        assert list(parts[f'R{n}05']['pins'].values()) == [source, clock]
+        assert parts[f'R{n}05']['value'] == '33'
+        assert list(parts[f'C{n}05']['pins'].values()) == ['V3V3','GND']
+        assert parts[f'C{n}05']['value'] == '100nF' and f'C{n}06' not in parts
+    assert parts['J7']['mpn'] == 'DM3AT-SF-PEJM5'
+    assert [parts['J7']['pins'][p] for p in ('4','6','10')] == ['V3V3','GND','GND']
+    assert parts['U19']['mpn'] == '74LVC2G14GW,125'
     assert parts['U8']['pins']['7'] == 'VEH_OUT'
     assert not {'JP1','JP2','JP3'}.intersection(parts)
     assert all(parts[r]['value'] == '5.1k' for r in PULLS)
     assert parts['U3']['mpn'] == 'ESPS3-32E-N16R8'
-    assert parts['U3']['pins']['4'] == 'LIN_EN'
+    assert parts['U3']['pins']['4'] == 'LIN_WAKE'
     assert parts['U14']['mpn'] == 'ADuM3160BRWZ-RL'
     assert list(parts['U14']['pins'].values()) == [
         'USB_VBUS','USB_GND','USB_3V3','USB_3V3','USB_3V3','UD_M','UD_P','USB_GND',
         'GND','DD_P','DD_M','V3V3','V3V3','V3V3','GND','V3V3']
-    for r, nets in [('R18', ['LIN_EN','GND']), ('R403', ['TX_EN_LIN','GND']),
+    for r, nets in [('R18', ['LIN_WAKE','GND']), ('R403', ['TX_EN_LIN','GND']),
                     ('R25', ['JTAG_SEL','V3V3']), ('R2', ['EN','V3V3']),
                     ('C7', ['EN','GND']), ('D9', ['VEH_OUT','','LIN_D']),
                     ('R406', ['LIN_D','LIN_BIAS']), ('JP4', ['LIN_BIAS','LIN'])]:
@@ -94,7 +125,7 @@ def check_can_rails(parts):
 
 def check_design():
     parts = {p['ref']: p for p in json.loads((ROOT / 'design.json').read_text())['parts']}
-    check_can_rails(parts)
+    check_rails(parts)
     def pins(ref):
         return list(parts[ref]['pins'].values())
     x, v, g, r = 'VBAT_FUSED', 'VIN_PROTECTED', 'GND', 'EF_RTN'
@@ -109,7 +140,7 @@ def check_design():
                              ('C14','1uF',vo,g), ('C15','22uF',v,g),
                              ('C1','4.7uF',v,g), ('C3','4.7uF',v,g), ('C10','100nF',vo,g)]:
         assert parts[ref]['value'] == value and pins(ref) == [a,b], ref
-    assert '100V' in parts['C12']['mpn'] and '50V' in parts['C15']['mpn']
+    assert '100V' in parts['C12']['mpn'] and parts['C15']['mpn'] == '50YXF22MEFCT15X11'
     assert parts['D2']['mpn'] == 'SMCJ36CA' and pins('D2') == [x, g]
     assert parts['D10']['mpn'] == 'SMBJ18A' and pins('D10') == [vo, g]
     assert pins('D1') == [vo,g] and parts['D1']['value'] == 'SS36'
@@ -122,9 +153,27 @@ def check_design():
     assert pins('JP5') == ['USB_VBUS','USB_FEED'] and pins('Q5')[1] == 'USB_FEED'
     assert parts['U16']['mpn'] == 'TPS3808G01DBVR'
     assert pins('U16') == ['VEH_OK', g, 'EN', '', 'VEH_SENSE', 'V3V3']
+    assert parts['U21']['mpn'] == 'TLV803EA30DBZR' and pins('U21') == [g,'VEH_OK','V3V3']
+    assert parts['U20']['mpn'] == 'TPS3808G01DBVR'
+    assert pins('U20') == ['LIN_EN', g, 'LIN_WAKE', '', 'LOGIC_SENSE','V3V3']
+    assert pins('U8')[1:4] == ['LIN_EN', '', 'LIN_TXD']
+    assert pins('Q1') == ['TX_EN_LIN','LIN_TX','LIN_TXD']
+    assert parts['D13']['mpn'] == 'B5819W SL' and pins('D13') == ['LIN_HOLD','LIN_CHARGE']
+    for ref, val, a, b in [('R45',f'{LIN_TOP/1e3:g}k','V3V3','LOGIC_SENSE'),
+                           ('R46',f'{LIN_BOT/1e3:g}k','LOGIC_SENSE',g),
+                           ('R47','10k','V3V3','LIN_EN'),('R48',f'{LIN_CHARGE:g}','V3V3','LIN_CHARGE'),
+                           ('R404',f'{LIN_PULL/1e3:g}k','LIN_TXD','LIN_HOLD'),
+                           ('C29','100nF','V3V3',g),('C30','10uF','LIN_HOLD',g),
+                           ('C31','100nF','V3V3',g)]:
+        assert parts[ref]['value'] == val and pins(ref) == [a,b], ref
     assert pins('R43') == ['VEH_OK','VEH_MON'] and parts['R43']['value'] == '10k'
     assert pins('R33') == ['VEH_OK','V3V3'] and parts['R33']['value'] == '10k'
-    assert parts['U3']['pins']['17'] == 'VEH_MON'
+    assert parts['U3']['pins']['36'] == 'VEH_MON'
+    assert parts['U3']['pins']['37'] == 'SD_CD_CPU'
+    assert parts['J7']['pins']['9'] == 'SD_DETECT' and pins('D4') == ['SD_DETECT','LED_ACT']
+    assert pins('R4') == ['V3V3','LED_ACT'] and parts['R4']['value'] == '2.2k'
+    assert pins('R44') == ['SD_DETECT','SD_CD_CPU'] and parts['R44']['value'] == '2.2k'
+    assert pins('R16') == ['SD_DETECT','V3V3'] and parts['R16']['value'] == '10k'
     assert pins('R31') == [vo, pins('U16')[4]] and pins('R32') == [pins('U16')[4],g]
     assert [parts[ref]['value'] for ref in ('U1','U2')] == ['K7805-1000R3','K7803-2000R3']
 
@@ -218,16 +267,21 @@ def pulse(source, rwire, dt, isolation_us, high_knee, cin_scale, cout_scale):
                 D2_mJ=e2*1e3, D10_mJ=e10*1e3, max_fall_V_per_us=peak_fall/1e6)
 
 
-def interlock():
+def sense_limits(top, bottom):
     # TPS3808G01 §6.5. Falling comparator, ±2%, ±25 nA and divider corners.
     # Hysteresis is 1.5% typical, 3% max. Use 0% for the conservative minimum.
     def voltage(k, r, s, i, h):
         return .405*k*(1+h)*(1+r/s) + i*r
     ranges = {}
     for name, typ, hi in [('fall',0,0), ('rise',.015,.03)]:
-        v = [voltage(k,SENSE_TOP*r,SENSE_BOT*s,i,h)
+        v = [voltage(k,top*r,bottom*s,i,h)
              for k,r,s,i,h in product((.98,1.02),(.99,1.01),(.99,1.01),(-25e-9,25e-9),(0,hi))]
-        ranges[name] = [min(v), voltage(1,SENSE_TOP,SENSE_BOT,0,typ), max(v)]
+        ranges[name] = [min(v), voltage(1,top,bottom,0,typ), max(v)]
+    return ranges
+
+
+def interlock():
+    ranges = sense_limits(SENSE_TOP,SENSE_BOT)
     # D12 reverse leakage at rated blocking voltage. No credit for divider or U13 bias.
     rmax = BLEED * 1.01
     residual = {str(t): rmax*i for t,i in [(25,5e-6),(125,100e-6)]}
@@ -247,13 +301,57 @@ def interlock():
               for t in (0,2,10,30,100)}
     assert loaded['100'] < .1 < loaded['2']
     # U16 VOL <= 0.4 V at 1 mA above VDD 1.8 V. Bound the fault current
-    # with GPIO9 actively high, VDD at its allowed upper end and pin at zero.
+    # with GPIO44 actively high, VDD at its allowed upper end and pin at zero.
     fault = 2*3.6/9900
-    assert fault < .001
-    return dict(veh_trip_min_typ_max_V=ranges, U16_reset_sink_GPIO9_high_A=fault,
+    # U21 shares the open-drain VEH_OK line. The A30 option trips at 3.08 V.
+    assert fault < .001 and 2*1.7/9900 < .0005
+    logic = dict(fall=[3.08*.98,3.08,3.08*1.02],
+                 rise=[3.08*.98*1.009,3.08*1.012,3.08*1.02*1.015])
+    assert logic['fall'][0] > 3 and logic['rise'][2] < 3.3
+    return dict(veh_trip_min_typ_max_V=ranges, U16_U21_sink_GPIO44_high_A=fault,
+                U21_trip_min_typ_max_V=logic, U21_rearm_min_typ_max_ms=[130,200,270],
                 assumed_U13_on_1k_load_V_by_ms=loaded, D12_only_residual_V_by_C=residual,
                 isolated_feed_16V_decay_to_trip_ms=1e3*decay,
                 per_bleed_W_by_V={str(v): (v/2)**2/(.99*BLEED/2) for v in (12,16,19)})
+
+
+def lin_hold():
+    """Charge, sleep entry and TXD high sensitivity with Q1 isolated."""
+    trips = sense_limits(LIN_TOP,LIN_BOT)
+    v0 = trips['fall'][0]
+    # Open GPIO, using a 70 kΩ MR pull-up. U8 EN and TXD pulldowns can be
+    # 125 kΩ. The additional leakage terms are budgets, not high-pin specs.
+    mr = 5151/(5151+70000)
+    en = (v0-10100*5.3e-6)/(1+10100/125e3)
+    assert mr < .3 and en > 2 and 3.6/9900 + 5e-6 < .001
+    # Independent extremes for precharge, prior dominant loading and high
+    # output. The selected diode has no guaranteed hot leakage for this bias.
+    r = LIN_PULL*1.01
+    i_load = 3.6/(LIN_PULL*.99) + 5e-6
+    cap, tx_leak, vf = 5e-6, 15e-6, .60
+    charged = v0 - vf - LIN_CHARGE*1.01*i_load
+    required = 2*(1+r/125e3) + tx_leak*r
+    rows = {}
+    for rev_ma in (1,5,10):
+        # Retain the *full* prior dominant load on C30 even while testing
+        # isolated TXD. No replenishment from R48 during the collapse.
+        dvdt = (rev_ma*.001 + i_load)/cap
+        def txd(us):
+            return (charged - us*1e-6*dvdt - r*tx_leak)/(1+r/125e3)
+        rows[str(rev_ma)] = dict(time_to_2V_us=1e6*(charged-required)/dvdt,
+                                TXD_V_by_us={str(t):txd(t) for t in (0,15,20,35,65,100)})
+    assert rows['1']['TXD_V_by_us']['35'] > 2
+    assert rows['10']['TXD_V_by_us']['100'] < 2
+    # Ideal 3.6 V step, zero diode drop and C30 at +20%. R48 sees a short
+    # pulse, not the steady gate current. The model credits no soft start.
+    tau = LIN_CHARGE*1.01*12e-6
+    assert 5*tau < .012
+    return dict(U20_trip_min_typ_max_V=trips, U20_rearm_min_typ_max_ms=[12,20,28],
+                MR_fraction_VDD=mr, EN_high_V=en, R48_step_peak_A=3.6/(.99*LIN_CHARGE),
+                R48_step_peak_W=3.6**2/(.99*LIN_CHARGE), R48_step_uJ=.5*12*3.6**2,
+                five_time_constants_ms=5000*tau, C30_effective_uF=cap*1e6,
+                prior_discharge_A=i_load, VF_V=vf, TXD_leak_uA=tx_leak*1e6,
+                initial_hold_V=charged, hold_needed_V=required, by_reverse_leak_mA=rows)
 
 
 def controls(peak):
@@ -285,7 +383,8 @@ def run():
     assert trips['ov_off'][0] > 16 and trips['ov_off'][2] < 20
     start = {name: ramp(*load.rails(), load.lin, 16)
              for name, load in CASES.items()}
-    adverse = ramp(*CASES['rf_peak'].rails(), CASES['rf_peak'].lin, 16, .70, .70)
+    adverse = {case: ramp(*CASES[case].rails(), CASES[case].lin, 16, .70, .70)
+               for case in ('rf_peak', 'rf_plus_card')}
 
     tests = []
     for voltage, resistance, delay in [(12,.25,None), (16,.25,None), (24,.5,6),
@@ -319,9 +418,12 @@ def run():
     assert peak_veh < 36 and max(p['peak_protected_V'] for p in tests) < 36
     assert max(p['peak_abs_differential_V'] for p in tests) < 60
     assert max(p['fuse_A2s'] for p in tests) < MELT
-    assert all(item['margin_to_limit_A'] > 0 for item in start.values())
+    # Concurrent SD and RF under full bus drive is deliberately a fault probe.
+    assert all(start[case]['margin_to_limit_A'] > 0 for case in ('live','card_idle','logging'))
+    assert adverse['rf_plus_card']['margin_to_limit_A'] < 0
     assert long_pulse['demand_if_intact_A2s'] > MELT
-    results = dict(controls=controls(round(peak_veh,3)), interlock=interlock(), low_efficiency_rf_peak=adverse,
+    results = dict(controls=controls(round(peak_veh,3)), interlock=interlock(), lin_hold=lin_hold(),
+                   low_efficiency_ramp=adverse,
                    thresholds_min_typ_max_V=trips, current_limit_A=[ILOW,1.2,IHIGH],
                    long_pulse_out_of_scope=long_pulse, suppressed_plateau=suppressed,
                    rejected_C12_235nF_reverse_V_per_us=old_c['max_fall_V_per_us'],

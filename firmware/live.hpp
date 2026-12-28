@@ -1,14 +1,14 @@
 #pragma once
 
-#include "rev_h.hpp"
+#include "rev_i.hpp"
 #include <algorithm>
 #include <cstddef>
 #include <optional>
 
-namespace rev_h {
+namespace rev_i {
 
 // One independent 1 MHz CiTBC per MCP. Bracket every counter read with
-// monotonic ESP timestamps. Refresh the offset to bound crystal drift.
+// monotonic ESP timestamps. Refresh the offset to bound oscillator drift.
 class Timebase {
 public:
     void reset() { valid_ = false; }
@@ -79,6 +79,11 @@ struct Frame {
     }
 };
 
+inline std::uint32_t le32(const std::uint8_t* p) {
+    return std::uint32_t(p[0]) | (std::uint32_t(p[1]) << 8) |
+           (std::uint32_t(p[2]) << 16) | (std::uint32_t(p[3]) << 24);
+}
+
 struct Packet {
     static constexpr unsigned header = 28;
     std::array<std::uint8_t, header + 64> bytes{};
@@ -136,4 +141,4 @@ private:
     std::size_t head_{}, used_{};
 };
 
-} // namespace rev_h
+} // namespace rev_i

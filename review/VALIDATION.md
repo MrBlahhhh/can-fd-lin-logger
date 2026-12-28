@@ -1,35 +1,43 @@
-# Rev H verification · 28 December 2026
+# Rev I verification · 28 December 2026
 
-**Prototype for quotation.** The checks below cover the saved design and software models. No physical board, qualified assembly process, complete ESP32 application or vehicle tests exist for this revision. Start with [power](INPUT.md), [startup](STARTUP.md) and [assembly limits](COST.md).
+**Hold manufacturing approval.** The [board](../bus-logger.kicad_pcb) passed digital checks. Before committing money, resolve the clock and assembly questions below. No pilot PCB has been manufactured or tested. Use the [Rev I quote files](../release/Rev-I/README.md) as a matched set.
 
-## Results against the Rev G review
+## Results against the Rev H review
 
-| Finding | Rev H disposition | Still to measure |
-|---|---|---|
-| USB keeping J1 live after key-off | D12 isolates VEH_OUT from the shared converter input. R29/R30 bleed the vehicle rail. LIN power and JP4 are on VEH_OUT. With U13 held on, 1 kΩ at J1 and 100 µA assumed leakage the [disconnect model](INPUT.md) predicts 86 mV after 30 ms. | Capture current and voltage with a real harness, hot and cold parts, residual charge and partial LIN power. |
-| USB current | JP5 open disconnects the isolated power converter. Use J1 with a laptop. Bench power remains limited to 3 W. | Check idle, suspend, enumeration, cable drop, startup and brownout. Radio peaks can exceed the limit. |
-| SD power loss and incorrect modeled return | Removed J7, the card circuit and its load. The [live record format](../firmware/README.md) carries bus identity, timestamps, sequences and loss counters. | Integrate target and host. Measure drops, buffering and loss of unsent data on key-off. |
-| TX remaining enabled during reset or stall | U16 qualifies vehicle power and EN. U18 requires edges on GPIO8. U17 requires individual requests. U19 moves CS requests off GPIO47/48. | Check slow rail ramps, pulse widths, boot glitches, CPU-only reset, stuck requests, radio pickup and physically silent outputs. |
-| Dedicated pressure sensor needs ACK | Separate J3 pressure mode allows normal TWAI without software payloads. Independent termination is required. | Check two-node ACK and bus recovery on the bench. Keep vehicle taps passive. |
-| Assembly and sourcing | Revised U13 footprint and two [quote packages](../release/Rev-H/README.md). Audited the routed board against 49 fitted part codes. | Confirm the actual process for U3 and C15, stencil thickness, U13 voids, module center pad, tooling edges, stock and orientations. |
+| Finding | Rev I change and check |
+| --- | --- |
+| USB retention | Both [HRO J6](https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948) front slots measure 0.60 × 1.40 mm in the plated drill export. Lands are 1.00 × 1.80 mm. The two rear slots remain 0.60 × 1.70 mm. JP4 and JP5 use 1.10 mm holes. |
+| eFuse | All sixteen U13 prints are 1.50 × 0.45 mm on 5.80 mm row centers per [TI PWP0016A](https://www.ti.com/lit/ds/symlink/tps2660.pdf#page=52). The 3.30 mm square exposed-pad print remains on EF_RTN. Six peripheral hole edges clear it by 0.45 mm. |
+| ESP32 module | U3 retains continuous copper under nine 0.90 mm square mask windows on 1.40 mm centers. Twelve 0.20 mm holes are outside both mask openings and paste, with 0.15 mm nominal edge clearance. The hand-fit stencil has no U3 apertures. Require confirmation of coverage and registration. |
+| Clock startup | Each FD controller has a dedicated powered 40 MHz CMOS oscillator, 100 nF bypass and 33 Ω series resistor to OSC1. OSC2 is open. The original crystal gain uncertainty is removed. Confirm the digital clock tolerance below. |
+| Chip selects | U19 is a [74LVC2G14 Schmitt inverter](https://assets.nexperia.com/documents/data-sheet/74LVC2G14.pdf). GPIO8 and GPIO15 request selection high. [Espressif Table 2-2](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf#page=19) lists both polarities of startup glitch on GPIO18, which now carries only SPI B MOSI. Host tests reject SPI above 16 MHz. |
+| Clamp and LIN decoupling | Pad-center separation U13.16 to D1.1 fell from 20.52 to 4.05 mm. U8.7 to C10.1 fell from 10.50 to 1.976 mm. U8.5 now has two direct ground vias. The [board check](../gen/verify.py) enforces those limits and the clamp and bypass returns. |
+| Rail loss | U21 can withdraw TX permission on low 3.3 V independently of vehicle voltage. U20 qualifies LIN wake and supply. R48, D13 and C30 sustain the recessive TXD pull-up via R404 during mode change. The [35 µs screen](INPUT.md) assumes Q1 open and sufficient charge. Test slow falls, shorts, repeated dips and recovery. |
+| C15 profile | Factory installation of the 22 µF 50 V radial capacitor follows SMT. Its two 0.80 mm holes are 2 mm apart with no stencil openings. Confirm positive lead at pad 1 and 12.5 mm height allowance. |
+| Storage | J7 fitted on both builds. One-bit SDMMC retains the original data and clock pins. R44 limits contention with the ROM console. D4 reports the switch. [Optional recording](../firmware/README.md#optional-microsd-logging) needs stable J1 power and an orderly stop. |
+
+## Before ordering
+
+1. **Clock limit.** [Microchip Table 7-3](https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/External-CAN-FD-Controller-with-SPI-Interface-DS20006027B.pdf#page=79) lists 40 MHz as both nominal and maximum digital input. The [JWT tolerance screen](ALTERNATIVES.md) reaches 40.00212 MHz at +53 ppm. Obtain confirmation for that range, duty and edge limits before release. Check both receivers across supply and temperature on the pilot.
+2. **Assembly.** Request Standard PCBA. Confirm a reflow profile acceptable for U3, J7 and Y1/Y3. The oscillator recommendation is hotter than the socket limit. Have CAM confirm the small plated thermal holes, independent U3 windows, U13 stencil, J6 slots, rotations, overhangs, panel rails and fiducials. Resolve the [cost and availability checks](COST.md), including harness stock.
+3. **Supply margin.** U2 can be as low as 3.168 V at the specified full-load limit. The screened rising limits are 3.189 V for U21 and 3.179 V for U20. A low or noisy module can keep TX or LIN inhibited. Plan a measured bring-up before any larger quantity. Keep JP5 open on normal USB data. The 3 W USB bench path has no allowance for unrestricted radio and storage peaks.
+4. **Mechanical fit.** Check the [92 × 80 mm envelope](../mechanical/README.md), cable exit, antenna insulation, J7 ejection, both shunts and enclosure. U15's nominal body gap to C20 is 0.675 mm and to C22 is 0.935 mm using the footprint body outlines. Confirm actual case tolerances and placement allowance.
 
 ## Reproducibility
 
-The [verification log](rev-h-validation/checks.txt) records KiCad 10.0.8 on Linux, ignored rule categories, replay and archive comparisons. The checked [PCB](../bus-logger.kicad_pcb) SHA-256 with LF endings is `271c6d017ec360bb92434104fdc53ceb9593c71c720604630a26ae93daf22887`. [Reproduction steps](../README.md#reproduce-the-checks) include the independent route replay. The [Rev G evidence](rev-g-validation/README.md) is historical.
+[Raw checks and SHA-256 values](rev-i-validation/checks.txt) · [Build procedure](../README.md#reproduce-the-checks) · [Wiring fault review](FAULTS.md)
 
 | Check | Result |
-|---|---|
-| KiCad electrical and physical rules | Zero ERC and DRC violations under project rules, zero unrouted pads and zero schematic parity differences, both saved and freshly refilled zones |
-| Electrical source, PCB and [function drawings](schematic.pdf) | 144 references, 476 logical pins including 36 NC, 91 named nets. Verified wires and ports, browser geometry, navigation, phone scrolling and 12 A3 pages |
-| [Routing session](../gen/rev-h.ses) replay | 1,223 segments and vias reproduced by net, layer, width, drill and endpoints |
-| [USB domains and plane checks](../gen/signals.py) | Host copper separation checks passed. All 3,595 centerline samples at intervals ≤25 µm over the two USB sides had the intended In1 return. Functional isolation only |
-| [Interlock and wiring](FAULTS.md) | Independent pad contract, 16 request masks, static and retriggered heartbeat, asynchronous clear, 256 reversed-supply combinations and 5,184 within-plug permutations. These are logic and stress screens. Several faults remain destructive. |
-| [Mechanical coding](../mechanical/README.md) | 5 intended mates, 20 cross-port and 25 inverted combinations checked. Seven closed meshes. Measure actual plug fit, cable retention and case clearance. |
-| [Input](INPUT.md) and [load](THERMAL.md) | 16 input cases plus DC and thermal sweeps. At 12 V the live estimate is 1.48 W. USB-only light load is 1.38 W at U15 output. |
-| [Copper heating](THERMAL-AUDIT.md) | Three KiPI DC cases. At 25 °C ambient, modeled PCB peaks are 45.5–49.5 °C live, 78.8–87.3 °C under sustained stress and 56.7–58.0 °C USB-only live. These are board temperatures under assumed cooling. |
-| [Field screen](EMI.md) | 676 samples on selected routes. Check TX_HEART susceptibility. Layer-changing SPI clocks are outside the ideal-plane model. |
-| [Host C++ tests](../firmware/test.cpp) | Simulated GPIO, authorization, timeout, pressure mode, SPI READ_CRC and retry, timebase wrap and loss accounting passed. No physical peripheral exercise. |
-| [Quote readback](../gen/check_release.py) | 140/138 placements, 49/47 catalog codes and 454/403 paste flashes. All eleven non-paste fabrication files match between options. |
+| --- | --- |
+| KiCad 10.0.8 Linux and 10.0.9 Windows | Zero ERC and DRC violations, unconnected items and parity errors, as saved and after zone refill. |
+| Rebuild from design and saved session | All 1,341 track segments and vias reproduced, including 243 routed and plane vias. |
+| Electrical and reader schematics | 165 components, 532 numbered pins, 36 NC, 103 named nets. All 12 function drawings checked against KiCad. Layout, scrolling, navigation and print checks passed on 13 A3 pages including the overview. |
+| USB and SDMMC returns | 5,578 centerline samples over the respective In1.Cu ground planes. Card clock, CMD and DAT0 on F.Cu, lengths within 0.004 mm including R24. |
+| Factory package readback | Both ZIPs matched fresh plots, parts, coordinates and notes. The eleven non-stencil files are identical between options. The only paste difference is 49 U3 flashes. |
+| [Guide](../mechanical/keying.py) | 5 nominal matches, 20 cross-port and 25 inverted cases blocked as designed. Seven closed STL meshes. Fit and retention still require samples. |
+| [Firmware helpers](../firmware/test.cpp) | GCC, Clang and GCC ASan/UBSan passed on the host, including chip select, interlock, rollover, loss accounting and simulated torn sectors. An ESP-IDF application, host transport and physical card testing remain outstanding. |
+| [Thermal and DC model](THERMAL-AUDIT.md) | At 25 °C ambient the modeled board peak is 43.7–46.9 °C live, 45.8–49.5 °C logging and up to 87.3 °C in sustained 200 mA card stress. These are board estimates. Check actual junctions, card temperature and enclosure cooling. |
+| [RF screening](EMI.md) | 1,040 samples on two meshes. The worst modeled pickup was CS1_N. VEH_OK, TX_PERMIT and TX_HEART change layers and are outside this model. Verify on hardware. |
 
 ## Full-speed USB lengths
 
@@ -49,3 +57,5 @@ The extra digits distinguish CAD geometry. Confirm [JLC04161H-2116](IMPEDANCE.md
 2. Use isolated, fused, current-limited fixtures. Check J1, VBUS, VEH_OUT, TP2 and both rails through each intended operating mode and loss of either source. Test the interlock as described in [startup acceptance](STARTUP.md#acceptance-on-isolated-fixtures). Avoid fault injection on a vehicle, computer or live network.
 3. Capture all four buses simultaneously against a known reference. Include identical IDs across buses, timestamp rollover and drift, stalled host, disconnect, overflow and recovery. Verify no ACK on silent taps and adequate J3 acknowledgement on its own dedicated fixture. Check interrupted LIN frames and echo.
 4. Verify startup, enclosure heat, derating, transients, RF and immunity under realistic cabin conditions. Keep the prototype off vehicle networks until these checks and integration are complete.
+5. Scope both rails, TX gating, LIN_EN and LIN_TXD with 3.3 V interrupted while VEH_OUT stays live. Verify at least 30 ms of qualified LIN wake time. Confirm no unintended dominant pulse on the isolated fixture.
+6. Test J7 empty and inserted, with repeated boots, simulated stalled writes and controlled shutdown. Use a sacrificial card for abrupt key-off tests. Check recovered records and existing data. There is no guaranteed flush interval.

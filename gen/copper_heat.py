@@ -1,4 +1,6 @@
 """Cross-check routed copper with KiPI (9cf1fcc) and distributed package powers."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -40,12 +42,17 @@ def dc(board,case,cold=False):
     def add(ref,net,pads,amps,grounds):
         sinks.append(Load(ref+net,pin(ref,net,pads),amps,g(ref,grounds)))
     add('U3',V,'2',demand.esp+demand.aux+ls.PULL_A,'1 40 41')
+    if demand.sd:
+        # DAT and VDD return through pin 6. Pin 10 serves only the detect switch.
+        add('J7',V,'4',demand.sd,'6')
+    for ref in ls.OSCILLATORS:
+        add(ref,V,'4',ls.OSC_A,'2')
     add('U14',V,'14 16',ls.USB_A,'9 15')
     add('U8',H,'7',demand.lin,'5')
     add('U13',F,'1 2',ls.bias_a,'9')
-    for ref, supply, ground in [('U16','6','2'),('U17','14','7'),('U18','16','8'),('U19','5','2')]:
+    for ref, (supply,ground) in ls.LOGIC_PINS.items():
         # All four active gate pulldowns source current from U17.
-        add(ref,V,supply,demand.logic/4 + (4*ls.PULL_A if ref=='U17' else 0),ground)
+        add(ref,V,supply,demand.logic/len(ls.LOGIC_PINS) + (4*ls.PULL_A if ref=='U17' else 0),ground)
     for ref,ret,resistance in [('R29','R30',ls.BLEED),('R31','R32',ls.SENSE_TOP+ls.SENSE_BOT)]:
         sinks.append(Load(ref+H,pin(ref,H,'1'),budget['vehicle_V']/resistance,g(ret,'2')))
     for f in ls.CONTROLLERS:
@@ -70,41 +77,59 @@ def dc(board,case,cold=False):
                 peak_via_A=round(float(via.current),5),peak_via_xy=[via.x,via.y],
                 copper_and_vias_mW=round(float(heat['copper']+heat['vias'])*1000,4))
 
+def solve_case(path,case):
+    board=read_board(str(path))
+    assert not board.assumed,board.assumed
+    if case=='cold_probe_9V':
+        return dc(board,'rf_plus_card',cold=True)
+    return dc(board,case)
+
+
+def solve_grid(path,grid):
+    # The same thermal conductance matrix serves every load and footprint model.
+    board=read_board(str(path))
+    assert not board.assumed,board.assumed
+    th=ThermalSettings(enabled=True,iterations=2,grid_mm=grid,load_power=True)
+    cfg=SolveSettings(max_edge_mm=.75)
+    m=BoardThermalModel(board,th,NULL,cfg.conductor_by_layer,cfg.via_rules)
+    results={}
+    for case in (*ls.STEADY,'usb_live'):
+        heat=ls.usb_loads('live')[1] if case=='usb_live' else ls.loads(case,12)[1]
+        peaks=results[case]=[]
+        for edge in (False,True):
+            a=m.empty_heat()
+            a[0]=ls.sources(heat,m.x,m.y,m.d,edge)
+            assert abs(a.sum()-sum(heat.values()))<1e-5
+            b=m.solve(a)
+            layer,y,x=np.unravel_index(np.nanargmax(b),b.shape)
+            peaks.append(dict(U3_perimeter=edge,peak_C=round(float(np.nanmax(b)),3),
+                              xy_mm=[round(float(z),3) for z in (m.x[x],m.y[y])],layer=int(layer)))
+    return results
+
+
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--jobs',type=int,default=1,help='parallel solver processes')
+    args=parser.parse_args()
     with TemporaryDirectory() as tmp:
         path=Path(tmp)/'study.kicad_pcb'
         path.write_text(with_stack(ROOT/'bus-logger.kicad_pcb'))
         path.with_suffix(".kicad_pro").write_bytes((ROOT/"bus-logger.kicad_pro").read_bytes())
-        board=read_board(str(path))
-        assert not board.assumed,board.assumed
-        print(board.stackup,flush=True)
         report={'sha256':hashlib.sha256((ROOT/'bus-logger.kicad_pcb').read_bytes()).hexdigest()}
-        for case in ('live','stress','usb_live'):
-            if case == 'usb_live':
-                result=report[case]={}
-                heat=ls.usb_loads('live')[1]
-            else:
-                result=report[case]=dc(board,case)
-                heat=ls.loads(case,12)[1]
-            print(case,result,flush=True)
-            for grid in [1.,.65,.5]:
-                th=ThermalSettings(enabled=True,iterations=2,grid_mm=grid,load_power=True)
-                cfg=SolveSettings(max_edge_mm=.75)
-                m=BoardThermalModel(board,th,NULL,cfg.conductor_by_layer,cfg.via_rules)
-                peaks=[]
-                for edge in (False,True):
-                    a=m.empty_heat()
-                    a[0]=ls.sources(heat,m.x,m.y,m.d,edge)
-                    assert abs(a.sum()-sum(heat.values()))<1e-5
-                    b=m.solve(a)
-                    layer,y,x=np.unravel_index(np.nanargmax(b),b.shape)
-                    peaks.append(dict(U3_perimeter=edge,peak_C=round(float(np.nanmax(b)),3),
-                                     xy_mm=[round(float(z),3) for z in (m.x[x],m.y[y])],layer=int(layer)))
-                result[str(grid)]=peaks
-                print(grid,peaks,flush=True)
-        # Voltage headroom only. The RF transient is not a continuous heat load.
-        report['cold_probe_9V']=dc(board,'rf_peak',cold=True)
-        print('9 V RF sensitivity',report['cold_probe_9V'],flush=True)
+        with ProcessPoolExecutor(args.jobs) as pool:
+            cases={case:pool.submit(solve_case,path,case) for case in (*ls.STEADY,'cold_probe_9V')}
+            grids={grid:pool.submit(solve_grid,path,grid) for grid in (1.,.65,.5)}
+            for case in ls.STEADY:
+                report[case]=cases[case].result()
+                print(case,report[case],flush=True)
+            report['usb_live']={}
+            for grid,job in grids.items():
+                for case,peaks in job.result().items():
+                    report[case][str(grid)]=peaks
+                    print(grid,case,peaks,flush=True)
+            # Voltage headroom only. The RF transient is not a continuous heat load.
+            report['cold_probe_9V']=cases['cold_probe_9V'].result()
+            print('9 V simultaneous RF and card sensitivity',report['cold_probe_9V'],flush=True)
         (ROOT/'review/copper-heat.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
 
 if __name__=='__main__':

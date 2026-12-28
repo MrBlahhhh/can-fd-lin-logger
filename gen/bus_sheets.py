@@ -1,5 +1,5 @@
 """One traceable signal path per harness port. The two FD channels share a layout."""
-from schlib import Sheet, text, path
+from schlib import Sheet
 
 
 def bypass(s, ref, x, y, net):
@@ -46,7 +46,10 @@ def lin_gate(s, y):
     s.w("LIN_TX", (165, y), (314, y))
     s.w("LIN_TXD", (496, y), (584, y))
     s.t("net", 550, y-9, "LIN_TXD", "end")
-    tx_pullup(s, "R404", "LIN_TXD", 557, y, (542, y-48, "end"))
+    s.two("R404", 574, y-45, "u", label=(559, y-48, "end"))
+    s.tag("LIN_HOLD", 574, y-75, "l")
+    s.w("LIN_TXD", (574, y-15), (574, y))
+    s.dot("LIN_TXD", 574, y)
     s.two("R403", 252, y+99)
     s.w("TX_EN_LIN", (252, y+60), (252, y+69))
     s.dot("TX_EN_LIN", 252, y+60)
@@ -85,7 +88,7 @@ def spi(s, n):
     s.ic("U3", 18, 54, 130, 232, [
         ("r", 101, 23 if a else 35, "IO21" if a else "IO42"),
         ("r", 135, 31 if a else 9, "IO38" if a else "IO16"),
-        ("r", 169, 10 if a else 8, "IO17" if a else "IO15"),
+        ("r", 169, 10 if a else 11, "IO17" if a else "IO18"),
         ("r", 203, 32 if a else 7, "IO39" if a else "IO7")], title="ESP32-S3")
     s.ic(f"U{n+8}", 426, 54, 150, 234, [
         ("l", 67, 13, "CS_N"), ("l", 101, 4, "INT_N"),
@@ -116,21 +119,17 @@ def spi(s, n):
             s.w(net, (x, 98), (x, y))
             s.dot(net, x, y)
     s.crossover(268, 121)
-    s.t("sub", 634, 54, "40 MHz clock")
-    # Case pads 2 and 4 share the ground lead. The load caps go to GND.
-    s.part(f"Y{n}", [(1, 676, 163), (3, 676, 223), (2, 640, 193), (4, 640, 193)], [
-        path("M676 163V181M664 181H688M664 205H688M676 205V223"
-             "M661 186H691V200H661ZM640 193H653M653 178V208"),
-        text("ref", 701, 198, f"Y{n}"), text("pn", 682, 177, "1"),
-        text("pn", 682, 220, "3"), text("pn", 634, 186, "2,4", "end")])
-    s.gnd(640, 193)
-    for i, (side, y) in enumerate([("IN", 148), ("OUT", 238)]):
-        net = f"OSC{n}_{side}"
-        s.w(net, (596, y), (734, y))
-        s.w(net, (676, y), (676, y+15 if not i else y-15))
-        s.dot(net, 676, y)
-        s.two(f"C{n}0{5+i}", 764, y, "h")
-        s.gnd(794, y)
+    # OE and VDD both go to 3.3 V. External CMOS clock into OSC1 only.
+    s.ic(f"Y{n}", 726, 95, 120, 146, [
+        ("l", 53, 3, "OUT"), ("t", 26, 1, "OE"), ("t", 94, 4, "VDD"),
+        ("b", 64, 2, "GND")], title="40 MHz CMOS", label=(786, 179))
+    s.rail("V3V3", 752, 75)
+    s.rail("V3V3", 820, 75)
+    s.gnd(790, 261)
+    s.two(f"R{n}05", 652, 148, "l")
+    s.w(f"OSC{n}_IN", (596, 148), (622, 148))
+    s.w(f"CLK{n}_SRC", (682, 148), (706, 148))
+    bypass(s, f"C{n}05", 654, 230, "V3V3")
 
 
 def can(n):
@@ -158,13 +157,13 @@ def can(n):
             bypass(s, f"C{cap}", 410+176*i, 588, "V3V3" if i < 1 else "V5")
     else:
         spi(s, n)
-        s.t("sub", 823, 36, "Logic and bus supplies")
+        s.t("sub", 878, 36, "Logic and bus supplies")
         for i, cap in enumerate([1, 2, 3, 4]):
-            x = 823+96*i
+            x = 892+78*i
             bypass(s, f"C{100*n+cap}", x, 120, "V3V3" if i < 2 else "V5")
-        s.ic(f"U{8+n}", 866, 214, 223, 89, [
+        s.ic(f"U{8+n}", 912, 214, 223, 89, [
             ("l", 24, 3, "CLKO"), ("l", 49, 8, "INT1"), ("l", 74, 9, "INT0")],
-            title="unused", label=(998, 248))
+            title="unused", label=(1044, 248))
         s.ic(f"U{8+n}", 19, y-65, 126, 264, [
             ("r", 65, 1, "TXCAN"), ("r", 223, 2, "RXCAN")])
         s.t("note", 82, y+49, "Controller", "middle")
@@ -188,11 +187,12 @@ def can(n):
 
 
 def lin():
-    s = Sheet("lin", 9, "Receive and drive LIN", 630,
-              "GPIO4 wakes U8 when VEH_OUT is live. U17 gates the GPIO2 request with TX_PERMIT on sheet 5. "
-              "Keep JP4 open on a vehicle. Fit it only for bench commander bias.")
-    s.ic("U3", 19, 244, 126, 305, [
-        ("r", 32, 4, "IO4"), ("r", 86, 39, "IO1"), ("r", 261, 6, "IO6")], title="ESP32-S3", label=(82,441))
+    s = Sheet("lin", 9, "Receive and drive LIN", 685,
+              "U20 delays wake after GPIO4 goes high and inhibits U8 on low logic voltage. "
+              "U17 gates GPIO2 with TX_PERMIT. D13 and C30 sustain the TXD pull-up briefly. "
+              "Close JP4 only for bench commander bias.")
+    s.ic("U3", 19, 263, 126, 262, [
+        ("r", 13, 4, "IO4"), ("r", 67, 39, "IO1"), ("r", 242, 6, "IO6")], title="ESP32-S3", label=(82,441))
     lin_gate(s, 330)
     s.t("net", 228, 321, "LIN_TX")
     s.ic("U8", 604, 262, 183, 287, [
@@ -201,12 +201,36 @@ def lin():
         ("r", 68, 6, "LIN"), ("r", 191, "3,8", "NC"), ("b", 90, 5, "GND")],
         label=(696, 384))
     s.gnd(694, 569)
-    s.w("LIN_EN", (165,276), (202,276), (202,149), (644,149), (644,242))
-    s.t("net", 395,139, "LIN_EN")
-    s.dot("LIN_EN",455,149)
-    s.w("LIN_EN",(455,149),(455,161))
-    s.two("R18",455,191)
-    s.gnd(455,221)
+    s.w("LIN_WAKE", (165, 276), (201, 276))
+    s.tag("LIN_WAKE", 201, 276)
+    s.ic("U20", 207, 58, 198, 144, [
+        ("t", 49, 6, "VDD"), ("b", 98, 2, "GND"),
+        ("l", 50, 3, "MR_N"), ("l", 110, 5, "SENSE"),
+        ("r", 68, 1, "RESET_N"), ("r", 113, 4, "CT")], label=(338, 80))
+    s.rail("V3V3", 256, 38)
+    s.gnd(305, 222)
+    s.rail("V3V3", 44, 44)
+    s.two("R45", 44, 74, label=(60, 62, "start"))
+    s.w("LOGIC_SENSE", (44, 104), (44, 175))
+    s.w("LOGIC_SENSE", (44, 168), (187, 168))
+    s.t("net", 54, 158, "LOGIC_SENSE")
+    s.dot("LOGIC_SENSE", 44, 168)
+    s.two("R46", 44, 205)
+    s.gnd(44, 235)
+    s.w("LIN_WAKE", (148, 108), (187, 108))
+    s.tag("LIN_WAKE", 148, 108, "l")
+    s.dot("LIN_WAKE", 169, 108)
+    s.w("LIN_WAKE", (169, 108), (169, 175))
+    s.crossover(169, 168)
+    s.two("R18", 169, 205, label=(154, 201, "end"))
+    s.gnd(169, 235)
+    s.w("LIN_EN", (425, 126), (644, 126), (644, 242))
+    s.t("net", 457, 117, "LIN_EN")
+    s.dot("LIN_EN", 566, 126)
+    s.w("LIN_EN", (566, 126), (566, 100))
+    s.two("R47", 566, 70)
+    s.rail("V3V3", 566, 40)
+    bypass(s, "C29", 463, 194, "V3V3")
     s.rail("VEH_OUT", 732, 116)
     s.w("VEH_OUT", (732, 116), (732, 242))
     s.w("VEH_OUT", (732, 137), (784, 137), (784, 156))
@@ -219,10 +243,19 @@ def lin():
     s.dot("LIN_RX", 513, 505)
     s.w("LIN_RX", (165, 505), (584, 505))
     s.t("net", 332, 495, "← LIN_RX")
-    s.t("sub", 46, 59, "UART and transmit control")
-    s.t("note", 46, 87, "R17 pulls the receive line high.")
-    s.t("note", 46, 110, "R18 keeps U8 asleep at reset.")
-    s.t("note", 46, 133, "R403 keeps Q1 off at reset.")
+    y = 585
+    s.rail("V3V3", 79, y-21)
+    s.w("V3V3", (79, y-21), (79, y), (142, y))
+    s.two("R48", 172, y, "h")
+    s.w("LIN_CHARGE", (202, y), (350, y))
+    s.t("net", 276, y-10, "LIN_CHARGE", "middle")
+    s.two("D13", 380, y, "l")
+    s.w("LIN_HOLD", (410, y), (475, y))
+    s.tag("LIN_HOLD", 475, y)
+    s.dot("LIN_HOLD", 451, y)
+    s.w("LIN_HOLD", (451, y), (451, y+8))
+    s.two("C30", 451, y+38)
+    s.gnd(451, y+68)
     s.ic("J5", 1060, 254, 116, 208, [
         ("l", 76, 1, "LIN"), ("l", 172, 2, "NC")])
     s.w("LIN", (807, 330), (1040, 330))

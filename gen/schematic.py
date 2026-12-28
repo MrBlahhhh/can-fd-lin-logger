@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render design.json as a deterministic, single-sheet KiCad schematic.
 
-Run python3 -B gen/schematic.py [--check] from hardware/bus-logger.
+Run python3 -B gen/schematic.py [--check] from the repository root.
 --check additionally verifies exported connectivity with KiCad's own parser.
 """
 import argparse
@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = "bus-logger"
-REV = "H"
+REV = "I"
 GRID = 1.27  # pin and wire endpoints in 50 mil units
 
 
@@ -75,7 +75,11 @@ def role(part, num):
         return {"IN": "power_in", "OUT": "power_out"}.get(name, "passive")
     if part["ref"] == "D12":
         return "power_out" if num == "1" else "power_in"
-    if part["ref"] in ("U16","U17","U18","U19"):
+    if part["ref"] in ("Y1", "Y3"):
+        return {"OE": "input", "OUT": "output", "VDD": "power_in"}.get(name, "passive")
+    if part["ref"] == "J7" and name == "VDD":
+        return "power_in"
+    if part["ref"] in ("U16", "U17", "U18", "U19", "U20", "U21"):
         if name in ("VCC", "VDD"):
             return "power_in"
         if name == "RESET_N":
@@ -89,16 +93,17 @@ def role(part, num):
             return "power_in"
         if re.fullmatch(r"(A_MISO|B_MISO_CPU|IRQ[123]_N|TWAI_RX|LIN_RX|VEH_MON|EN)", net):
             return "input"
-        if re.fullmatch(r"([AB]_(SCK|MOSI)|CS[13]_REQ|TX_HEART|ACT_N|LIN_TX|TWAI_TX|REQ[123]|LIN_EN|REQ_LIN)", net):
+        if re.fullmatch(r"([AB]_(SCK|MOSI)|CS[13]_REQ|TX_HEART|SD_CLK_SRC|LIN_TX|TWAI_TX|REQ[123]|LIN_WAKE|REQ_LIN)", net):
             return "output"
-        if net in ("USB_DM", "USB_DP", "BOOT_N"):
+        # GPIO43 carries ROM TXD0 during startup, then reads the card switch.
+        if net in ("USB_DM", "USB_DP", "BOOT_N", "SD_CD_CPU", "SD_CMD", "SD_D0"):
             return "bidirectional"
     if value == "MCP2518FD":
         if name == "VDD":
             return "power_in"
-        if name in ("SDI", "SCK", "CS_N", "RXCAN"):
+        if name in ("SDI", "SCK", "CS_N", "RXCAN", "OSC1"):
             return "input"
-        if name in ("INT_N", "TXCAN"):
+        if name in ("INT_N", "TXCAN", "OSC2"):
             return "output"
         if name == "SDO":
             return "tri_state"
@@ -266,7 +271,7 @@ def columns_for(name):
     if name.startswith("CAN "):
         n = int(name[4:])
         return (
-            ("CAN FD controller", f"U{n+8} C{n}02 R{n}01 R{n}02 Y{n} C{n}05 C{n}06"),
+            ("CAN FD controller", f"U{n+8} C{n}02 R{n}01 R{n}02 Y{n} C{n}05 R{n}05"),
             ("Transceiver", f"U{n+4} C{n}01 C{n}03 C{n}04 R{n}03 R{n}04"),
             ("Bus", f"J{n+1} D{n+4} Q{n+1} R{n}07"),
         )
@@ -279,21 +284,26 @@ def columns_for(name):
             ("3.3 V", "U2 C3 C4 TP4 R1 D3"),
         ),
         "Core": (
-            ("Processor", "U3 C5 C6 R23 R25"),
+            ("Processor", "U3 C5 C6 R23 R24 R25"),
             ("Control", "SW1 R2 C7 SW2 R3 R4 D4"),
             ("USB-C", "J6 R5 R6 R7 R8"),
             ("USB isolation", "U4 U14 R9 R10 C16 C17 C18 C19"),
             ("USB supply", "JP5 Q5 C21 R26 C20 U15 C22 R27 R28 D11"),
         ),
+        "Storage": (
+            ("microSD", "J7 C8 C9 R16 R44"),
+            ("Data and CMD", "R11 R12 R13 R14 R15"),
+        ),
         "Interlock": (
-            ("Source monitor", "U16 C23 R31 R32 R33 R43"),
+            ("Supply monitors", "U16 C23 R31 R32 U21 C31 R33 R43"),
             ("TX requests", "U17 C24 R34 R35 R36 R37"),
             ("Heartbeat", "U18 C25 R38 R39 C26 R42 C28"),
             ("SPI selects", "U19 C27 R40 R41"),
         ),
         "LIN": (
-            ("Transceiver", "U8 C10 R17 R18"),
-            ("TX gate", "Q1 R403 R404"),
+            ("Transceiver", "U8 C10 R17"),
+            ("Wake and reset", "U20 C29 R18 R45 R46 R47"),
+            ("TX gate and bias", "Q1 R403 R404 R48 D13 C30"),
             ("Bus", "J5 D8 C11 JP4 D9 R406"),
         ),
     }[name]
